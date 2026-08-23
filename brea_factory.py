@@ -272,11 +272,13 @@ def execute_headless(task: dict) -> tuple:
 
     # Attempt 1: Claude Code CLI in headless / print mode
     print(f"[CLI] Executing task: {name}")
+    _LAYER0_SETTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".claude", "settings.json")
     try:
         result = subprocess.run(
             [r"C:\Users\Danielle\AppData\Roaming\npm\claude.cmd", "-p", "--output-format", "text",
              "--permission-mode", "acceptEdits",
-             "--allowedTools", "Edit", "Write", "Read", "Glob", "Grep"],
+             "--allowedTools", "Edit", "Write", "Read", "Glob", "Grep",
+             "--settings", _LAYER0_SETTINGS],
             input=prompt,
             capture_output=True,
             text=True,
