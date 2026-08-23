@@ -252,10 +252,17 @@ def _resolve_artifact_path(path: str) -> str:
     return os.path.join(factory_root, normalized)
 
 
-def execute_headless(task: dict) -> tuple:
+def execute_headless(task: dict, cwd: str = None) -> tuple:
     """
     Executes an Auto task via Claude Code SDK (headless) or Anthropic SDK fallback.
     Returns (success: bool, output: str).
+
+    cwd: optional working directory for the spawned CLI child process. Defaults to
+    None, which subprocess.run treats identically to omitting the argument entirely
+    -- the child inherits the orchestrator's own cwd (BREA_FACTORY), exactly today's
+    behavior for every existing call site. The --settings pin below is independent
+    of cwd: it always resolves against the Factory's own directory (os.path.dirname
+    of this file), regardless of where the child process is told to run.
     """
     fields = task.get("fields", {})
     name   = fields.get("Task_Name", "Unnamed Task")
@@ -283,6 +290,7 @@ def execute_headless(task: dict) -> tuple:
             capture_output=True,
             text=True,
             timeout=300,
+            cwd=cwd,
             env=os.environ.copy(),
             shell=True,
         )
