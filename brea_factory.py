@@ -51,7 +51,11 @@ class _Tee:
 
     def write(self, data):
         for s in self._streams:
-            s.write(data)
+            try:
+                s.write(data)
+            except UnicodeEncodeError:
+                enc = getattr(s, "encoding", None) or "utf-8"
+                s.write(data.encode(enc, errors="replace").decode(enc, errors="replace"))
             s.flush()
 
     def flush(self):
@@ -289,6 +293,8 @@ def execute_headless(task: dict, cwd: str = None) -> tuple:
             input=prompt,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=300,
             cwd=cwd,
             env=os.environ.copy(),
