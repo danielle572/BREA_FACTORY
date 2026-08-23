@@ -34,3 +34,10 @@ tmp_audio/
 app_backup_*.py
 *_backup*/
 backups/
+
+# Proof/canary debris — one-off timestamp stamps from proof runs
+approve_proof*.txt
+
+# pre-Layer-0 permissions snapshot — REFERENCE ONLY, do NOT restore as live settings;
+# its Write(<glob>) deny rules are proven-dead no-ops
+.claude/settings.json.bak
