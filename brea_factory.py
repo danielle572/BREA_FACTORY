@@ -332,8 +332,9 @@ def execute_headless(task: dict, cwd: str = None) -> tuple:
             return (True, output)
 
         # FALLBACK -- exit 0, no refusal string, but nothing to verify against
-        print(f"[CLI] Task complete (unverified -- no artifact assertion): {name}")
-        return (True, f"Completed (unverified — no artifact assertion)\n\n{output}")
+        print(f"[CLI] Unverified — no EXPECTED_ARTIFACT declared; not claiming success: {name}")
+        return (False, f"Unverified — no EXPECTED_ARTIFACT declared, cannot confirm success. "
+                       f"Task must declare EXPECTED_ARTIFACT to reach Complete.\n\nOutput:\n{output}")
     except FileNotFoundError:
         pass   # CLI not installed -- fall through
     except subprocess.TimeoutExpired:
