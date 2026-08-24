@@ -286,6 +286,7 @@ def execute_headless(task: dict, cwd: str = None) -> tuple:
     print(f"[CLI] Executing task: {name}")
     _LAYER0_SETTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".claude", "settings.json")
     try:
+        task_start_time = time.time()
         result = subprocess.run(
             [r"C:\Users\Danielle\AppData\Roaming\npm\claude.cmd", "-p", "--output-format", "text",
              "--permission-mode", "acceptEdits",
@@ -329,6 +330,15 @@ def execute_headless(task: dict, cwd: str = None) -> tuple:
                 return (False,
                     f"Unverified: expected artifact not found: {expected_path}\n\n"
                     f"CLI STDOUT:\n{output[:2000]}\n\nCLI STDERR:\n{stderr_raw[:2000]}")
+
+            artifact_mtime = os.path.getmtime(full_path)
+            if artifact_mtime < task_start_time - 1:  # 1s slack for clock/fs resolution
+                print(f"[CLI] Expected artifact exists but predates this run: {expected_path}")
+                return (False,
+                    f"Unverified: artifact exists but was not written by this run "
+                    f"(mtime predates task start): {expected_path}\n\n"
+                    f"CLI STDOUT:\n{output[:2000]}\n\nCLI STDERR:\n{stderr_raw[:2000]}")
+
             print(f"[CLI] Task complete (artifact verified): {name}")
             return (True, output)
 
