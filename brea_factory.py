@@ -241,6 +241,29 @@ def _parse_expected_artifact(description: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+def _resolve_working_dir(target_system):
+    """Resolve a task's Target_System to its on-disk Working_Dir via PROJECTS.
+    Returns None if unset, unknown, or Working_Dir is blank -- in which case
+    execution stays in the Factory's own directory (current safe default).
+    Only projects with Working_Dir explicitly populated can be dispatched into;
+    real systems stay blank until deliberately unlocked. Whole-table fetch + Python
+    match, mirroring the existing PROJECTS read pattern (no single-record helper exists)."""
+    if not target_system:
+        return None
+    try:
+        rows = at_get("PROJECTS")
+    except Exception as e:
+        print(f"  [WORKDIR] PROJECTS fetch failed, staying in Factory dir: {e}")
+        return None
+    for r in rows:
+        f = r.get("fields", {})
+        if f.get("Name") == target_system:
+            wd = (f.get("Working_Dir", "") or "").strip()
+            return wd or None
+    print(f"  [WORKDIR] No PROJECTS row named {target_system!r}; staying in Factory dir")
+    return None
+
+
 def _resolve_artifact_path(path: str, cwd: str = None) -> str:
     """Resolve a task-declared artifact path against the Factory root,
     tolerating a redundant leading 'BREA_FACTORY/' prefix (the orchestrator's
@@ -270,6 +293,8 @@ def execute_headless(task: dict, cwd: str = None) -> tuple:
     of this file), regardless of where the child process is told to run.
     """
     fields = task.get("fields", {})
+    if cwd is None:
+        cwd = _resolve_working_dir(fields.get("Target_System"))
     name   = fields.get("Task_Name", "Unnamed Task")
     desc   = fields.get("Description", "")
     module = fields.get("Module", "")
