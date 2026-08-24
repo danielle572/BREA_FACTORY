@@ -241,19 +241,20 @@ def _parse_expected_artifact(description: str) -> str:
     return m.group(1).strip() if m else ""
 
 
-def _resolve_artifact_path(path: str) -> str:
+def _resolve_artifact_path(path: str, cwd: str = None) -> str:
     """Resolve a task-declared artifact path against the Factory root,
     tolerating a redundant leading 'BREA_FACTORY/' prefix (the orchestrator's
     own folder name) that some task descriptions include even though the
     process is already running from that directory."""
     factory_root = os.path.dirname(os.path.abspath(__file__))
+    root = cwd if cwd else factory_root
     if os.path.isabs(path):
         return path
     normalized = path.replace("\\", "/")
     prefix = os.path.basename(factory_root) + "/"
     if normalized.lower().startswith(prefix.lower()):
         normalized = normalized[len(prefix):]
-    return os.path.join(factory_root, normalized)
+    return os.path.join(root, normalized)
 
 
 def execute_headless(task: dict, cwd: str = None) -> tuple:
@@ -322,7 +323,7 @@ def execute_headless(task: dict, cwd: str = None) -> tuple:
         # PRIMARY -- verify a declared expected artifact, if the task declared one
         expected_path = _parse_expected_artifact(desc)
         if expected_path:
-            full_path = _resolve_artifact_path(expected_path)
+            full_path = _resolve_artifact_path(expected_path, cwd=cwd)
             if not os.path.exists(full_path):
                 print(f"[CLI] Expected artifact missing: {expected_path}")
                 return (False,
