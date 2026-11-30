@@ -20,7 +20,7 @@
    Read-only copies of the live values; line numbers in the report. */
 :root{
   /* blacks */
-  --jet:#000000;          /* askbrea site.css:18  --bg */
+  --jet:#000000;          /* askbrea site.css:17  --bg */
   --night:#06060a;        /* preview.html:29      --night (BOSS landing page) */
   --night-2:#0d0e16;      /* preview.html:29      --night-2 (raised black panels) */
   --shell:#0D0C0A;        /* suite_look.py:16     app shell side panel / top bar */
@@ -30,7 +30,7 @@
   --gold-mid:#DFC274;     /* preview.html:26  (askbrea --gold) */
   --gold-hi:#F0DA8D;      /* preview.html:26 */
   --gold-spark:#FDFCDB;   /* preview.html:26  sparkle highlight */
-  --gold-ink:#A07A26;     /* site.css:263     gold for small text on white */
+  --gold-ink:#A07A26;     /* site.css:261     gold for small text on white */
   --metal:linear-gradient(115deg,#90682B 0%,#C6A258 18%,#F0DA8D 42%,#DFC274 58%,#C6A258 78%,#90682B 100%);   /* preview.html:28 */
   --metal-text:linear-gradient(115deg,#C6A258 0%,#F0DA8D 35%,#FDFCDB 50%,#F0DA8D 65%,#C6A258 100%);         /* preview.html:27 */
   --sweep:linear-gradient(105deg,transparent 40%,rgba(255,253,235,.55) 50%,transparent 60%);                 /* preview.html:110 */
@@ -49,7 +49,7 @@
   /* fonts */
   --display:"Tenor Sans",Georgia,serif;                       /* preview.html:31 */
   --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;   /* preview.html:31 */
-  --title:"Cinzel","Times New Roman",serif;                  /* site.css:24 (askbrea titles) */
+  --title:"Cinzel","Times New Roman",serif;                  /* site.css:22 (askbrea titles) */
   --mono:"DM Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;   /* no mono on the live sites: kept */
   /* status lamps (not brand) */
   --green:#3fae6a; --amber:#e3a535; --red:#d24c46;
@@ -60,7 +60,7 @@
   --surface-solid:#0d0e16;
   --text:var(--on-night); --head:var(--on-night-head); --soft:var(--on-night-soft);
   --line:var(--hair); --pad:rgba(255,255,255,.04);
-  --log-bg:#000; --chip:rgba(255,255,255,.05);   /* site.css:21 --card (no gold-tinted fills) */
+  --log-bg:#000; --chip:rgba(255,255,255,.05);   /* site.css:19 --card (no gold-tinted fills) */
   --box:linear-gradient(180deg,#f7f3ea,#e9e2d2);   /* boxes stay marble-white in both moods */
 }
 body.day{
@@ -108,9 +108,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 *{scrollbar-width:thin;scrollbar-color:var(--gold) #0b0a08}
 
-/* ---------- shiny gold (preview.html:102-115 / site.css:39-41) ---------- */
+/* ---------- shiny gold (preview.html:102-115 / site.css:43) ---------- */
 .gold-text{background:var(--metal-text);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:sheen 7s ease-in-out infinite}
-body.day .gold-text{background-image:linear-gradient(115deg,#B08A38 0%,#C6A258 28%,#A9842F 50%,#CDA853 70%,#B08A38 100%)}   /* site.css:264 --metal-ink */
+body.day .gold-text{background-image:linear-gradient(115deg,#B08A38 0%,#C6A258 28%,#A9842F 50%,#CDA853 70%,#B08A38 100%)}   /* site.css:262 --metal-ink */
 .gold-line{height:1px;background:var(--metal);background-size:220% 100%;animation:sheen 7s ease-in-out infinite}
 @keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes sweep{0%,50%{background-position:120% 0}100%{background-position:-20% 0}}
