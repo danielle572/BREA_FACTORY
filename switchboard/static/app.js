@@ -71,19 +71,26 @@ function loadBay(){return GET("/api/support/businesses").then(function(bs){
  return S.business?GET("/api/support/cases?business="+encodeURIComponent(S.business)).then(function(cs){return {businesses:bs,cases:cs}}):{businesses:bs,cases:[]}})}
 
 /* ---------- what each room shows ---------- */
-/* Small brass plates fixed to real surfaces in the picture (desk fronts, doors, walls). Nothing floats. */
+/* DESIGN RULE (Dee, Dec 1): tap the real object painted in the picture. Labels stay quiet: thin engraved gold lettering
+   (eng on dark surfaces, engl on light ones) or a small dark-glass plate with a hairline gold edge (glass). Never a solid
+   gold slab. brass() is only for the Vault, which Dee likes as it is. */
+function eng(x,y,w,h,text,act,arg,label,f,cls){return ov(x,y,w,h,"eng"+(cls?" "+cls:""),'<span class="'+fs(f||.75,9)+'">'+text+'</span>',act,arg,label)}
+function glass(x,y,w,h,text,act,arg,label,f,cls){return ov(x,y,w,h,"glass"+(cls?" "+cls:""),'<span class="'+fs(f||.66,9)+'">'+text+'</span>',act,arg,label)}
+/* a painted button: the whole shape is tappable; its engraved label shows under it on hover, focus or tap */
+function dome(x,y,w,h,cls,text,act,arg,label){return ov(x,y,w,h,"dome "+cls,'<span class="dl '+fs(.82,11)+'">'+text+'</span>',act,arg,label)}
+var touchTap=false;document.addEventListener("pointerdown",function(e){touchTap=e.pointerType==="touch"},true);
+function showLabel(b,ms){b.classList.add("armed");clearTimeout(b._h);b._h=setTimeout(function(){b.classList.remove("armed");var s=b.firstChild;if(s&&b._txt)s.textContent=b._txt},ms||2600)}
 function brass(x,y,w,h,text,act,arg,label,f,cls){return ov(x,y,w,h,"brass"+(cls?" "+cls:""),'<span class="'+fs(f||.7,8)+'">'+text+'</span>',act,arg,label)}
-/* Where each room's small "Switch off" sign hangs: on its door, desk, board or wall. */
+/* Where each room's small "Switch off" lettering is engraved: its door, desk, board or wall. */
 var SIGN={dock:[44,28.6,12,3.6],bay:[45,38.4,10,3.6],bench:[44.8,74.4,10.4,3.6],review:[42.6,73,9,3.6],launcher:[44.4,20.6,11.2,3.8],
- storage:[25.7,37,4.6,4.8],vault:[45.2,61.6,9.6,3.4],night:[45,56.2,10,3.4],architect:[45.6,69.6,9.4,3.6],marketing:[45.4,29.4,9.2,3.3]};
-function offSign(k){var p=SIGN[k];return p?ov(p[0],p[1],p[2],p[3],"brass off",'<span class="'+fs(.72,9)+'">Switch off</span>',"offSign",k,"Switch off: what this means"):""}
+ storage:[25.6,42.6,5,5.6],vault:[45.2,61.6,9.6,3.4],night:[45,56.2,10,3.4],architect:[43.6,49.6,12,4],marketing:[45.4,29.4,9.2,3.3]};
+function offSign(k){var p=SIGN[k];return p?ov(p[0],p[1],p[2],p[3],k==="vault"?"brass off":(k==="architect"||k==="launcher"?"engl":"eng")+" off",'<span class="'+fs(.78,10)+'">'+(k==="storage"?"Switch<br>off":"Switch off")+'</span>',"offSign",k,"Switch off: what this means"):""}
 function shown(list,n){return list.slice(0,n)}
 
 var RENDER={
  entrance:function(){
   return ov(35.6,19.6,28.8,14.4,"plaque",'<div style="width:46%;height:52%;background:url(brand/brea-wordmark.webp) center/contain no-repeat"></div><div class="big gold-text '+fs(1.1)+'">Factory</div>',"mode",null,"Demo or live")+
-   ov(38,37.6,24,45,"",'',"go","floor","Enter the factory")+
-   brass(53.1,51.5,5.6,3.6,"Enter","go","floor","Enter the factory",.8);
+   ov(38.5,38.9,23.2,44,"doors",'<i class="leaf l"></i><i class="leaf r"></i>',"enter",null,"Open the doors and enter the factory");
  },
  floor:function(d){
   var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},online=S.state&&S.state.agent_online;
@@ -104,22 +111,21 @@ var RENDER={
   d=Array.isArray(d)?d:[];var by={};STAGES.forEach(function(s){by[s]=d.filter(function(l){return l.stage===s})});
   var P=[[12.4,52.9,7.2,6.2],[39.3,46,5.6,15.4],[56.8,46,5.6,15.4],[76.1,46,5.6,15.4]],h="";
   STAGES.forEach(function(s,i){var p=P[i];h+=ov(p[0],p[1],p[2],p[3],"plaque",'<div class="nm '+fs(.62,8,"font-family:var(--display);color:var(--gold-hi)")+'">'+STAGE_NAME[s]+'</div><div class="'+fs(i?1.2:.85,10,"font-family:var(--display);color:var(--gold-hi);line-height:1.15")+'">'+by[s].length+'</div>',"stage",s,STAGE_NAME[s])});
-  var SEG={new:[0,20],replied:[28.6,46],onboarding:[50,70],live:[74,94]},boxes="";
-  STAGES.forEach(function(s){var seg=SEG[s];shown(by[s],2).forEach(function(l,j){var left=seg[0]+j*9.6;
-   boxes+='<button class="cbox" style="left:'+left+'%" data-act="lead" data-arg="'+l.id+'" aria-label="'+esc(l.name)+'"><span>'+esc(l.name)+'</span></button>'})});
-  return h+'<div class="ov belt" style="left:12.6%;top:59.6%;width:82%;height:5.4%">'+boxes+'</div>';
+  /* The belt slides; boxes ride in from New, pausing at each sign, and stop at the sign of their real stage (never past it). */
+  var boxes="";STAGES.forEach(function(s){shown(by[s],2).forEach(function(l,j){
+   boxes+='<div class="ride '+s+'" style="--o:'+(j*9)+'%"><button class="cbox" data-act="lead" data-arg="'+l.id+'" title="'+esc(l.name)+'" aria-label="'+esc(l.name+", "+STAGE_NAME[s])+'"><span>'+esc(l.name)+'</span></button></div>'})});
+  return '<div class="beltbed" aria-hidden="true"><div class="beltplane"><div class="slats"></div></div></div>'+h+'<div class="ov belt" style="left:12.6%;top:60%;width:82%;height:5.4%">'+boxes+'</div>';
  },
  bay:function(d){
   d=d||{cases:[],businesses:[]};var open=d.cases.filter(function(c){return c.status!=="closed"});
   var h=ov(36.6,21.2,26.8,21.6,"board",'<div class="big gold-text '+fs(1.2)+'">Service bay</div><div class="'+fs(.85,10,"font-family:var(--display);color:var(--gold-hi);margin-top:.4em")+'">'+esc(S.business||"No cases yet")+'</div><div class="sm '+fs(.58,8)+'">'+open.length+' open · '+(d.cases.length-open.length)+' closed</div>',"business",null,"Choose a business or open a case");
   var CP=[[25.5,54.1],[40.2,53.9],[54.3,53.9],[69.9,54.1]];
-  shown(open,4).forEach(function(c,i){h+=brass(CP[i][0],CP[i][1],5.4,5,"Case "+c.id+"<br>"+(c.status==="waiting_approval"?"waiting":"step "+c.step+" of 4"),"case",c.id,"Case "+c.id,.62)});
+  shown(open,4).forEach(function(c,i){h+=eng(CP[i][0]-.2,53.2,5.8,13.4,"Case "+c.id+"<br>"+(c.status==="waiting_approval"?"waiting":"step "+c.step+" of 4"),"case",c.id,"Case "+c.id+": "+c.title,.72,"cab")});
   return h;
  },
  desk:function(d){
   var n=d&&d.pending?d.pending.length:0;
-  return ov(36.8,57.8,7.6,5.4,"glowbtn"+(n?"":" quiet"),'',"approve",null,n?"Open the next approval":"All clear")+
-   brass(36.8,65.4,7.6,3.4,n?"Approve":"All clear","approve",null,"Open the next approval",.8)+
+  return dome(37,57.6,7.2,5.6,n?"glowbtn":"",n?"Approve":"All clear","approve",null,n?n+" waiting: open the next approval":"Nothing is waiting")+
    ov(55.2,50.3,9,9.2,"screen",'<div class="nm '+fs(.62)+'">Waiting</div><div class="gold-text '+fs(1.9,null,"font-family:var(--display);line-height:1")+'">'+n+'</div><div class="st '+fs(.46,7)+'">Brea alerts '+(on("ALERTS_TO_BREA")?"on":"off")+'</div>',"approvals",null,"All approvals")+
    ov(38,72.5,24,6,"",'<div class="gold-text '+fs(1.25,null,"font-family:var(--title);letter-spacing:.3em;font-weight:600")+'">APPROVALS</div>');
  },
@@ -129,7 +135,7 @@ var RENDER={
   var PLATE=[[13.2,69.2,13.4,5.2],[43.2,68.6,13.2,5.2],[74,69.2,13.4,5.2]];
   [1,2,3].forEach(function(b,i){var j=d.benches[b],p=BIG[i],q=PLATE[i];
    h+=ov(p[0],p[1],p[2],p[3],"screen",j?'<div class="nm '+fs(.62,9)+'">'+esc(j.status==="pausing"?"Pausing":"Building")+'</div><div class="st '+fs(.48,7)+'">'+esc(j.lane_name||j.lane)+'</div>':'<div class="nm '+fs(.75,10)+'">Free</div><div class="st '+fs(.48,7)+'">send a job</div>',"benchScreen",b,"Bench "+b);
-   h+=brass(q[0],q[1],q[2],q[3],j?esc(j.title):"Bench "+b,"benchScreen",b,j?"Bench "+b+": "+j.title:"Bench "+b+", free",j?.82:.95,"name")});
+   h+=eng(q[0],q[1],q[2],q[3],j?esc(j.title):"Bench "+b,"benchScreen",b,j?"Bench "+b+": "+j.title:"Bench "+b+", free",j?.82:.95,"name")});
   var c=((S.state&&S.state.aurora&&S.state.aurora.data)||{}).claude||{live:[],saved:[]},saved=(c.saved||[]).reduce(function(n,f){return n+(f.sessions||0)},0);
   h+=ov(28.6,53.6,5,5.1,"screen",screen("Queue",String(d.queue.length),.5),"queue",null,"Queue");
   h+=ov(34,53.5,3.8,4.9,"screen",'<div class="nm '+fs(.5,8)+'">Shelf</div><div class="st '+fs(.4,7.5)+'">'+(c.live||[]).length+' open<br>'+saved+' saved</div>',"shelf",null,"Shelf: Claude Code sessions, "+(c.live||[]).length+" open and "+saved+" saved");
@@ -140,22 +146,21 @@ var RENDER={
  review:function(d){
   var list=(d&&d.review)||[],j=list[S.reviewIdx%Math.max(1,list.length)];
   if(!j)return ov(36.5,21,27,30.5,"screen",screen("Review room","Nothing waiting. Finished jobs land here.",1.1))+
-   ov(21.5,38,10.5,10.6,"screen",screen("Screenshots","none",.6))+ov(68,38,10.5,10.6,"screen",screen("Previews","none",.6))+
-   brass(36.8,65.4,7.6,3.4,"Approve",null,null,"",.8)+brass(55.2,65.4,6,3.4,"Send back",null,null,"",.72);
+   ov(21.5,38,10.5,10.6,"screen",screen("Screenshots","none",.6))+ov(68,38,10.5,10.6,"screen",screen("Previews","none",.6));
   var v=j.status==="verified"?"Verified":j.status==="unverified"?"Unverified (no proof)":"Failed",pv=(j.previews||[]).concat(j.changed_files||[]);
   var ln=function(t,f,c){return '<div class="rl '+fs(f,8,c?"color:"+c:"")+'">'+esc(t)+'</div>'};
   return ov(36.5,21,27,30.5,"screen rv",ln(j.title,1.05,"var(--gold-hi)")+ln((j.lane_name||j.lane)+" · job "+j.id,.62)+ln(v,.8,j.status==="verified"?"#8fe0ab":"#f3c46b")+
     '<div class="rt '+fs(.6,8)+'">'+esc((j.report||"").slice(0,260))+'</div>'+ln(list.length>1?(S.reviewIdx%list.length+1)+" of "+list.length:"Tap for details",.5),"reviewJob",j.id,"Review: "+j.title)+
    ov(21.5,38,10.5,10.6,"screen rv",ln("Screenshots",.62,"var(--gold-hi)")+shown((j.screenshots||[]).length?j.screenshots:["none"],3).map(function(x){return ln(x,.46)}).join(""),"reviewJob",j.id,"Screenshots")+
    ov(68,38,10.5,10.6,"screen rv",ln("Previews, files",.62,"var(--gold-hi)")+shown(pv.length?pv:["none"],3).map(function(x){return ln(x,.46)}).join(""),"reviewJob",j.id,"Previews and files")+
-   ov(37.2,58.1,6.6,5,"glowbtn",'',"reviewApprove",j.id,"Approve "+j.title)+brass(36.8,65.4,7.6,3.4,"Approve","reviewApprove",j.id,"Approve "+j.title,.8)+
-   ov(56.3,58.6,6,4.6,"",'',"reviewBack",j.id,"Send back "+j.title)+brass(55.2,65.4,6,3.4,"Send back","reviewBack",j.id,"Send back "+j.title,.72);
+   dome(36.9,57.8,7,5.4,"glowbtn","Approve","reviewApprove",j.id,"Approve "+j.title)+
+   dome(56.3,58.5,6.2,4.7,"sb","Send back","reviewBack",j.id,"Send back "+j.title);
  },
  launcher:function(d){
   var L={};((d&&d.launchers)||[]).forEach(function(x){L[x.file.toLowerCase()]=x});var h="";
   LAUNCH_SLOTS.forEach(function(f,i){var x=f&&L[f.toLowerCase()],start=f==="Start_Factory.bat",gold=x&&x.kind==="avatar";
    var txt=start?'Start Factory<br>banned':x?esc(x.name.replace(/\s*\(.*\)/,""))+(x.banned?'<br>banned':''):'<span style="opacity:.5">empty</span>';
-   h+=ov(PLQ[i]-.2,37.9,5.6,5.2,gold?"brass":"plaque",'<div class="'+fs(gold?.68:.56,8,"font-family:var(--display);line-height:1.1;padding:0 .2em;color:"+(gold?"var(--on-gold)":start||(x&&x.banned)?"#ffb3ab":"var(--gold-hi)"))+'">'+txt+'</div>',f?"launch":null,f,x?x.name:"Empty slot")});
+   h+=ov(PLQ[i]-.5,38,6,34.5,"lever",'<div class="lv eng"><span class="'+fs(gold?.58:.52,8,"color:"+(start||(x&&x.banned)?"#ffb3ab":"var(--gold-hi)"))+'">'+txt+'</span></div>',f?"launch":null,f,x?x.name:"Empty slot")});
   return h;
  },
  office:function(){
@@ -163,12 +168,12 @@ var RENDER={
   return ov(42.4,33.6,15.6,21.6,"screen desk-screen",'<div class="nm '+fs(.82,11,"margin:.25em 0 .6em")+'">Danielle\'s Desktop</div><div class="folders '+fs(.66,9)+'">'+top.map(function(l){return '<div>'+FOLDER+'<span>'+esc(l.name)+'</span></div>'}).join("")+'</div>'+(lanes.length>9?'<div class="st '+fs(.46,7)+'">and '+(lanes.length-9)+' more</div>':''),"desktop",null,"Danielle's Desktop");
  },
  storage:function(){
-  var h="";roots().slice(0,8).forEach(function(r,i){var c=CRATES[i];h+=brass(c[0]-3.2,c[1]-2,6.4,4,esc(r.name),"crate",r.key,r.name,.6)});
+  var h="";roots().slice(0,8).forEach(function(r,i){var c=CRATES[i];h+=ov(c[0]-3.4,c[1]-4,6.8,8.4,"crate",'<div class="glass" style="transform:skewY('+[14,7,2,0][i>>1]+'deg)"><span class="'+fs(.6,8)+'">'+esc(r.name)+'</span></div>',"crate",r.key,r.name)});
   var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},ds=a.disks||[],gp=(a.vram||[])[0];
   var G=[ds[0]?ds[0].used_pct:0,ds[1]?ds[1].used_pct:0,a.ram?a.ram.used_pct:0,gp?Math.round(gp.used_mb/gp.total_mb*100):0];
   [61.4,64,66.9,69.8].forEach(function(x,i){h+='<div class="ov gauge" style="left:'+(x-1.1)+'%;top:43.4%;width:2.2%;height:3.95%;--p:'+(G[i]||0)+'" aria-hidden="true"></div>'+
-   brass(x-1.15,48.1,2.3,2.3,["C:","D:","RAM","VRAM"][i],"station",i<2?3:i-1,["Disk C","Disk D","RAM","VRAM"][i]+" "+G[i]+"% used",.42,"tiny")});
-  return h+brass(83.1,60.5,5.4,5.6,"Backup D:<br>"+(ds[1]?Math.round(ds[1].free_gb)+" GB free":"not seen"),"night",null,"Backup drive",.58);
+   ov(x-1.3,43,2.6,7.6,"engl gl",'<span class="'+fs(.5,7)+'">'+["C:","D:","RAM","VRAM"][i]+'</span>',"station",i<2?3:i-1,["Disk C","Disk D","RAM","VRAM"][i]+" "+G[i]+"% used")});
+  return h+eng(82.9,60.5,5.6,5.6,"Backup D:<br>"+(ds[1]?Math.round(ds[1].free_gb)+" GB free":"not seen"),"night",null,"Backup drive",.58);
  },
  vault:function(){
   return ov(37.3,27,25.3,46.4,"doorglow","")+ov(44.8,40.7,10.4,18.6,"wheel","")+
@@ -192,11 +197,11 @@ var RENDER={
  architect:function(d){
   d=d||{};
   return ov(37.6,21.6,24.8,10.4,"",'<div class="engraved '+fs(1.7,16)+'">Architect</div><div class="engraved small '+fs(.6,9)+'">plans, never builds</div>',"architect",null,"Architect desk")+
-   ov(46,41,11.5,14,"paper",'<div class="'+fs(.95,10,"color:#6b4e16;font-family:var(--display)")+'">Hand me a spec</div>',"architect",null,"Architect desk")+
-   brass(60.4,71.8,9,5,"Cap $"+Number(d.cap_usd||0).toFixed(0)+"<br>Spent $"+Number(d.spent_usd||0).toFixed(2),"architect",null,"Monthly cap and spending",.7);
+   ov(45.5,41.2,12,8,"paper",'<div class="'+fs(.95,10,"color:#6b4e16;font-family:var(--display)")+'">Hand me a spec</div>',"architect",null,"Architect desk")+
+   glass(59.4,66.9,11,3.2,"Cap $"+Number(d.cap_usd||0).toFixed(0)+" · Spent $"+Number(d.spent_usd||0).toFixed(2),"architect",null,"Monthly cap and spending",.66);
  },
  marketing:function(){
-  return ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Marketing</span>',"wing"))+brass(44.6,50.4,10.8,4.4,"Coming soon",null,null,"Coming soon",1);
+  return ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Marketing</span>',"wing"))+glass(44.4,50.4,11.2,4.2,"Coming soon",null,null,"Coming soon",1,"wide");
  }
 };
 
@@ -259,7 +264,7 @@ function paint(k){
  var r=R[k],el=els[k];if(!el)return;
  var html="";try{html=RENDER[k](S.cache[k])}catch(e){html=""}
  if(S.state&&(r.sw?!on(r.sw):k==="night"&&!on("NIGHT_BACKUP")&&!on("NIGHT_CLEANUP")))html+=offSign(k);
- $(".layer",el).innerHTML=html;
+ if(el._html!==html){el._html=html;if(k==="dock"){var now=Date.now();if(!S.dockT)S.dockT=now;el.style.setProperty("--t0",(-(now-S.dockT)/1000).toFixed(1)+"s")}$(".layer",el).innerHTML=html}
  if(k==="vault"&&VAULT.open)el.classList.add("vault-open");
 }
 function load(k){
@@ -275,7 +280,7 @@ function size(){
  st.setProperty("--sw",sw+"px");st.setProperty("--sh",sh+"px");st.setProperty("--u",(sw/100)+"px");
  ROOMS.forEach(function(r){center(els[r.k])});
 }
-var FOCUS={desk:49,architect:55,dock:48.2,office:52,review:49,vault:52,storage:17,night:50,launcher:40.5};   // where a phone looks first (% across the picture)
+var FOCUS={desk:49,architect:55,dock:48.2,office:52,review:47.8,vault:52,storage:17,night:50,launcher:40.5};   // where a phone looks first (% across the picture)
 function center(el){var f=FOCUS[el.id.slice(5)]||50;el.scrollLeft=Math.max(0,el.scrollWidth*f/100-el.clientWidth/2);el.scrollTop=(el.scrollHeight-el.clientHeight)/2}
 addEventListener("resize",size);
 var drag=null;
@@ -294,6 +299,7 @@ function go(k,fromBack){
  if(cur){els[cur].classList.remove("on");tubesPlay(cur,false)}
  void el.offsetWidth;el.classList.add("on");cur=k;tubesPlay(k,true);
  $("#roomName").innerHTML='<span class="gold-text">'+esc(R[k].n)+'</span>';
+ if(k==="dock"){S.dockT=0;el._html=null}   // each visit starts with the boxes riding in
  renderTabs();paint(k);load(k);
  if(el.scrollWidth>el.clientWidth*1.15&&!hinted){hinted=true;var h=$(".swipe-hint",el);h.classList.add("show");setTimeout(function(){h.classList.remove("show")},3200)}
  try{history.replaceState({sb:1},"","#"+k)}catch(e){}
@@ -317,6 +323,7 @@ function logList(rows){return '<ul class="log">'+rows.map(function(r){return '<l
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var act=b.getAttribute("data-act"),arg=b.getAttribute("data-arg");if(ACT[act]){e.preventDefault();ACT[act](arg,b)}});
 var ACT={
  go:function(k){closeSheet();go(k)},
+ enter:function(_,b){if(REDUCE){go("floor");return}b.classList.add("open");setTimeout(function(){if(cur==="entrance")go("floor");setTimeout(function(){b.classList.remove("open")},800)},950)},
  mode:function(){ACT.modeSwitch()},
  modeSwitch:function(){
   if(FILE){toast("LIVE needs the switchboard server. Opened from a file, only DEMO works.");return}
@@ -334,7 +341,7 @@ var ACT={
    '<h3>History</h3>'+logList(l.history.map(function(h){return [when(h.at),STAGE_NAME[h.stage]+" · "+h.actor+(h.note?" · "+h.note:"")]}))+
    '<h3>Move the box</h3><div class="btns">'+STAGES.map(function(s){return '<button class="btn '+(s===l.stage?"gold":"line")+'" data-act="moveLead" data-arg="'+l.id+':'+s+'"'+(s===l.stage?" disabled":"")+'>'+STAGE_NAME[s]+'</button>'}).join("")+'</div>')},
  moveLead:function(a){var p=a.split(":");POST("/api/leads/"+p[0]+"/stage",{stage:p[1]}).then(function(){toast("Moved to "+STAGE_NAME[p[1]]);return load("dock")}).then(function(){ACT.lead(p[0])}).catch(fail)},
- approve:function(){showApproval(0)},
+ approve:function(_,b){if(b&&b.classList.contains("dome"))showLabel(b);showApproval(0)},
  approvals:function(){showApprovals()},
  decide:function(a){var p=a.split(":"),id=p[0],dec=p[1],note=($("#apNote")||{}).value||"";
   POST("/api/approvals/"+id+"/decide",{decision:dec,note:note}).then(function(r){toast(r.status==="approved"?"Approved":r.status==="rejected"?"Rejected":"Saved");closeSheet();refreshState().then(function(){load(cur)})}).catch(fail)},
@@ -344,8 +351,10 @@ var ACT={
  queue:function(){showQueue()},shelf:function(){showShelf()},
  reviewList:function(){go("review")},
  reviewJob:function(id){showReviewJob(+id)},
- reviewApprove:function(id){POST("/api/jobs/"+id+"/review",{decision:"approve"}).then(function(){toast("Approved in the Review room");S.reviewIdx=0;return load("review")}).catch(fail)},
- reviewBack:function(id){sheet('<div class="kicker">Review room</div><h2 id="shT">Send job '+esc(id)+' back</h2><label class="f" for="rbNote">What should change?</label><textarea id="rbNote" placeholder="A short note (it becomes the next job on the same session)"></textarea><div class="btns"><button class="btn gold" data-act="reviewBackSend" data-arg="'+id+'">Send back with this note</button></div>')},
+ reviewApprove:function(id,b){
+  if(b&&b.classList.contains("dome")&&touchTap&&!b.classList.contains("armed")){b._txt="Approve";b.firstChild.textContent="Approve · tap again";showLabel(b,4000);return}   // on a touch screen the label shows first, so a stray tap never approves
+  POST("/api/jobs/"+id+"/review",{decision:"approve"}).then(function(){toast("Approved in the Review room");S.reviewIdx=0;return load("review")}).catch(fail)},
+ reviewBack:function(id,b){if(b&&b.classList.contains("dome"))showLabel(b);sheet('<div class="kicker">Review room</div><h2 id="shT">Send job '+esc(id)+' back</h2><label class="f" for="rbNote">What should change?</label><textarea id="rbNote" placeholder="A short note (it becomes the next job on the same session)"></textarea><div class="btns"><button class="btn gold" data-act="reviewBackSend" data-arg="'+id+'">Send back with this note</button></div>')},
  reviewBackSend:function(id){POST("/api/jobs/"+id+"/review",{decision:"send_back",note:$("#rbNote").value}).then(function(r){toast("Sent back. New job "+(r.new_job||"")+" is in the queue.");closeSheet();load("review")}).catch(fail)},
  launch:function(f){showLauncher(f)},
  launchGo:function(f){POST("/api/launchers/run",{file:f}).then(function(r){toast("Asked. Approval "+r.approval_id+" is on the Approval desk.");closeSheet();refreshState()}).catch(fail)},

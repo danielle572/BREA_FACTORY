@@ -19,7 +19,7 @@
     "BOSS_REBUILD", "BREA3", "BREA3_cardframe", "BREA3_voice", "BREA_BRAIN", "BREA_BRANDING_KIT",
     "BREA_EXECUTIVE_MOCKUP", "BREA_EXECUTIVE_SITE", "BREA_FACTORY", "BREA_LAUNCHER", "BREA_MARKETING_SOCIAL",
     "BREA_PHONE", "BREA_SCRATCH", "BREA_VOICE_TEST", "BREA_WEBAPP", "EMPIRE_COMMAND", "FACTORY_SCRAP",
-    "SOCIAL_LAUNCH", "VAGARO_EXPORTS", "modern-touch-site"
+    "SOCIAL_LAUNCH", "VAGARO_EXPORTS"
   ],
   "lane_exclude_dirs": [".venv", "venv", "node_modules", "__pycache__", ".pytest_cache"],
   "unreal_source": "C:\\BREA_UNREAL",

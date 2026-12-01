@@ -61,7 +61,7 @@ nav.tabs .dot{position:absolute;top:9px;right:16px;width:8px;height:8px;border-r
 .room{position:absolute;inset:0;overflow:auto;scrollbar-width:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
 .room::-webkit-scrollbar{display:none}
 .room.on{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
-.room:not(.on) *{animation-play-state:paused!important}
+.room:not(.on) *,.room:not(.on) *::before,.room:not(.on) *::after{animation-play-state:paused!important}
 .stage{position:relative;width:var(--sw);height:var(--sh);transform:scale(1.06);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 .room.on .stage{transform:scale(1)}
 .stage>img.bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
@@ -92,12 +92,36 @@ button.ov:hover{filter:brightness(1.12)}
 .term .ln b{font-weight:500;color:var(--gold-hi)}
 .term .scroll{animation:termup 16s steps(8) infinite}
 .belt{pointer-events:none;overflow:visible}
-.cbox{position:absolute;bottom:0;width:7%;height:100%;pointer-events:auto;border:0;padding:0;border-radius:calc(var(--u)*.2);background:linear-gradient(180deg,#e9dcc0,#cdb98f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 calc(var(--u)*.25) calc(var(--u)*.4) rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;transition:left 1.2s linear}
+.beltbed{position:absolute;left:14.4%;top:64.1%;width:74.6%;height:1.95%;overflow:hidden;pointer-events:none;perspective:calc(var(--u)*100);perspective-origin:47% 100%;background:linear-gradient(90deg,#211a14 0,#35322e 24%,#4b4946 47%,#34353a 74%,#1c1e21 100%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 93%,transparent)}
+.beltplane{position:absolute;left:-12%;width:124%;bottom:0;height:calc(var(--u)*11);transform-origin:50% 100%;transform:rotateX(84deg);overflow:hidden}
+.slats{position:absolute;top:0;bottom:0;left:calc(var(--u)*-2.4);right:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.6) 0 calc(var(--u)*.2),rgba(255,236,190,.2) calc(var(--u)*.2) calc(var(--u)*.3),transparent calc(var(--u)*.3) calc(var(--u)*1.2));animation:slide 1.04s linear infinite;will-change:transform}
+@keyframes slide{to{transform:translateX(calc(var(--u)*2.4))}}
+.ride{position:absolute;inset:0;pointer-events:none;transform:translateX(calc(var(--stop) + var(--o)));animation:48s ease-in-out var(--t0,0s) infinite;will-change:transform}
+.ride.new{--stop:.15%;animation-name:ride-new}.ride.replied{--stop:32%;animation-name:ride-replied}.ride.onboarding{--stop:53.1%;animation-name:ride-onboarding}.ride.live{--stop:76.6%;animation-name:ride-live}
+@keyframes ride-live{0%,0.01%{transform:translateX(calc(-.4% + var(--o)));opacity:0;visibility:hidden}2.5%{opacity:1;visibility:visible}6.25%,10.4%{transform:translateX(calc(0.15% + var(--o)))}25%,29.2%{transform:translateX(calc(32% + var(--o)))}43.75%,47.9%{transform:translateX(calc(53.1% + var(--o)))}62.5%,95.8%{transform:translateX(calc(76.6% + var(--o)))}95.8%{opacity:1;visibility:visible}97.9%,100%{transform:translateX(calc(var(--stop) + var(--o)));opacity:0;visibility:hidden}}
+@keyframes ride-onboarding{0%,16%{transform:translateX(calc(-.4% + var(--o)));opacity:0;visibility:hidden}18.5%{opacity:1;visibility:visible}25%,29.2%{transform:translateX(calc(0.15% + var(--o)))}43.75%,47.9%{transform:translateX(calc(32% + var(--o)))}62.5%,95.8%{transform:translateX(calc(53.1% + var(--o)))}95.8%{opacity:1;visibility:visible}97.9%,100%{transform:translateX(calc(var(--stop) + var(--o)));opacity:0;visibility:hidden}}
+@keyframes ride-replied{0%,35%{transform:translateX(calc(-.4% + var(--o)));opacity:0;visibility:hidden}37.5%{opacity:1;visibility:visible}43.75%,47.9%{transform:translateX(calc(0.15% + var(--o)))}62.5%,95.8%{transform:translateX(calc(32% + var(--o)))}95.8%{opacity:1;visibility:visible}97.9%,100%{transform:translateX(calc(var(--stop) + var(--o)));opacity:0;visibility:hidden}}
+@keyframes ride-new{0%,54%{transform:translateX(calc(-.4% + var(--o)));opacity:0;visibility:hidden}56.5%{opacity:1;visibility:visible}62.5%,95.8%{transform:translateX(calc(0.15% + var(--o)))}95.8%{opacity:1;visibility:visible}97.9%,100%{transform:translateX(calc(var(--stop) + var(--o)));opacity:0;visibility:hidden}}
+.cbox{position:absolute;left:0;bottom:0;width:8%;height:100%;pointer-events:auto;border:0;padding:0;border-radius:calc(var(--u)*.2);background:linear-gradient(180deg,#e9dcc0,#cdb98f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 calc(var(--u)*.2) calc(var(--u)*.35) rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
 .cbox::before{content:"";position:absolute;left:45%;width:10%;top:0;bottom:0;background:var(--metal);opacity:.55}
-.cbox span{position:relative;background:#000;color:var(--gold-hi);font:500 max(8px,calc(var(--u)*.48))/1.1 var(--mono);padding:.35em .4em;border-radius:.3em;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.glowbtn{border-radius:50%/40%;overflow:visible}
-.glowbtn::after{content:"";position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(closest-side,rgba(253,252,219,.95),rgba(240,218,141,.6) 45%,transparent 75%);animation:pulse 2.2s ease-in-out infinite;pointer-events:none}
-.glowbtn.quiet::after{display:none}
+.cbox span{position:relative;background:rgba(8,8,10,.8);box-shadow:inset 0 0 0 1px var(--hair);color:var(--gold-hi);font:500 max(8px,calc(var(--u)*.58))/1.15 var(--body);padding:.3em .45em;border-radius:.3em;max-width:94%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dome{border-radius:50%/44%;overflow:visible}
+.dome::after{content:"";position:absolute;inset:-22% -14%;border-radius:50%;background:radial-gradient(closest-side,rgba(253,252,219,.55),rgba(240,218,141,.34) 50%,transparent 78%);opacity:0;transition:opacity .3s;pointer-events:none}
+.dome:focus-visible::after,.dome.armed::after{opacity:.8}
+.dome.glowbtn::after{animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.25}50%{opacity:.95}}
+.dl{position:absolute;left:50%;top:calc(100% + var(--sh)*.026);transform:translateX(-50%);white-space:nowrap;font-family:var(--display);letter-spacing:.08em;color:var(--gold-mid);text-shadow:0 1px 1px #000,0 0 .7em rgba(240,218,141,.3);opacity:0;transition:opacity .25s;pointer-events:none}
+.dome:focus-visible .dl,.dome.armed .dl{opacity:1}
+@media (hover:hover){.dome:hover .dl{opacity:1}.dome:not(.glowbtn):hover::after{opacity:.6}}
+/* the entrance doors: tap anywhere on them, they swing open */
+.doors{overflow:visible;perspective:calc(var(--u)*70);transition:box-shadow .4s}
+.doors:focus-visible{box-shadow:0 0 calc(var(--u)*2.6) calc(var(--u)*.5) rgba(240,218,141,.75)}
+@media (hover:hover){.doors:hover{box-shadow:0 0 calc(var(--u)*2.6) calc(var(--u)*.4) rgba(240,218,141,.65)}}
+.doors.open{background:radial-gradient(90% 70% at 50% 60%,#fffdf4,#f7e9c2 55%,#d9b873)}
+.leaf{position:absolute;top:0;bottom:0;width:50%;visibility:hidden;background:url(rooms/entrance.webp) no-repeat;background-size:var(--sw) var(--sh);transition:transform .95s cubic-bezier(.5,.05,.4,1)}
+.leaf.l{left:0;transform-origin:0 50%;background-position:calc(var(--sw)*-.385) calc(var(--sh)*-.389)}
+.leaf.r{right:0;transform-origin:100% 50%;background-position:calc(var(--sw)*-.501) calc(var(--sh)*-.389)}
+.doors.open .leaf{visibility:visible}.doors.open .leaf.l{transform:rotateY(76deg)}.doors.open .leaf.r{transform:rotateY(-76deg)}
 .glowbtn .wheel{border-radius:50%;pointer-events:none;background-image:url(rooms/vault.webp);background-size:961.5% 537.6%;background-position:50% 50%;transition:transform 2.4s cubic-bezier(.3,.1,.2,1)}
 .vault-open .wheel{transform:rotate(720deg)}
 .doorglow{pointer-events:none;border-radius:50%;opacity:0;transition:opacity 1.6s ease .9s;background:radial-gradient(closest-side,rgba(255,246,214,.92),rgba(240,218,141,.55) 55%,rgba(198,162,88,.18) 80%,transparent)}
@@ -136,7 +160,7 @@ button.ov:hover{filter:brightness(1.12)}
 .btn.big{font-size:18px;padding:16px 22px;min-height:58px;flex:1 1 100%}
 .btn.line{background:#000;color:var(--on-night);border:1px solid var(--edge)}
 .btn.red{background:#000;color:#ffb3ab;border:1px solid #a33}
-.plate{display:inline-block;font:600 12px/1 var(--title);letter-spacing:.2em;text-transform:uppercase;background:var(--metal);color:var(--on-gold);padding:8px 12px;border-radius:6px;margin:4px 0 10px}
+.plate{display:inline-block;font:600 12px/1 var(--title);letter-spacing:.2em;text-transform:uppercase;background:rgba(8,8,11,.7);color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--hair);padding:8px 12px;border-radius:6px;margin:4px 0 10px}
 .stamp{display:inline-block;font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--gold);color:var(--gold-hi);padding:8px 10px;border-radius:8px;transform:rotate(-3deg);margin-top:12px}
 textarea,input,select{width:100%;margin-top:8px;background:#000;color:var(--gold-hi);border:1px solid var(--edge);border-radius:10px;padding:10px;font:400 14px/1.45 var(--mono)}
 textarea{min-height:110px;resize:vertical}
@@ -163,12 +187,28 @@ label.f{display:block;margin-top:12px;font:500 11px/1 var(--mono);letter-spacing
 .toast.on{opacity:1;transform:translateX(-50%)}
 
 
-/* brass: small metal plates fixed to surfaces in the pictures (nothing floats) */
+/* quiet labels (Dee's design rule, Dec 1): engraved gold lettering, or a small dark-glass plate with a hairline gold edge */
+.eng span{font-family:var(--display);letter-spacing:.07em;line-height:1.2;color:var(--gold-mid);text-shadow:0 1px 1px #000,0 -1px 0 rgba(255,244,205,.12);max-width:100%}
+.engl span{font-family:var(--display);letter-spacing:.07em;line-height:1.2;color:#67490f;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.eng.off span,.engl.off span{letter-spacing:.14em}
+.eng.off span{opacity:.85}
+.eng.name span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.eng.cab{justify-content:flex-start;padding-top:calc(var(--sh)*.014)}
+.engl.gl{justify-content:flex-end}.engl.gl span{letter-spacing:0;font-family:var(--body);font-weight:600}
+.glass{background:rgba(8,8,11,.7);border-radius:calc(var(--u)*.22);box-shadow:inset 0 0 0 1px rgba(198,162,88,.55);padding:0 .4em}
+.glass span{font-family:var(--display);letter-spacing:.05em;line-height:1.14;color:var(--gold-hi);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.glass.wide span{letter-spacing:.14em}
+.dome.sb .dl{left:34%}
+.lv span{letter-spacing:0}
+.lever{justify-content:flex-start;overflow:visible}
+.lv{width:94%;height:15%;display:flex;align-items:center;justify-content:center;padding:0 .15em}
+.crate{overflow:visible}
+.crate .glass{width:94%;height:44%;display:flex;align-items:center;justify-content:center}
+@media (hover:hover){.lever:hover .lv span{text-shadow:0 0 .6em rgba(240,218,141,.8)}.crate:hover .glass{box-shadow:inset 0 0 0 1px var(--gold-hi),0 0 calc(var(--u)*.8) rgba(240,218,141,.4)}}
+
+/* brass: only on the Vault and its PIN pad (Dee likes those as they are) */
 .brass{background:linear-gradient(160deg,#8f6a2a 0%,#cfae63 22%,#f3e1a0 46%,#d4b468 62%,#a67f37 100%);border-radius:calc(var(--u)*.16);color:#1d1404;box-shadow:inset 0 0 0 1px rgba(255,250,220,.5),inset 0 0 0 2px rgba(80,56,14,.4),0 1px 2px rgba(0,0,0,.45);padding:0 .35em}
 .brass span,.brass div{font-family:var(--body)!important;font-weight:650;line-height:1.14;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,248,214,.6);max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.brass.name span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
-.brass.tiny{padding:0}
-.brass.tiny span{font-size:max(6.5px,calc(var(--u)*.42));letter-spacing:0}
 .brass.off span{letter-spacing:.04em}
 .board{background:none;padding:.4em}
 .board .big{font-family:var(--title);font-weight:600;letter-spacing:.18em;text-transform:uppercase;line-height:1.1}
@@ -240,6 +280,6 @@ label.f{display:block;margin-top:12px;font:500 11px/1 var(--mono);letter-spacing
   *,*::before,*::after{animation:none!important}
   .room,.room.on{transition:opacity .2s linear,visibility 0s}
   .stage,.room.on .stage{transform:none;transition:none}
-  .cbox,.wheel{transition:none}
+  .wheel,.leaf{transition:none}
   .vault-open .wheel{transform:rotate(90deg)}
 }
