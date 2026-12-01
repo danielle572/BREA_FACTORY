@@ -9,7 +9,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Part 2 — intake, approvals (Postgres), alerts to Brea (outbox), Brea decisions (voice read-back + tap)
 - [x] Part 3 — support cases + DRAFT playbook, benches (cap 3, queue, shelf), artifact check, review room, architect, projects, marketing
 - [x] Part 4 — agent link, launchers, vault, file room; aurora_agent\ (agent.py, bench_runner.py, rooms.py, collect.py)
-- [ ] Part 5 — front end (painted rooms, 15 pictures, DEMO / LIVE)
+- [x] Part 5 — front end: static/index.html + app.css + app.js + demo.js, 15 rooms incl. Review room
 - [ ] Part 6 — night shift scripts
 - [ ] Part 7 — notes for other lanes, tests, local demo on 127.0.0.1:8770
 
@@ -21,3 +21,5 @@ On "continue": read this file, then pick up at the first unchecked part.
   ENV_VARIABLES.md, tools/make_owner_hash.py, railway.toml written. Architect: anthropic==0.102.0, claude-opus-5-5,
   fallbacks via extra_body (not a named arg in 0.102.0).
 - 2026-11-30: Part 4 aurora_agent written; 21 agent tests pass (fake Claude, no network). Avatar exe read from brea_config.ps1.
+- 2026-11-30: Part 5 front end written. JS syntax OK; DEMO API smoke 14/14 in Node; 115 switchboard tests pass.
+  No browser test (avatar live / GPU rule). '/' redirects to /static/index.html; CSP + no-framing headers.

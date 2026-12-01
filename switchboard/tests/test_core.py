@@ -43,3 +43,15 @@ def test_switch_toggle_is_logged(signed_in, db):
     with db.connection() as c:
         kinds = [r["kind"] for r in c.execute("SELECT kind FROM activity_log WHERE subject = 'switch:VAULT' ORDER BY id")]
     assert kinds == ["switch.on", "switch.off"]
+
+
+def test_page_served_with_security_headers(client):
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/static/index.html"
+    page = client.get("/static/index.html")
+    assert page.status_code == 200 and "app.js" in page.text
+    assert "script-src 'self'" in page.headers["content-security-policy"]
+    assert page.headers["x-frame-options"] == "DENY"
+    for asset in ("app.js", "demo.js", "app.css", "rooms/review.webp", "rooms/vault.webp", "fonts/DMSans.woff2",
+                  "brand/brea-wordmark.webp"):
+        assert client.get("/static/" + asset).status_code == 200, asset
