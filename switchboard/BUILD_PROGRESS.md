@@ -10,7 +10,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Part 3 — support cases + DRAFT playbook, benches (cap 3, queue, shelf), artifact check, review room, architect, projects, marketing
 - [x] Part 4 — agent link, launchers, vault, file room; aurora_agent\ (agent.py, bench_runner.py, rooms.py, collect.py)
 - [x] Part 5 — front end: static/index.html + app.css + app.js + demo.js, 15 rooms incl. Review room
-- [ ] Part 6 — night shift scripts
+- [x] Part 6 — night_shift\ scripts (backup, cleanup report, watch, morning summary, register script NOT run)
 - [ ] Part 7 — notes for other lanes, tests, local demo on 127.0.0.1:8770
 
 ## Log
@@ -23,3 +23,6 @@ On "continue": read this file, then pick up at the first unchecked part.
 - 2026-11-30: Part 4 aurora_agent written; 21 agent tests pass (fake Claude, no network). Avatar exe read from brea_config.ps1.
 - 2026-11-30: Part 5 front end written. JS syntax OK; DEMO API smoke 14/14 in Node; 115 switchboard tests pass.
   No browser test (avatar live / GPU rule). '/' redirects to /static/index.html; CSP + no-framing headers.
+- 2026-11-30: Part 6 tested on temp folders only: switch off = nothing; -IgnoreSwitchForTest refuses D:; copy keeps
+  backup-only files; incremental update; .venv skipped; cleanup report/watch/summary written; register = dry run only.
+  D:\BreaBackup untouched (holds _healthcheck + DRIVE_ID.json from Nov 21, not ours).
