@@ -69,6 +69,7 @@ nav.tabs .dot{position:absolute;top:9px;right:16px;width:8px;height:8px;border-r
 .swipe-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;font:500 11px/1 var(--mono);letter-spacing:.12em;color:var(--gold-hi);background:rgba(0,0,0,.78);border:1px solid var(--hair);padding:8px 12px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .5s}
 .swipe-hint.show{opacity:1}
 .layer{position:absolute;inset:0}
+.tubes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 
 .ov{position:absolute;border:0;padding:0;background:none;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:var(--gold-hi)}
 button.ov:hover{filter:brightness(1.12)}

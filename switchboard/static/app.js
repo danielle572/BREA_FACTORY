@@ -90,11 +90,7 @@ var RENDER={
    ["Avatar",av.running?(av.private_gb!=null?av.private_gb+" GB":"running"):"not running",av.running?(av.private_gb>14?"r":av.private_gb>10?"a":"g"):"o"]];
   var h="";st.forEach(function(s,i){h+=ov(SCR[i][0],50.5,SCR[i][1]-SCR[i][0],6.5,"screen",screen(s[0],esc(s[1]),.8),"station",i,s[0]);
    LAMPS[i].forEach(function(x){h+=ov(x-1,58.6,2,3.6,"lamp "+s[2],"")})});
-  var acts=(Array.isArray(d)?d:[]).slice(0,12).map(function(x){return x.actor+" · "+x.kind+" · "+x.subject}).join("  ·  ")||"waiting for the first event";
-  var t='<span>'+esc(acts)+'</span>';
-  h+=ov(16,32.9,68,2.4,"tube",'<div class="flow '+fs(.8)+'">'+t+t+t+t+'</div>');
-  h+=ov(22,38.9,56,2.3,"tube",'<div class="flow '+fs(.75)+'" style="animation-direction:reverse;animation-duration:38s">'+t+t+t+t+'</div>');
-  return h;
+  return h;   // gold code now flows INSIDE the glass tubes (tubeSvg, tubes.js)
  },
  dock:function(d){
   d=Array.isArray(d)?d:[];var by={};STAGES.forEach(function(s){by[s]=d.filter(function(l){return l.stage===s})});
@@ -197,11 +193,41 @@ var RENDER={
 
 /* ---------- build the world ---------- */
 var world=$("#world"),els={},cur=null,trail=[],hinted=false;
+/* Gold code INSIDE the glass tubes: one SVG per room in the picture's own 1376x768 space (so it stays locked to the
+   tubes at any size), text on each traced centreline (tubes.js), clipped to the tube by a mask, moved by SVG's own
+   startOffset animation (no JS loop). Paused when the room isn't showing; still under reduced motion. */
+function pathLen(d){var t=d.match(/[MLQ]|-?\d+(?:\.\d+)?/g),i=0,c=null,L=0,p;function seg(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1])}
+ while(i<t.length){var k=t[i++];if(k==="M"){c=[+t[i],+t[i+1]];i+=2}else if(k==="L"){p=[+t[i],+t[i+1]];i+=2;L+=seg(c,p);c=p}
+  else if(k==="Q"){var q=[+t[i],+t[i+1]];p=[+t[i+2],+t[i+3]];i+=4;var prev=c;for(var n=1;n<=10;n++){var u=n/10,pt=[(1-u)*(1-u)*c[0]+2*(1-u)*u*q[0]+u*u*p[0],(1-u)*(1-u)*c[1]+2*(1-u)*u*q[1]+u*u*p[1]];L+=seg(prev,pt);prev=pt}c=p}}
+ return L}
+function tubeSvg(k){
+ var t=(window.TUBES||{})[k];if(!t)return "";
+ var code=window.TUBE_CODE||["01 10 ✓"],id="tb_"+k,font=t.font||12,cw=font*0.6;
+ var h='<svg class="tubes" viewBox="0 0 1376 768" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>'+
+  '<linearGradient id="'+id+'_g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1376" y2="200"><stop offset="0" stop-color="#90682B"/><stop offset=".25" stop-color="#C6A258"/><stop offset=".45" stop-color="#F0DA8D"/><stop offset=".55" stop-color="#FDFCDB"/><stop offset=".7" stop-color="#DFC274"/><stop offset="1" stop-color="#90682B"/></linearGradient>'+
+  '<mask id="'+id+'_m" maskUnits="userSpaceOnUse" x="0" y="0" width="1376" height="768">';
+ t.lines.forEach(function(l){h+='<path d="'+l.d+'" fill="none" stroke="#fff" stroke-width="'+l.w+'" stroke-linejoin="round"/>'});
+ h+='</mask>';
+ t.lines.forEach(function(l,i){h+='<path id="'+id+'_p'+i+'" d="'+l.d+'"/>'});
+ h+='</defs><g mask="url(#'+id+'_m)" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="'+font+'">';
+ t.lines.forEach(function(l,i){
+  var len=pathLen(l.d),room=Math.max(4,Math.floor(len*0.55/cw)),txt=code[i%code.length];
+  if(txt.length>room){var fit=code.filter(function(c){return c.length<=room});
+   txt=fit.length?fit[i%fit.length]:(window.TUBE_BITS||["01"])[i%(window.TUBE_BITS||["01"]).length]}   // whole words only
+  var tl=txt.length*cw,from=l.rev?len:-tl,to=l.rev?-tl:len;
+  h+='<text dy="0.35em" fill="url(#'+id+'_g)" stroke="rgba(253,252,219,.55)" stroke-width="'+(font/6).toFixed(1)+'" paint-order="stroke">'+
+   '<textPath href="#'+id+'_p'+i+'" startOffset="'+(REDUCE?Math.round(len*0.1):from)+'">'+esc(txt)+
+   (REDUCE?'':'<animate attributeName="startOffset" from="'+Math.round(from)+'" to="'+Math.round(to)+'" dur="'+(l.dur||8)+'s" begin="-'+(i*1.7).toFixed(1)+'s" repeatCount="indefinite"/>')+
+   '</textPath></text>'});
+ return h+'</g></svg>';
+}
+function tubesPlay(k,play){var s=els[k]&&$("svg.tubes",els[k]);if(!s||REDUCE||!s.pauseAnimations)return;if(play)s.unpauseAnimations();else s.pauseAnimations()}
 ROOMS.forEach(function(r){
  var el=document.createElement("section");el.className="room";el.id="room-"+r.k;el.setAttribute("aria-label",r.n);
- el.innerHTML='<div class="stage"><img class="bg" alt="'+esc(r.n)+' (painted room)" decoding="async" data-src="rooms/'+r.img+'.webp"><div class="layer"></div></div><span class="chip"></span><span class="swipe-hint">◀ swipe to look around ▶</span>';
+ el.innerHTML='<div class="stage"><img class="bg" alt="'+esc(r.n)+' (painted room)" decoding="async" data-src="rooms/'+r.img+'.webp">'+tubeSvg(r.img)+'<div class="layer"></div></div><span class="chip"></span><span class="swipe-hint">◀ swipe to look around ▶</span>';
  world.appendChild(el);els[r.k]=el;
 });
+ROOMS.forEach(function(r){tubesPlay(r.k,false)});   // all still until their room shows
 function paint(k){
  var r=R[k],el=els[k];if(!el)return;
  var html="";try{html=RENDER[k](S.cache[k])}catch(e){html=""}
@@ -239,8 +265,8 @@ function go(k,fromBack){
  if(cur&&!fromBack)trail.push(cur);
  img(k);var i=ROOMS.indexOf(R[k]);[i-1,i+1].forEach(function(j){if(ROOMS[j])img(ROOMS[j].k)});
  var el=els[k];center(el);
- if(cur)els[cur].classList.remove("on");
- void el.offsetWidth;el.classList.add("on");cur=k;
+ if(cur){els[cur].classList.remove("on");tubesPlay(cur,false)}
+ void el.offsetWidth;el.classList.add("on");cur=k;tubesPlay(k,true);
  $("#roomName").innerHTML='<span class="gold-text">'+esc(R[k].n)+'</span>';
  renderTabs();paint(k);load(k);
  if(el.scrollWidth>el.clientWidth*1.15&&!hinted){hinted=true;var h=$(".swipe-hint",el);h.classList.add("show");setTimeout(function(){h.classList.remove("show")},3200)}
