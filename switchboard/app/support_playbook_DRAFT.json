@@ -1,0 +1,35 @@
+{
+  "status": "DRAFT - needs Dee's review",
+  "active": false,
+  "note": "Nothing here runs. Step 2 (safe fix) is refused while active is false. Dee reviews each fix, edits it, and only then sets active to true in a reviewed commit.",
+  "fixes": [
+    {
+      "id": "SF1",
+      "platform": "The BOSS",
+      "problem": "A client says the booking page shows the wrong opening hours.",
+      "safe_fix": "Read the business hours setting back to the owner and ask them to confirm or correct it in Settings. Nothing is changed by the Factory.",
+      "changes_data": false
+    },
+    {
+      "id": "SF2",
+      "platform": "The BOSS",
+      "problem": "Staff member can't sign in.",
+      "safe_fix": "Send the owner the step to re-send the staff invite from the Team screen. The Factory never resets a password itself.",
+      "changes_data": false
+    },
+    {
+      "id": "SF3",
+      "platform": "Brea 3",
+      "problem": "Phone notifications stopped.",
+      "safe_fix": "Walk Dee through Settings > Notifications: check the device is listed and send a test push.",
+      "changes_data": false
+    },
+    {
+      "id": "SF4",
+      "platform": "askbrea.com",
+      "problem": "A visitor says the reserve form didn't send.",
+      "safe_fix": "Look up the time in Brea HQ's form list. If it arrived, tell the visitor it did. If not, ask them to try once more.",
+      "changes_data": false
+    }
+  ]
+}

@@ -1,0 +1,445 @@
+"""Factory Switchboard: FastAPI app. Owner-only (Dee) except the two signed doors (/intake/v1/events from BOSS HQ and
+askbrea HQ, /brea/v1/decisions from Brea 3) and the agent's link (/agent, bearer key checked by SHA-256).
+Every state-changing /api call needs the X-Switchboard header (a cross-site page can't send it) and Dee's session."""
+import asyncio
+import base64
+import contextlib
+import logging
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+
+from app import (activity, agent_link, alerts, approvals, architect, auth, benches, denylist, intake, launchers,
+                 signing, support, switches, vault)
+from app.config import Config, from_env
+from app.db import Database, migrate
+
+log = logging.getLogger("switchboard")
+STATIC = Path(__file__).resolve().parent.parent / "static"
+FILE_MAX = 2 * 1024 * 1024
+TRIES = auth.Tries()
+
+
+def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI:
+    cfg = cfg or from_env()
+
+    @contextlib.asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if app.state.db is None:
+            migrate(cfg.database_url)
+            app.state.db = Database(cfg.database_url)
+            app.state.db.open()
+            app.state.own_db = True
+        tasks = []
+        if cfg.background:
+            tasks.append(asyncio.create_task(_alert_loop(app)))
+            tasks.append(asyncio.create_task(_pump_loop(app)))
+        try:
+            yield
+        finally:
+            for t in tasks:
+                t.cancel()
+            if app.state.own_db:
+                app.state.db.close()
+
+    app = FastAPI(title="Factory Switchboard", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.cfg, app.state.db, app.state.own_db = cfg, db, False
+    app.state.agent = agent_link.AgentLink()
+
+    # ── errors: every refusal is a plain sentence ─────────────────────────────────────────────────────────────
+    @app.exception_handler(switches.SwitchOff)
+    async def _switch_off(request, exc):
+        return JSONResponse({"ok": False, "switch": "off", "key": exc.key, "message": "Switch off"}, status_code=409)
+
+    for cls in (approvals.Refused, intake.IntakeError, benches.BenchError, support.CaseError, launchers.LaunchError,
+                vault.VaultError, architect.ArchitectError, signing.BadSignature):
+        @app.exception_handler(cls)
+        async def _refused(request, exc):
+            return JSONResponse({"ok": False, "message": exc.message}, status_code=exc.code)
+
+    def conn():
+        return app.state.db.connection()
+
+    def owner(request: Request) -> str:
+        who = auth.require_owner(request)
+        if request.method not in ("GET", "HEAD") and request.headers.get("x-switchboard") != "1":
+            raise HTTPException(403, "Missing the switchboard header.")
+        return who
+
+    # ── pages ─────────────────────────────────────────────────────────────────────────────────────────────────
+    @app.get("/")
+    def index():
+        return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+
+    if STATIC.exists():
+        app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.get("/health")
+    def health():
+        return {"ok": True}
+
+    # ── sign-in ───────────────────────────────────────────────────────────────────────────────────────────────
+    @app.post("/api/login")
+    async def login(request: Request):
+        who = request.client.host if request.client else "?"
+        if not TRIES.allowed(who):
+            raise HTTPException(429, "Too many tries. Wait 15 minutes.")
+        body = await request.json()
+        if not cfg.owner_password_hash or not cfg.session_secret:
+            raise HTTPException(503, "Sign-in isn't set up yet (OWNER_PASSWORD_HASH / SESSION_SECRET).")
+        if not await run_in_threadpool(auth.password_ok, str(body.get("password", "")), cfg.owner_password_hash):
+            TRIES.failed(who)
+            raise HTTPException(401, "That's not it.")
+        resp = JSONResponse({"ok": True})
+        resp.set_cookie(auth.COOKIE, auth.session_cookie(cfg.session_secret), max_age=auth.MAX_AGE, httponly=True,
+                        secure=cfg.secure_cookies, samesite="strict", path="/")
+        with conn() as c:
+            activity.log(c, "dee", "signed_in", "owner")
+        return resp
+
+    @app.post("/api/logout")
+    def logout():
+        resp = JSONResponse({"ok": True})
+        resp.delete_cookie(auth.COOKIE, path="/")
+        return resp
+
+    @app.get("/api/me")
+    def me(request: Request):
+        return {"signed_in": auth.owner_of(request) is not None}
+
+    # ── overview, switches, activity ──────────────────────────────────────────────────────────────────────────
+    @app.get("/api/state")
+    def state(who: str = Depends(owner)):
+        with conn() as c:
+            aur = c.execute("SELECT at, data FROM aurora_status WHERE id = 1").fetchone()
+            return {"switches": switches.all_states(c), "agent_online": app.state.agent.online(),
+                    "agent": app.state.agent.hello, "aurora": aur,
+                    "approvals_waiting": len(approvals.pending(c)),
+                    "lanes": c.execute("SELECT * FROM lanes ORDER BY unlocked DESC, key").fetchall()}
+
+    @app.post("/api/switches/{key}")
+    async def set_switch(key: str, request: Request, who: str = Depends(owner)):
+        on = bool((await request.json()).get("on"))
+        with conn() as c:
+            switches.set_switch(c, key.upper(), on, who)
+        await app.state.agent.send(await agent_link.switch_frame(app))
+        return {"ok": True}
+
+    @app.get("/api/activity")
+    def get_activity(limit: int = 100, who: str = Depends(owner)):
+        with conn() as c:
+            return activity.recent(c, limit)
+
+    # ── INTAKE ────────────────────────────────────────────────────────────────────────────────────────────────
+    @app.post("/intake/v1/events")
+    async def intake_events(request: Request):
+        body = await request.body()
+        with conn() as c:
+            switches.require(c, "INTAKE")
+            return intake.receive(c, cfg.intake_secrets, request.headers.get("factory-source"),
+                                  request.headers.get("factory-signature"), body)
+
+    @app.get("/api/leads")
+    def leads(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "INTAKE")
+            return intake.board(c)
+
+    @app.post("/api/leads/{lead_id}/stage")
+    async def lead_stage(lead_id: int, request: Request, who: str = Depends(owner)):
+        body = await request.json()
+        with conn() as c:
+            switches.require(c, "INTAKE")
+            intake.move(c, lead_id, str(body.get("stage", "")), who, str(body.get("note", ""))[:500])
+        return {"ok": True}
+
+    # ── APPROVALS + Brea 3 ────────────────────────────────────────────────────────────────────────────────────
+    @app.get("/api/approvals")
+    def get_approvals(who: str = Depends(owner)):
+        with conn() as c:
+            return {"pending": approvals.pending(c),
+                    "recent": c.execute("SELECT * FROM approvals WHERE status IN ('approved', 'rejected')"
+                                        " ORDER BY decided_at DESC LIMIT 30").fetchall()}
+
+    @app.post("/api/approvals/{approval_id}/decide")
+    async def decide(approval_id: int, request: Request, who: str = Depends(owner)):
+        body = await request.json()
+        with conn() as c:
+            row = approvals.decide(c, approval_id, str(body.get("decision", "")), "screen", who,
+                                   note=body.get("note"), confirmation_text=body.get("confirmation_text"))
+        await agent_link.pump(app)
+        return {"ok": True, "status": row["status"]}
+
+    @app.post("/brea/v1/decisions")
+    async def brea_decision(request: Request):
+        body = await request.body()
+        with conn() as c:
+            out = alerts.decision_from_brea(c, cfg, request.headers.get("factory-door-signature"), body)
+        await agent_link.pump(app)
+        return out
+
+    # ── SUPPORT ───────────────────────────────────────────────────────────────────────────────────────────────
+    @app.get("/api/support/businesses")
+    def support_businesses(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "SUPPORT")
+            return support.businesses(c)
+
+    @app.get("/api/support/cases")
+    def support_cases(business: str, who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "SUPPORT")
+            return support.cases(c, business)
+
+    @app.get("/api/support/playbook")
+    def support_playbook(who: str = Depends(owner)):
+        return support.playbook()
+
+    @app.post("/api/support/cases")
+    async def support_open(request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            return support.open_case(c, str(b.get("business", "")), str(b.get("platform", "")),
+                                     str(b.get("reporter", "")), str(b.get("title", "")), who)
+
+    @app.post("/api/support/cases/{case_id}/steps")
+    async def support_step(case_id: int, request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            return support.add_step(c, case_id, str(b.get("business", "")), int(b.get("step") or 0),
+                                    str(b.get("stage", "")), str(b.get("action", "")), str(b.get("result", "")), who)
+
+    @app.post("/api/support/cases/{case_id}/close")
+    async def support_close(case_id: int, request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            support.close(c, case_id, str(b.get("business", "")), str(b.get("proof", "")), who)
+        return {"ok": True}
+
+    # ── BENCHES + REVIEW ──────────────────────────────────────────────────────────────────────────────────────
+    @app.get("/api/benches")
+    def get_benches(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "BENCHES")
+            return benches.board(c)
+
+    @app.post("/api/jobs")
+    async def new_job(request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            job = benches.create_job(c, str(b.get("lane", "")), str(b.get("title", "")), str(b.get("prompt", "")),
+                                     str(b.get("expected_artifact", "")), "dee", who)
+        await agent_link.pump(app)
+        return {"ok": True, "job": job["id"], "status": job["status"]}
+
+    @app.get("/api/jobs/{job_id}")
+    def get_job(job_id: int, who: str = Depends(owner)):
+        with conn() as c:
+            job = c.execute("SELECT * FROM jobs WHERE id = %s", (job_id,)).fetchone()
+            if not job:
+                raise HTTPException(404, "No such job")
+            job["changes"] = c.execute("SELECT at, text, actor FROM job_changes WHERE job_id = %s ORDER BY id",
+                                       (job_id,)).fetchall()
+            return job
+
+    @app.get("/api/jobs/{job_id}/output")
+    def job_output(job_id: int, after: int = 0, who: str = Depends(owner)):
+        with conn() as c:
+            return benches.output(c, job_id, after)
+
+    @app.post("/api/jobs/{job_id}/control")
+    async def job_control(job_id: int, request: Request, who: str = Depends(owner)):
+        action = str((await request.json()).get("action", ""))
+        with conn() as c:
+            frame = benches.control(c, job_id, action, who)
+        if frame:
+            await app.state.agent.send(frame)
+        await agent_link.pump(app)
+        return {"ok": True}
+
+    @app.post("/api/jobs/{job_id}/changes")
+    async def job_change(job_id: int, request: Request, who: str = Depends(owner)):
+        text = str((await request.json()).get("text", ""))
+        with conn() as c:
+            switches.require(c, "BENCHES")
+            return benches.add_change(c, job_id, text, who)
+
+    @app.post("/api/jobs/{job_id}/review")
+    async def job_review(job_id: int, request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            out = benches.review(c, job_id, str(b.get("decision", "")), str(b.get("note", "")), who)
+        await agent_link.pump(app)
+        return out
+
+    # ── ARCHITECT ─────────────────────────────────────────────────────────────────────────────────────────────
+    @app.get("/api/architect")
+    def architect_state(who: str = Depends(owner)):
+        with conn() as c:
+            return {"on": switches.is_on(c, "ARCHITECT"), "cap_usd": architect.cap_usd(c),
+                    "spent_usd": architect.spent_usd(c), "model": architect.MODEL}
+
+    @app.post("/api/architect/cap")
+    async def architect_cap(request: Request, who: str = Depends(owner)):
+        usd = (await request.json()).get("usd", 0)
+        with conn() as c:
+            architect.set_cap(c, usd, who)
+        return {"ok": True}
+
+    @app.post("/api/architect/plan")
+    async def architect_plan(request: Request, who: str = Depends(owner)):
+        spec = str((await request.json()).get("spec", ""))
+
+        def work():
+            with conn() as c:
+                return architect.plan(c, cfg, spec, who)
+        return await run_in_threadpool(work)
+
+    # ── FILE ROOM (read-only, through the agent) ──────────────────────────────────────────────────────────────
+    def _root(c, root: str) -> str:
+        if root == "EMPIRE_COMMAND":
+            return "EMPIRE_COMMAND"
+        ln = c.execute("SELECT folder FROM lanes WHERE key = %s", (root,)).fetchone()
+        if not ln:
+            raise HTTPException(404, "That folder isn't on the allow-list.")
+        return ln["folder"]
+
+    @app.get("/api/files")
+    async def files_list(root: str, path: str = "", who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "FILE_ROOM")
+            folder = _root(c, root)
+        if path and denylist.denied_path(path):
+            raise HTTPException(403, "That one is never shown.")
+        try:
+            reply = await app.state.agent.request({"t": "files_list", "folder": folder, "path": path})
+        except (ConnectionError, asyncio.TimeoutError):
+            raise HTTPException(503, "The Aurora agent is offline.")
+        if reply.get("error"):
+            raise HTTPException(400, str(reply["error"])[:200])
+        return {"root": root, "path": path, "entries": agent_link.clean_listing(reply.get("entries"))}
+
+    @app.get("/api/files/get")
+    async def files_get(root: str, path: str, who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "FILE_ROOM")
+            folder = _root(c, root)
+        if not path or denylist.denied_path(path):
+            raise HTTPException(403, "That one is never shown.")
+        try:
+            reply = await app.state.agent.request({"t": "file_get", "folder": folder, "path": path})
+        except (ConnectionError, asyncio.TimeoutError):
+            raise HTTPException(503, "The Aurora agent is offline.")
+        if reply.get("error"):
+            raise HTTPException(400, str(reply["error"])[:200])
+        data = str(reply.get("data") or "")
+        if len(data) > FILE_MAX * 4 // 3 + 8:
+            raise HTTPException(413, "Too big to send.")
+        with conn() as c:
+            activity.log(c, who, "file.opened", f"file:{root}/{path[:200]}")
+        return {"name": path.split("/")[-1], "data": data, "size": len(base64.b64decode(data or b""))}
+
+    # ── LAUNCHERS ─────────────────────────────────────────────────────────────────────────────────────────────
+    @app.get("/api/launchers")
+    def get_launchers(who: str = Depends(owner)):
+        with conn() as c:
+            runs = c.execute("SELECT * FROM launcher_runs ORDER BY id DESC LIMIT 30").fetchall()
+            return {"on": switches.is_on(c, "LAUNCHERS"), "launchers": launchers.listing(), "runs": runs}
+
+    @app.post("/api/launchers/run")
+    async def run_launcher(request: Request, who: str = Depends(owner)):
+        file = str((await request.json()).get("file", ""))
+        with conn() as c:
+            return launchers.request_run(c, file, who)
+
+    # ── VAULT (ciphertext only) ───────────────────────────────────────────────────────────────────────────────
+    @app.get("/api/vault")
+    def get_vault(who: str = Depends(owner)):
+        with conn() as c:
+            return vault.items(c)
+
+    @app.post("/api/vault")
+    async def add_vault(request: Request, who: str = Depends(owner)):
+        env = (await request.json()).get("envelope")
+        with conn() as c:
+            return {"id": vault.save(c, env, who)}
+
+    @app.put("/api/vault/{item_id}")
+    async def put_vault(item_id: int, request: Request, who: str = Depends(owner)):
+        env = (await request.json()).get("envelope")
+        with conn() as c:
+            return {"id": vault.save(c, env, who, item_id)}
+
+    @app.delete("/api/vault/{item_id}")
+    def del_vault(item_id: int, who: str = Depends(owner)):
+        with conn() as c:
+            vault.delete(c, item_id, who)
+        return {"ok": True}
+
+    # ── AURORA STATUS, NIGHT SHIFT, PROJECTS, MARKETING ───────────────────────────────────────────────────────
+    @app.get("/api/aurora")
+    def aurora(who: str = Depends(owner)):
+        with conn() as c:
+            row = c.execute("SELECT at, data FROM aurora_status WHERE id = 1").fetchone()
+        return {"online": app.state.agent.online(), "status": row}
+
+    @app.get("/api/night")
+    def night(who: str = Depends(owner)):
+        with conn() as c:
+            row = c.execute("SELECT at, data FROM aurora_status WHERE id = 1").fetchone()
+            sw = switches.all_states(c)
+        n = ((row or {}).get("data") or {}).get("night") or {}
+        return {"backup_on": sw["NIGHT_BACKUP"]["on"], "cleanup_on": sw["NIGHT_CLEANUP"]["on"],
+                "summary": n.get("summary"), "cleanup_report": n.get("cleanup") if sw["NIGHT_CLEANUP"]["on"] else None,
+                "watch": n.get("watch")}
+
+    @app.get("/api/projects")
+    def projects(who: str = Depends(owner)):
+        with conn() as c:
+            return c.execute("SELECT key, name, goal, progress_live, progress_built, unlocked FROM lanes ORDER BY key"
+                             ).fetchall()
+
+    @app.post("/api/projects/{key}")
+    async def set_project(key: str, request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        live = max(0, min(100, int(b.get("progress_live", 0))))
+        built = max(live, min(100, int(b.get("progress_built", 0))))
+        with conn() as c:
+            n = c.execute("UPDATE lanes SET goal = %s, progress_live = %s, progress_built = %s WHERE key = %s",
+                          (str(b.get("goal", ""))[:300], live, built, key)).rowcount
+            if not n:
+                raise HTTPException(404, "No such lane")
+            activity.log(c, who, "project.updated", "lane:" + key, live=live, built=built)
+        return {"ok": True}
+
+    @app.get("/api/marketing")
+    def marketing(who: str = Depends(owner)):
+        with conn() as c:
+            on = switches.is_on(c, "MARKETING")
+        return {"on": on, "reserved": ["post_queue", "approvals", "results"], "items": []}
+
+    # ── the agent's link ──────────────────────────────────────────────────────────────────────────────────────
+    @app.websocket("/agent")
+    async def agent_ws(ws: WebSocket):
+        await agent_link.handle(app, ws)
+
+    return app
+
+
+async def _alert_loop(app):
+    while True:
+        await asyncio.sleep(10)
+        await run_in_threadpool(alerts.send_pending, app.state.db, app.state.cfg)
+
+
+async def _pump_loop(app):
+    while True:
+        await asyncio.sleep(3)
+        try:
+            await agent_link.pump(app)
+        except Exception as e:
+            log.warning("pump: %s", type(e).__name__)
+

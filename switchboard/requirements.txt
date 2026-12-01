@@ -6,3 +6,4 @@ psycopg-pool==3.2.4
 itsdangerous==2.2.0
 httpx==0.28.1
 websockets==17.2
+anthropic==0.102.0           # same pin askbrea.com runs; loaded only when the ARCHITECT switch is on

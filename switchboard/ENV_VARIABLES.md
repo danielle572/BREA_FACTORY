@@ -1,0 +1,40 @@
+# Factory Switchboard — variables Dee sets (NAMES ONLY)
+
+No values are in this repo, and none were created by the build. Set these on Railway (switchboard service) when it's
+time to go live. Each line says what it's for and how to make it.
+
+## Switchboard (Railway service)
+
+| Name | What it's for | How Dee makes it |
+|---|---|---|
+| `DATABASE_URL` | The switchboard's own Postgres | Railway adds it when a Postgres is attached to the service |
+| `SESSION_SECRET` | Signs Dee's sign-in cookie | Any long random string (Railway's "generate" button) |
+| `OWNER_PASSWORD_HASH` | Dee's sign-in password, stored as a scrypt hash only | Run `python tools\make_owner_hash.py` on the Aurora; paste the one line it prints |
+| `AGENT_KEY_SHA256` | The Aurora agent's key, as its SHA-256 only (unset = every agent refused) | Run `python aurora_agent\agent.py --make-key` on the Aurora; paste the hash line |
+| `INTAKE_SECRET_BOSS_HQ` | Signs lead copies from The BOSS | Random string; the same value goes into BOSS_REBUILD's `FACTORY_INTAKE_SECRET` |
+| `INTAKE_SECRET_BOSS_HQ_PREVIOUS` | Optional, only during a key change | The old value |
+| `INTAKE_SECRET_BREA_HQ` | Signs lead copies from askbrea.com | Random string; the same value goes into BREA_EXECUTIVE_SITE's `FACTORY_INTAKE_SECRET` |
+| `INTAKE_SECRET_BREA_HQ_PREVIOUS` | Optional, only during a key change | The old value |
+| `BREA3_ALERT_URL` | Where alerts go: Brea 3's new factory door | The URL from the Brea 3 lane (see its note) |
+| `FACTORY_TO_BREA3_SECRET` | Signs alerts to Brea 3 | Random string; the same value goes into Brea 3's `FACTORY_DOOR_SECRET` |
+| `FACTORY_TO_BREA3_SECRET_PREVIOUS` | Optional, during a key change | The old value |
+| `BREA3_TO_FACTORY_SECRET` | Checks Dee's decisions coming back from Brea 3 | Random string; the same value goes into Brea 3's `FACTORY_DECISION_SECRET` |
+| `BREA3_TO_FACTORY_SECRET_PREVIOUS` | Optional, during a key change | The old value |
+| `ANTHROPIC_API_KEY` | The Architect only (switch ARCHITECT, monthly cap in the app, default $0) | Anthropic console |
+| `ENVIRONMENT` | `production` on Railway (secure cookies) | Type `production` |
+| `PUBLIC_URL` | The switchboard's own address (for links in alerts) | e.g. `https://factory.<domain>` |
+
+Start command on Railway: `uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT`
+(see `railway.toml`). Every switch starts OFF.
+
+## Aurora agent (a file on the Aurora, not Railway)
+
+`aurora_agent\agent_config.json` (copy of `agent_config.example.json`) holds the switchboard's `wss://…/agent` address
+and the path of the key file. The key file itself (`aurora_agent\agent.key`) is made by `--make-key`, is never
+committed (`*.key` is ignored) and is never printed.
+
+## Other lanes (they set these in their own services; see their notes)
+
+- BOSS_REBUILD: `FACTORY_INTAKE_URL`, `FACTORY_INTAKE_SECRET`
+- BREA_EXECUTIVE_SITE: `FACTORY_INTAKE_URL`, `FACTORY_INTAKE_SECRET`
+- BREA3: `FACTORY_DOOR_SECRET`, `FACTORY_DOOR_SECRET_PREVIOUS`, `FACTORY_DECISION_URL`, `FACTORY_DECISION_SECRET`
