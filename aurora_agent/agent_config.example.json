@@ -1,0 +1,27 @@
+{
+  "_note": "Copy to agent_config.json (not committed) and set switchboard_url. Only FACTORY_SCRAP is unlocked. To unlock a lane, Dee changes unlocked to true here AND on the switchboard (both must agree).",
+  "switchboard_url": "wss://factory.example.invalid/agent",
+  "key_file": "agent.key",
+  "desktop": "C:\\Users\\Danielle\\Desktop",
+  "claude_cmd": "C:\\Users\\Danielle\\AppData\\Roaming\\npm\\claude.cmd",
+  "claude_home": "C:\\Users\\Danielle\\.claude",
+  "permission_floor": "permission_floor/settings.json",
+  "launcher_dir": "C:\\Users\\Danielle\\Desktop\\BREA_LAUNCHER",
+  "launchers": ["restart_brea3.bat"],
+  "night_shift_dir": "C:\\Users\\Danielle\\Desktop\\BREA_FACTORY\\night_shift",
+  "avatar_config_ps1": "C:\\BREA_UNREAL\\BreaControl\\brea_config.ps1",
+  "status_every_s": 5,
+  "lanes": {
+    "FACTORY_SCRAP": {"folder": "FACTORY_SCRAP", "unlocked": true},
+    "BREA_FACTORY": {"folder": "BREA_FACTORY", "unlocked": false},
+    "BREA3": {"folder": "BREA3", "unlocked": false},
+    "BOSS_REBUILD": {"folder": "BOSS_REBUILD", "unlocked": false},
+    "BREA_EXECUTIVE_SITE": {"folder": "BREA_EXECUTIVE_SITE", "unlocked": false},
+    "BEOS_PLATFORM": {"folder": "BEOS_PLATFORM", "unlocked": false},
+    "BREA_PHONE": {"folder": "BREA_PHONE", "unlocked": false},
+    "MODERN_TOUCH_SITE": {"folder": "modern-touch-site", "unlocked": false},
+    "EMPIRE_COMMAND": {"folder": "EMPIRE_COMMAND", "unlocked": false}
+  },
+  "file_roots": ["FACTORY_SCRAP", "BREA_FACTORY", "BREA3", "BOSS_REBUILD", "BREA_EXECUTIVE_SITE", "BEOS_PLATFORM",
+                 "BREA_PHONE", "modern-touch-site", "EMPIRE_COMMAND"]
+}
