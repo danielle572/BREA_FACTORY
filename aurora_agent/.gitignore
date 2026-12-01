@@ -5,3 +5,4 @@ __pycache__/
 demo_data/
 logs/
 agent_config.json
+switches_seen.json
