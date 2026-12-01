@@ -40,3 +40,10 @@ On "continue": read this file, then pick up at the first unchecked part.
   SHA-256 pins in migration 0002, approval + tap, restart once per 15 min, plain-word exit codes + watchdog.log lines).
   Kill-by-name ban widened. Alert levels urgent/needs_you/fyi + daily summary for Brea's briefings (ALERTS_TO_BREA OFF).
   Tests: switchboard 130, agent 45, demo-logic 14 + 5. "BREA Factory Startup" disable refused (needs Administrator).
+- 2026-12-01 (Dee's fix list): tubes re-traced (code only inside clear glass); no native drop-downs; free-text job names;
+  picked work areas + New project folders + archive with approval; same-area warning; client lane removed from
+  switchboard\ and aurora_agent\; Claude Code sessions moved to the Workshop Shelf; bigger Danielle's Desktop; brass
+  plates and desk signs instead of floating tags; Brea's bubble + chat (ARCHITECT OFF) + brea_persona.md. All switches OFF.
+  Screens: switchboard\screens\ (72 pictures, CPU-only headless Chromium; supersedes "no in-browser test" above).
+  Marketing: the doors will open into a real marketing room later. The reserved spots stay as data only.
+  Tests: switchboard 158, agent 62, demo-logic 14 + 5 + 14, end-to-end 30/30, panel checks 27/27.

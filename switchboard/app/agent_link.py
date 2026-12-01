@@ -14,7 +14,7 @@ from psycopg.types.json import Jsonb
 from starlette.concurrency import run_in_threadpool
 from starlette.websockets import WebSocket
 
-from app import activity, alerts, benches, denylist, launchers, signing, switches
+from app import activity, alerts, areas, benches, denylist, launchers, signing, switches
 
 log = logging.getLogger("switchboard.agent")
 OFFLINE_AFTER = 15.0
@@ -86,6 +86,8 @@ async def pump(app) -> None:
         with db.connection() as conn:
             starts = [benches.start_frame(conn, j) for j in benches.dispatch(conn, link.online())]
             launches = launchers.ready_to_send(conn) if link.online() else []
+            if link.online():                               # approved archives: asked again until the Aurora answers
+                launches = launches + areas.ready_to_archive(conn)
             return starts, launches
 
     starts, launches = await run_in_threadpool(work)
@@ -141,6 +143,8 @@ async def handle(app, ws: WebSocket) -> None:
                 freed = await run_in_threadpool(_bench_event, db, frame)
                 if freed:
                     await pump(app)
+            elif t == "project_archived":
+                await run_in_threadpool(_archived, db, frame)
             elif t == "files_reply":
                 fut = link.waiting.get(str(frame.get("req_id")))
                 if fut and not fut.done():
@@ -164,12 +168,19 @@ def _store_status(db, data: dict):
     with db.connection() as conn:
         conn.execute("INSERT INTO aurora_status (id, at, data) VALUES (1, now(), %s)"
                      " ON CONFLICT (id) DO UPDATE SET at = excluded.at, data = excluded.data", (Jsonb(data),))
+        areas.sync_lanes(conn, data.get("lane_folders"))  # work areas come from the real Desktop folders
         alerts.check_status_urgent(conn, data)          # a failed backup is URGENT (once per run)
 
 
 def _bench_event(db, frame) -> bool:
     with db.connection() as conn:
         return benches.on_agent_event(conn, frame)
+
+
+def _archived(db, frame):
+    with db.connection() as conn:
+        areas.archive_done(conn, str(frame.get("area") or ""), bool(frame.get("ok")), str(frame.get("message") or ""),
+                           str(frame.get("to") or ""))
 
 
 def _launch_result(db, frame):

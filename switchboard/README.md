@@ -8,11 +8,23 @@ Variables (names only): `ENV_VARIABLES.md`. Every switch starts OFF. Nothing is 
 - **LIVE, on this PC:** `.venv\Scripts\python.exe tools\run_local_demo.py` then open http://127.0.0.1:8770 ,
   tap DEMO to switch to LIVE, sign in with the one-run password it prints. Ctrl+C stops everything it started.
   It uses a throwaway Postgres (127.0.0.1:8772), a temp desktop and a fake Claude, so no real lane is touched.
-- **Checks:** `.venv\Scripts\python.exe tools\run_local_demo.py --check` (22 end-to-end checks).
+- **Checks:** `.venv\Scripts\python.exe tools\run_local_demo.py --check` (30 end-to-end checks).
 
 ## Tests
 `.venv\Scripts\python.exe -m pytest` (throwaway Postgres on 127.0.0.1:8771, removed after) and
 `..\aurora_agent\.venv\Scripts\python.exe -m pytest` in `aurora_agent\` (fake Claude, no network).
+
+Pictures (CPU only, one headless Chromium, DEMO data): `tools\screens.py` makes every room at 1440 and 412 wide in
+`screens\` (add `--off --tag _off --out screens\switched_off` for the switched-off look); `tools\panel_checks.py` drives
+the pickers, New project, titles, warnings and Brea's bubble and must end with every check PASS. Both need
+`PLAYWRIGHT_BROWSERS_PATH=.venv\pw-browsers` and `playwright install chromium-headless-shell` once.
+
+## Work areas, job names, Brea (2026-12-01)
+- Job names are free text (blank = named from the prompt, `app	itles.py`). Where a job works is picked from the real
+  Desktop lane folders plus `Desktop\FACTORY_PROJECTS\` (`appreas.py`, `aurora_agent\projects.py`). Lanes stay
+  "locked — needs Dee's OK to unlock"; only FACTORY_SCRAP and New projects are open. Archive = approval, moved to `_archive`.
+- Brea's voice and rules: `apprea_persona.md` (edit it freely). Her bubble is `#brea` in `static\index.html`;
+  ARCHITECT OFF = a polite "off" answer. The microphone is shown but disabled: voice is a later step.
 
 ## Move Day (Dee)
 1. Railway: new service from `switchboard\` + Postgres; set the variables in `ENV_VARIABLES.md`.

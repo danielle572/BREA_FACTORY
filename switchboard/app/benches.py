@@ -12,7 +12,7 @@
 - Pause = finish the current step, then wait. Park = save the session id, resume later with --resume. Stop now."""
 from psycopg.types.json import Jsonb
 
-from app import activity, approvals, hardrule, switches
+from app import activity, approvals, areas, hardrule, switches, titles
 
 BENCH_MAX = 3
 WAITING = "waiting for a bench"
@@ -63,9 +63,12 @@ def create_job(conn, lane_key: str, title: str, prompt: str, expected_artifact: 
         raise BenchError(404, "That lane isn't on the allow-list.")
     if not ln["unlocked"]:
         raise BenchError(409, f"The {ln['name']} lane is locked. Only unlocked lanes take jobs.")
-    title, prompt = (title or "").strip()[:200], (prompt or "").strip()
+    if ln["state"] != "open":
+        raise BenchError(409, f"{ln['name']} is being archived, so it takes no new jobs.")
+    prompt = (prompt or "").strip()
     if not prompt:
         raise BenchError(400, "The prompt is empty.")
+    title = titles.job_title(title, prompt)               # Dee's name for it, or a short title made from the prompt
     if not artifact_ok(expected_artifact):
         raise BenchError(400, "Every job needs an EXPECTED_ARTIFACT: a file path inside the lane (no .. and no drive).")
     forbidden, reason = hardrule.is_forbidden(title, prompt, expected_artifact)
@@ -78,10 +81,10 @@ def create_job(conn, lane_key: str, title: str, prompt: str, expected_artifact: 
     job = conn.execute(
         "INSERT INTO jobs (lane, title, prompt, expected_artifact, origin, status, resume_session, parent_job, queued_at)"
         " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, CASE WHEN %s THEN now() END) RETURNING *",
-        (lane_key, title or prompt[:60], prompt, expected_artifact.strip(), origin,
+        (lane_key, title, prompt, expected_artifact.strip(), origin,
          "queued" if straight else "awaiting_approval", resume_session, parent_job, straight)).fetchone()
     activity.log(conn, actor, "job.queued" if straight else "job.needs_approval", f"job:{job['id']}",
-                 lane=lane_key, origin=origin)
+                 title=title, lane=lane_key, origin=origin)
     if not straight:
         aid = approvals.create(conn, "approve", "job", job["id"], f"Run job {job['id']} on {ln['name']}: {job['title']}",
                                f"The factory wants to run a Claude Code job in the {ln['name']} lane: {job['title']}. "
@@ -115,9 +118,9 @@ def add_change(conn, job_id: int, text: str, actor: str, origin: str = "dee") ->
         raise BenchError(400, "The change is empty.")
     if not job["locked"] and job["status"] in ("awaiting_approval", "queued"):
         conn.execute("INSERT INTO job_changes (job_id, text, actor) VALUES (%s, %s, %s)", (job_id, text, actor))
-        activity.log(conn, actor, "job.change_attached", f"job:{job_id}")
+        activity.log(conn, actor, "job.change_attached", f"job:{job_id}", title=job["title"])
         return {"attached_to": job_id}
-    new = create_job(conn, job["lane"], f"Change to job {job_id}: {text[:80]}", text, job["expected_artifact"], origin,
+    new = create_job(conn, job["lane"], f"Change: {titles.auto_title(text)}", text, job["expected_artifact"], origin,
                      actor, parent_job=job_id)
     return {"new_job": new["id"]}
 
@@ -156,7 +159,7 @@ def dispatch(conn, agent_online: bool) -> list[dict]:
             break
         job = conn.execute("UPDATE jobs SET status = 'running', bench = %s, locked = true, started_at = now()"
                            " WHERE id = %s RETURNING *", (b, job["id"])).fetchone()
-        activity.log(conn, "factory", "job.on_bench", f"job:{job['id']}", bench=b)
+        activity.log(conn, "factory", "job.on_bench", f"job:{job['id']}", title=job["title"], bench=b)
         started.append(job)
     return started
 
@@ -196,13 +199,13 @@ def control(conn, job_id: int, action: str, actor: str) -> dict | None:
     if action in ("pause", "park", "stop"):
         if job["status"] == "queued" and action == "stop":
             conn.execute("UPDATE jobs SET status = 'stopped', finished_at = now() WHERE id = %s", (job_id,))
-            activity.log(conn, actor, "job.stopped", f"job:{job_id}", before="queued")
+            activity.log(conn, actor, "job.stopped", f"job:{job_id}", title=job["title"], before="queued")
             return None
         if job["status"] not in ("running", "pausing"):
             raise BenchError(409, f"Job {job_id} isn't on a bench.")
         if action == "pause":
             conn.execute("UPDATE jobs SET status = 'pausing' WHERE id = %s", (job_id,))
-        activity.log(conn, actor, "job." + action, f"job:{job_id}")
+        activity.log(conn, actor, "job." + action, f"job:{job_id}", title=job["title"])
         return {"t": "bench_control", "job_id": job_id, "action": action}
     if action == "resume":
         if job["status"] not in ("paused", "parked"):
@@ -211,7 +214,7 @@ def control(conn, job_id: int, action: str, actor: str) -> dict | None:
             raise BenchError(409, "No saved session to resume.")
         conn.execute("UPDATE jobs SET status = 'queued', queued_at = now(), resume_session = session_id, bench = NULL"
                      " WHERE id = %s", (job_id,))
-        activity.log(conn, actor, "job.resume", f"job:{job_id}")
+        activity.log(conn, actor, "job.resume", f"job:{job_id}", title=job["title"])
         return None
     raise BenchError(400, "Unknown action.")
 
@@ -242,7 +245,7 @@ def on_agent_event(conn, ev: dict) -> bool:
         conn.execute("UPDATE jobs SET status = %s, bench = NULL, session_id = %s, report = coalesce(nullif(%s, ''), report),"
                      " finished_at = CASE WHEN %s = 'stopped' THEN now() END WHERE id = %s",
                      (kind, sid, str(ev.get("report") or "")[:20000], kind, job_id))
-        activity.log(conn, "agent", "job." + kind, f"job:{job_id}")
+        activity.log(conn, "agent", "job." + kind, f"job:{job_id}", title=job["title"])
         return True
     if kind == "finished":
         status, reason = verdict_for(job["expected_artifact"], bool(ev.get("artifact_exists")), ev.get("artifact_mtime"),
@@ -256,12 +259,12 @@ def on_agent_event(conn, ev: dict) -> bool:
              Jsonb([str(x)[:300] for x in (ev.get("changed_files") or [])][:200]),
              Jsonb([str(x)[:500] for x in (ev.get("previews") or [])][:20]),
              Jsonb([str(x)[:500] for x in (ev.get("screenshots") or [])][:20]), job_id))
-        activity.log(conn, "agent", "job." + status, f"job:{job_id}", reason=reason)
+        activity.log(conn, "agent", "job." + status, f"job:{job_id}", title=job["title"], reason=reason)
         return True
     if kind == "error":
         conn.execute("UPDATE jobs SET status = 'failed', verdict = %s, bench = NULL, finished_at = now() WHERE id = %s",
                      (str(ev.get("message") or "the agent couldn't run it")[:500], job_id))
-        activity.log(conn, "agent", "job.failed", f"job:{job_id}", reason=str(ev.get("message") or "")[:200])
+        activity.log(conn, "agent", "job.failed", f"job:{job_id}", title=job["title"], reason=str(ev.get("message") or "")[:200])
         return True
     return False
 
@@ -284,15 +287,15 @@ def review(conn, job_id: int, decision: str, note: str, actor: str) -> dict:
         raise BenchError(409, "That job isn't waiting in the Review room.")
     if decision == "approve":
         conn.execute("UPDATE jobs SET status = 'approved_review', review_note = %s WHERE id = %s", (note or "", job_id))
-        activity.log(conn, actor, "review.approved", f"job:{job_id}")
+        activity.log(conn, actor, "review.approved", f"job:{job_id}", title=job["title"])
         return {"ok": True}
     if decision == "send_back":
         note = (note or "").strip()
         if len(note) < 5:
             raise BenchError(400, "Say what to change (a short note).")
         conn.execute("UPDATE jobs SET status = 'sent_back', review_note = %s WHERE id = %s", (note, job_id))
-        activity.log(conn, actor, "review.sent_back", f"job:{job_id}")
-        new = create_job(conn, job["lane"], f"Send-back of job {job_id}", note, job["expected_artifact"], "dee",
+        activity.log(conn, actor, "review.sent_back", f"job:{job_id}", title=job["title"])
+        new = create_job(conn, job["lane"], f"Again: {job['title']}"[:80], note, job["expected_artifact"], "dee",
                          actor, resume_session=job["session_id"], parent_job=job_id)
         return {"ok": True, "new_job": new["id"]}
     raise BenchError(400, "Approve or send back.")

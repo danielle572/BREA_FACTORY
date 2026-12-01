@@ -38,6 +38,9 @@ def db_url(pg_url):
     with psycopg.connect(pg_url, autocommit=True) as conn:
         conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
     migrate(pg_url)
+    with psycopg.connect(pg_url, autocommit=True) as conn:      # lanes normally arrive from the Aurora's real folders
+        conn.execute("INSERT INTO lanes (key, name, folder) VALUES ('BREA3', 'Brea 3', 'BREA3'),"
+                     " ('BREA_FACTORY', 'Factory', 'BREA_FACTORY') ON CONFLICT DO NOTHING")
     return pg_url
 
 

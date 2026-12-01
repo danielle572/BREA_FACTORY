@@ -17,8 +17,8 @@ PRICE_IN, PRICE_OUT = 4.00, 20.00            # USD per million tokens (cached 20
 MAX_SPEC_CHARS = 200_000
 
 SYSTEM = (
-    "You are the Factory's architect. You turn a spec into Claude Code jobs. You never build anything yourself. "
-    "Answer ONLY with JSON: {\"jobs\": [{\"lane\": one of the lane keys given, \"title\": short, \"prompt\": what the "
+    "YOUR TASK NOW: turn a spec into Claude Code jobs. You never build anything yourself; every job waits for Danny's "
+    "approval. Answer ONLY with JSON: {\"jobs\": [{\"lane\": one of the lane keys given, \"title\": short, \"prompt\": what the "
     "bench should do, complete and self-contained, \"expected_artifact\": a file path inside that lane the job must "
     "write}]}. Keep jobs small and independent. Never mention .env, keys, tokens, passwords or credential files."
 )
@@ -54,12 +54,25 @@ def set_cap(conn, usd: float, actor: str) -> None:
     activity.log(conn, actor, "architect.cap", "setting:architect_monthly_cap_usd", usd=usd)
 
 
+def record_cost(conn, resp) -> float:
+    usage = getattr(resp, "usage", None)
+    cost = ((getattr(usage, "input_tokens", 0) or 0) * PRICE_IN + (getattr(usage, "output_tokens", 0) or 0) * PRICE_OUT) / 1e6
+    conn.execute("INSERT INTO architect_spend (month, usd) VALUES (%s, %s) ON CONFLICT (month)"
+                 " DO UPDATE SET usd = architect_spend.usd + excluded.usd", (month(), cost))
+    return cost
+
+
+def system_prompt() -> str:
+    from app import brea                                    # Brea's persona (brea_persona.md), then the task
+    return brea.persona() + "\n\n" + SYSTEM
+
+
 def _call(api_key: str, spec: str, lanes: list[dict]):
     import anthropic                                        # loaded only when the switch is on and a call is allowed
     client = anthropic.Anthropic(api_key=api_key)
     lane_text = "\n".join(f"- {l['key']}: {l['name']}" for l in lanes)
     return client.beta.messages.create(
-        model=MODEL, max_tokens=16000, system=SYSTEM,
+        model=MODEL, max_tokens=16000, system=system_prompt(),
         betas=["server-side-fallback-2026-07-01"],
         extra_body={"fallbacks": "default"},
         output_config={"effort": "medium"},
@@ -82,12 +95,9 @@ def plan(conn, cfg, spec: str, actor: str, caller=None) -> dict:
         raise ArchitectError(402, f"Monthly cap reached (${spent:.2f} of ${cap:.2f}). Raise the cap to plan more.")
     if not cfg.anthropic_api_key and caller is None:
         raise ArchitectError(503, "ANTHROPIC_API_KEY isn't set on the switchboard.")
-    lanes = conn.execute("SELECT key, name FROM lanes WHERE unlocked ORDER BY key").fetchall()
+    lanes = conn.execute("SELECT key, name FROM lanes WHERE unlocked AND state = 'open' ORDER BY key").fetchall()
     resp = (caller or _call)(cfg.anthropic_api_key, spec, lanes)
-    usage = getattr(resp, "usage", None)
-    cost = ((getattr(usage, "input_tokens", 0) or 0) * PRICE_IN + (getattr(usage, "output_tokens", 0) or 0) * PRICE_OUT) / 1e6
-    conn.execute("INSERT INTO architect_spend (month, usd) VALUES (%s, %s) ON CONFLICT (month)"
-                 " DO UPDATE SET usd = architect_spend.usd + excluded.usd", (month(), cost))
+    cost = record_cost(conn, resp)
     if getattr(resp, "stop_reason", None) == "refusal":
         activity.log(conn, actor, "architect.refused", "architect", usd=round(cost, 4))
         raise ArchitectError(422, "The model declined this spec. Nothing was queued.")

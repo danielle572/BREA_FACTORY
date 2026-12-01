@@ -1,5 +1,5 @@
 {
-  "_note": "Copy to agent_config.json (not committed) and set switchboard_url. Only FACTORY_SCRAP is unlocked. To unlock a lane, Dee changes unlocked to true here AND on the switchboard (both must agree).",
+  "_note": "Copy to agent_config.json (not committed) and set switchboard_url. Only FACTORY_SCRAP is unlocked. To unlock a lane, Dee adds it under lanes here AND unlocks it on the switchboard (both must agree).",
   "switchboard_url": "wss://factory.example.invalid/agent",
   "key_file": "agent.key",
   "desktop": "C:\\Users\\Danielle\\Desktop",
@@ -14,16 +14,9 @@
   "powershell": "powershell.exe",
   "status_every_s": 5,
   "lanes": {
-    "FACTORY_SCRAP": {"folder": "FACTORY_SCRAP", "unlocked": true},
-    "BREA_FACTORY": {"folder": "BREA_FACTORY", "unlocked": false},
-    "BREA3": {"folder": "BREA3", "unlocked": false},
-    "BOSS_REBUILD": {"folder": "BOSS_REBUILD", "unlocked": false},
-    "BREA_EXECUTIVE_SITE": {"folder": "BREA_EXECUTIVE_SITE", "unlocked": false},
-    "BEOS_PLATFORM": {"folder": "BEOS_PLATFORM", "unlocked": false},
-    "BREA_PHONE": {"folder": "BREA_PHONE", "unlocked": false},
-    "MODERN_TOUCH_SITE": {"folder": "modern-touch-site", "unlocked": false},
-    "EMPIRE_COMMAND": {"folder": "EMPIRE_COMMAND", "unlocked": false}
+    "FACTORY_SCRAP": {"folder": "FACTORY_SCRAP", "unlocked": true}
   },
+  "_lanes_note": "Only lanes Dee has unlocked are listed here. Every other lane folder on the Desktop is found automatically and shows as locked. New projects live in FACTORY_PROJECTS and need no entry.",
   "file_roots": ["FACTORY_SCRAP", "BREA_FACTORY", "BREA3", "BOSS_REBUILD", "BREA_EXECUTIVE_SITE", "BEOS_PLATFORM",
-                 "BREA_PHONE", "modern-touch-site", "EMPIRE_COMMAND"]
+                 "BREA_PHONE", "EMPIRE_COMMAND"]
 }

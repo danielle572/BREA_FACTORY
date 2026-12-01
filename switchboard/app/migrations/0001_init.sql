@@ -150,15 +150,7 @@ CREATE TABLE IF NOT EXISTS lanes (
     progress_built  integer NOT NULL DEFAULT 0 CHECK (progress_built BETWEEN 0 AND 100)
 );
 INSERT INTO lanes (key, name, folder, unlocked) VALUES
-    ('FACTORY_SCRAP', 'Factory scrap', 'FACTORY_SCRAP', true),
-    ('BREA_FACTORY', 'Factory', 'BREA_FACTORY', false),
-    ('BREA3', 'Brea 3', 'BREA3', false),
-    ('BOSS_REBUILD', 'The BOSS', 'BOSS_REBUILD', false),
-    ('BREA_EXECUTIVE_SITE', 'askbrea.com', 'BREA_EXECUTIVE_SITE', false),
-    ('BEOS_PLATFORM', 'BEOS platform', 'BEOS_PLATFORM', false),
-    ('BREA_PHONE', 'Brea phone', 'BREA_PHONE', false),
-    ('MODERN_TOUCH_SITE', 'Modern Touch site', 'modern-touch-site', false),
-    ('EMPIRE_COMMAND', 'Empire command', 'EMPIRE_COMMAND', false)
+    ('FACTORY_SCRAP', 'Factory scrap', 'FACTORY_SCRAP', true)      -- every other lane comes from the Aurora's real folders
 ON CONFLICT (key) DO NOTHING;
 
 -- Workshop jobs

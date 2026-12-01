@@ -128,13 +128,17 @@ def git_status(path: Path) -> dict:
             "untracked": sum(1 for l in body if l.startswith("??"))}
 
 
+def lane_list(cfg) -> list[dict]:
+    import projects
+    return projects.lane_folders(cfg)
+
+
 def lanes_git(cfg) -> dict:
     desk = Path(cfg["desktop"])
     out = {}
-    for key, entry in (cfg.get("lanes") or {}).items():
-        p = desk / entry["folder"]
-        if (p / ".git").exists():
-            out[key] = git_status(p)
+    for entry in lane_list(cfg):
+        if entry["git"]:
+            out[entry["folder"]] = git_status(desk / entry["folder"])
     return out
 
 
@@ -202,7 +206,8 @@ def status(cfg, benches_running: list[int]) -> dict:
     now = time.monotonic()
     if now - _cache["at"] > HEAVY_EVERY or not _cache["data"]:
         _cache["data"] = {"vram": vram(), "disks": disks(), "git": lanes_git(cfg), "claude": claude_sessions(cfg),
-                          "ports": ports(), "night": night(cfg), "avatar_watch": avatar_watch(cfg)}
+                          "ports": ports(), "night": night(cfg), "avatar_watch": avatar_watch(cfg),
+                          "lane_folders": lane_list(cfg), "file_roots": list(cfg.get("file_roots") or [])}
         _cache["at"] = now
     return {**_cache["data"], "ram": ram(), "processes": processes(), "avatar": avatar(cfg),
             "benches_running": benches_running, "at": time.time()}

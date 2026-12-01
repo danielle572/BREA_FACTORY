@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import (activity, agent_link, alerts, approvals, architect, auth, benches, denylist, intake, launchers,
+from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, brea, denylist, intake, launchers,
                  signing, support, switches, vault)
 from app.config import Config, from_env
 from app.db import Database, migrate
@@ -54,7 +54,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
     async def _switch_off(request, exc):
         return JSONResponse({"ok": False, "switch": "off", "key": exc.key, "message": "Switch off"}, status_code=409)
 
-    for cls in (approvals.Refused, intake.IntakeError, benches.BenchError, support.CaseError, launchers.LaunchError,
+    for cls in (approvals.Refused, areas.AreaError, intake.IntakeError, benches.BenchError, support.CaseError, launchers.LaunchError,
                 vault.VaultError, architect.ArchitectError, signing.BadSignature):
         @app.exception_handler(cls)
         async def _refused(request, exc):
@@ -131,7 +131,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             return {"switches": switches.all_states(c), "agent_online": app.state.agent.online(),
                     "agent": app.state.agent.hello, "aurora": aur,
                     "approvals_waiting": len(approvals.pending(c)),
-                    "lanes": c.execute("SELECT * FROM lanes ORDER BY unlocked DESC, key").fetchall()}
+                    "lanes": areas.listing(c)}
 
     @app.post("/api/switches/{key}")
     async def set_switch(key: str, request: Request, who: str = Depends(owner)):
@@ -245,8 +245,35 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
         with conn() as c:
             job = benches.create_job(c, str(b.get("lane", "")), str(b.get("title", "")), str(b.get("prompt", "")),
                                      str(b.get("expected_artifact", "")), "dee", who)
+            warning = areas.busy_warning(c, job["lane"], job["id"])
         await agent_link.pump(app)
-        return {"ok": True, "job": job["id"], "status": job["status"]}
+        return {"ok": True, "job": job["id"], "status": job["status"], "title": job["title"], "warning": warning}
+
+    # ── WORK AREAS: lanes from the real folders, New project, Archive this project ────────────────────────────
+    @app.get("/api/areas")
+    def get_areas(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "BENCHES")
+            return areas.listing(c)
+
+    @app.post("/api/areas/new")
+    async def new_project(request: Request, who: str = Depends(owner)):
+        name = str((await request.json()).get("name", ""))
+        with conn() as c:
+            key, clean, safe = areas.check_new(c, name)
+        try:
+            reply = await app.state.agent.request({"t": "project_create", "name": safe})
+        except (ConnectionError, asyncio.TimeoutError):
+            raise HTTPException(503, "The Aurora agent is offline, so the folder can't be made right now.")
+        if reply.get("error"):
+            raise HTTPException(409, str(reply["error"])[:200])
+        with conn() as c:
+            return areas.add_project(c, key, clean, safe, who)
+
+    @app.post("/api/areas/{key}/archive")
+    def archive_project(key: str, who: str = Depends(owner)):
+        with conn() as c:
+            return areas.request_archive(c, key, who)
 
     @app.get("/api/jobs/{job_id}")
     def get_job(job_id: int, who: str = Depends(owner)):
@@ -311,11 +338,21 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
                 return architect.plan(c, cfg, spec, who)
         return await run_in_threadpool(work)
 
+    # ── BREA'S BUBBLE: a chat with the architect, as Brea (ARCHITECT off = a polite no, nothing stored) ─────────
+    @app.post("/api/brea/chat")
+    async def brea_chat(request: Request, who: str = Depends(owner)):
+        b = await request.json()
+
+        def work():
+            with conn() as c:
+                return brea.chat(c, cfg, str(b.get("message", "")), b.get("history") or [], who)
+        return await run_in_threadpool(work)
+
     # ── FILE ROOM (read-only, through the agent) ──────────────────────────────────────────────────────────────
     def _root(c, root: str) -> str:
         if root == "EMPIRE_COMMAND":
             return "EMPIRE_COMMAND"
-        ln = c.execute("SELECT folder FROM lanes WHERE key = %s", (root,)).fetchone()
+        ln = c.execute("SELECT folder FROM lanes WHERE key = %s AND kind = 'lane'", (root,)).fetchone()
         if not ln:
             raise HTTPException(404, "That folder isn't on the allow-list.")
         return ln["folder"]
@@ -426,7 +463,8 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
     @app.get("/api/projects")
     def projects(who: str = Depends(owner)):
         with conn() as c:
-            return c.execute("SELECT key, name, goal, progress_live, progress_built, unlocked FROM lanes ORDER BY key"
+            return c.execute("SELECT key, name, kind, state, goal, progress_live, progress_built, unlocked FROM lanes"
+                             " WHERE state <> 'archived' AND (present OR key = 'FACTORY_SCRAP') ORDER BY progress_built DESC, name"
                              ).fetchall()
 
     @app.post("/api/projects/{key}")

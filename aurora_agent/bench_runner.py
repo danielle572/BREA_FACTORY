@@ -18,6 +18,8 @@ from pathlib import Path
 
 import psutil
 
+import projects
+
 MAX_BENCHES = 3
 REFUSAL_MARKERS = ("pending your approval", "permission prompt", "needs to be granted")   # brea_factory.py:342
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{8,100}$")
@@ -96,6 +98,8 @@ class BenchRunner:
         self.benches: dict[int, Bench] = {}
 
     def lane_folder(self, lane: str, folder: str) -> Path | None:
+        if folder.startswith(projects.PROJECTS + "/"):          # a New project: its own fresh folder, nothing else there
+            return projects.folder(self.cfg, folder[len(projects.PROJECTS) + 1:]) if lane.startswith("P_") else None
         lanes = self.cfg.get("lanes") or {}
         entry = lanes.get(lane)
         if not entry or not entry.get("unlocked") or entry.get("folder") != folder:
@@ -223,6 +227,11 @@ class BenchRunner:
                          "text": {"pause": "[pause] will stop after the current step",
                                   "park": "[park] stopping now; session saved",
                                   "stop": "[stop] stopped now"}[action]})
+
+    def busy_in(self, name: str) -> bool:
+        """Is a bench working in this project right now?"""
+        want = projects.folder(self.cfg, name)
+        return want is not None and any(b.cwd == want for b in self.benches.values())
 
     def running(self) -> list[int]:
         return list(self.benches)

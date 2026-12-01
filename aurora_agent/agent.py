@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # -I leaves this fold
 
 import avatar           # noqa: E402
 import collect          # noqa: E402
+import projects         # noqa: E402
 import rooms            # noqa: E402
 from bench_runner import BenchRunner   # noqa: E402
 
@@ -238,6 +239,13 @@ class Agent:
         elif t == "file_get":
             out = await asyncio.to_thread(rooms.get_file, self.cfg, str(f.get("folder")), str(f.get("path") or ""))
             await self.send({"t": "files_reply", "req_id": f.get("req_id"), **out})
+        elif t == "project_create":              # a fresh, empty FACTORY_PROJECTS\<safe-name>
+            out = await asyncio.to_thread(projects.create, self.cfg, str(f.get("name") or ""))
+            await self.send({"t": "files_reply", "req_id": f.get("req_id"), **out})
+        elif t == "project_archive":             # approved: MOVE to FACTORY_PROJECTS\_archive (never deletes)
+            name = str(f.get("name") or "")
+            out = await asyncio.to_thread(projects.archive, self.cfg, name, self.runner.busy_in(name))
+            await self.send({"t": "project_archived", "area": f.get("area"), **out})
         elif t == "avatar":                     # Start / Stop / Restart Brea (pinned fingerprints, fixed commands)
             out = await asyncio.to_thread(avatar.run, self.cfg, str(f.get("action") or ""), f.get("pins") or {})
             await self.send({"t": "launch_result", "run_id": f.get("run_id"), **out})

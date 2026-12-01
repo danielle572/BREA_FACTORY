@@ -27,7 +27,7 @@ function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("on");cl
 function fail(e){if(e&&e.status===401&&MODE==="live"){signIn();return}toast(e&&e.message?e.message:"Something went wrong")}
 function when(iso){if(!iso)return "";var d=new Date(iso);return isNaN(d)?String(iso).slice(0,16):d.toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}
 function on(k){return !!(S.state&&S.state.switches&&S.state.switches[k]&&S.state.switches[k].on)}
-function fs(f,min){return 'fs" style="--f:'+f+(min?';--min:'+min+'px':'')}
+function fs(f,min,extra){return 'fs" style="--f:'+f+(min?';--min:'+min+'px':'')+(extra?';'+extra:'')}
 
 /* ---------- overlay helpers ---------- */
 function ov(x,y,w,h,cls,html,act,arg,label){
@@ -37,15 +37,14 @@ function ov(x,y,w,h,cls,html,act,arg,label){
 }
 function plaque(big,sm,f){return '<div class="big '+fs(f||1.1)+'">'+big+'</div>'+(sm?'<div class="sm '+fs(.5,7)+'">'+sm+'</div>':'')}
 function screen(nm,st,f){return '<div class="nm '+fs(f||.9)+'">'+esc(nm)+'</div>'+(st?'<div class="st '+fs(.46,7)+'">'+st+'</div>':'')}
-function lines(arr,f){var h=arr.map(function(l){return '<div class="ln">'+(l.charAt(0)==="$"||l.charAt(0)==="["?'<b>'+esc(l)+'</b>':esc(l))+'</div>'}).join("");return '<div class="'+fs(f||.45,6)+'" style="width:100%">'+h+'</div>'}
+function lines(arr,f){var h=arr.map(function(l){return '<div class="ln">'+(l.charAt(0)==="$"||l.charAt(0)==="["?'<b>'+esc(l)+'</b>':esc(l))+'</div>'}).join("");return '<div class="'+fs(f||.45,6)+';width:100%">'+h+'</div>'}
 var FOLDER='<svg viewBox="0 0 24 18"><path d="M1 3a2 2 0 0 1 2-2h6l2 2.5h10a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="url(#fg)" stroke="#90682B" stroke-width=".6"/></svg>';
 
 /* ---------- the rooms ---------- */
 var SCR=[[10.8,17.1],[25.4,31.6],[39.9,46.1],[54,60.2],[68.4,74.7],[83,89.3]];
 var LAMPS=[[11,15.4],[25.8,30.4],[40.6,45],[55,59.3],[69.4,73.9],[84.3,88.8]];
 var PLQ=[18.5,28.2,37.9,47.5,57.2,66.7,76.3];
-var CRATES=[[14,14.2],[22.2,18.2],[14,29.3],[22.2,31.8],[14,44.2],[22.2,45.6],[14,59.8],[22.2,59.8]];
-var ROOT_KEYS=["FACTORY_SCRAP","BREA_FACTORY","BREA3","BOSS_REBUILD","BREA_EXECUTIVE_SITE","EMPIRE_COMMAND","MODERN_TOUCH_SITE","BEOS_PLATFORM"];
+var CRATES=[[13.7,14.2],[21.9,18.2],[13.7,29.2],[21.9,31.8],[13.7,44.2],[21.9,45.6],[13.6,59.6],[21.8,59.4]];
 var STAGES=["new","replied","onboarding","live"],STAGE_NAME={new:"New",replied:"Replied",onboarding:"Onboarding",live:"Live"};
 var LAUNCH_SLOTS=["avatar_start","avatar_stop","avatar_restart","restart_brea3.bat","restart_boss.bat","restart_ngrok.bat","Start_Factory.bat"];   // three gold Brea levers first; the chained one stays Start_Factory
 
@@ -72,10 +71,19 @@ function loadBay(){return GET("/api/support/businesses").then(function(bs){
  return S.business?GET("/api/support/cases?business="+encodeURIComponent(S.business)).then(function(cs){return {businesses:bs,cases:cs}}):{businesses:bs,cases:[]}})}
 
 /* ---------- what each room shows ---------- */
+/* Small brass plates fixed to real surfaces in the picture (desk fronts, doors, walls). Nothing floats. */
+function brass(x,y,w,h,text,act,arg,label,f,cls){return ov(x,y,w,h,"brass"+(cls?" "+cls:""),'<span class="'+fs(f||.7,8)+'">'+text+'</span>',act,arg,label)}
+/* Where each room's small "Switch off" sign hangs: on its door, desk, board or wall. */
+var SIGN={dock:[44,28.6,12,3.6],bay:[45,38.4,10,3.6],bench:[44.8,74.4,10.4,3.6],review:[42.6,73,9,3.6],launcher:[44.4,20.6,11.2,3.8],
+ storage:[25.7,37,4.6,4.8],vault:[45.2,61.6,9.6,3.4],night:[45,56.2,10,3.4],architect:[45.6,69.6,9.4,3.6],marketing:[45.4,29.4,9.2,3.3]};
+function offSign(k){var p=SIGN[k];return p?ov(p[0],p[1],p[2],p[3],"brass off",'<span class="'+fs(.72,9)+'">Switch off</span>',"offSign",k,"Switch off: what this means"):""}
+function shown(list,n){return list.slice(0,n)}
+
 var RENDER={
  entrance:function(){
   return ov(35.6,19.6,28.8,14.4,"plaque",'<div style="width:46%;height:52%;background:url(brand/brea-wordmark.webp) center/contain no-repeat"></div><div class="big gold-text '+fs(1.1)+'">Factory</div>',"mode",null,"Demo or live")+
-   ov(38,37.6,24,45,"",'<span class="tag gold">Tap to enter</span>',"go","floor","Enter the factory");
+   ov(38,37.6,24,45,"",'',"go","floor","Enter the factory")+
+   brass(53.1,51.5,5.6,3.6,"Enter","go","floor","Enter the factory",.8);
  },
  floor:function(d){
   var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},online=S.state&&S.state.agent_online;
@@ -85,157 +93,173 @@ var RENDER={
    ["Agent link",online?"online":"offline",online?"g":"r"],
    ["RAM",ram.used_pct!=null?ram.used_pct+"% used":"no status",ram.used_pct>90?"r":ram.used_pct>75?"a":ram.used_pct!=null?"g":"o"],
    ["VRAM",vp!=null?vp+"% used":"no status",vp>92?"r":vp>80?"a":vp!=null?"g":"o"],
-   ["Disk C",cdisk?cdisk.free_gb+" GB free":"no status",cdisk&&cdisk.free_gb<50?"r":cdisk&&cdisk.free_gb<120?"a":cdisk?"g":"o"],
+   ["Disk C",cdisk?Math.round(cdisk.free_gb)+" GB free":"no status",cdisk&&cdisk.free_gb<50?"r":cdisk&&cdisk.free_gb<120?"a":cdisk?"g":"o"],
    ["Benches",on("BENCHES")?br+" of 3 busy":"switch off",on("BENCHES")?(br===3?"a":"g"):"o"],
    ["Avatar",av.running?(av.private_gb!=null?av.private_gb+" GB":"running"):"not running",av.running?(av.private_gb>14?"r":av.private_gb>10?"a":"g"):"o"]];
-  var h="";st.forEach(function(s,i){h+=ov(SCR[i][0],50.5,SCR[i][1]-SCR[i][0],6.5,"screen",screen(s[0],esc(s[1]),.8),"station",i,s[0]);
+  var h="";st.forEach(function(s,i){h+=ov(SCR[i][0],50.5,SCR[i][1]-SCR[i][0],6.5,"screen",screen(s[0],esc(s[1]),.72),"station",i,s[0]);
    LAMPS[i].forEach(function(x){h+=ov(x-1,58.6,2,3.6,"lamp "+s[2],"")})});
-  return h;   // gold code now flows INSIDE the glass tubes (tubeSvg, tubes.js)
+  return h;
  },
  dock:function(d){
   d=Array.isArray(d)?d:[];var by={};STAGES.forEach(function(s){by[s]=d.filter(function(l){return l.stage===s})});
-  var P=[[12.2,52.8,7.6,8.6],[39.3,46,5.6,15.4],[56.8,46,5.6,15.4],[76.1,46,5.6,15.4]],h="";
-  STAGES.forEach(function(s,i){var p=P[i];h+=ov(p[0],p[1],p[2],p[3],"plaque",'<div class="big '+fs(.6,8)+'" style="letter-spacing:.06em">'+STAGE_NAME[s]+'</div><div class="sm '+fs(.55,8)+'" style="color:var(--gold-hi)">'+by[s].length+'</div>',"stage",s,STAGE_NAME[s])});
-  var SEG={new:[0,14],replied:[26,40],onboarding:[48,62],live:[70,86]},boxes="";
-  STAGES.forEach(function(s){var seg=SEG[s];by[s].slice(0,3).forEach(function(l,j){var left=seg[0]+j*((seg[1]-seg[0])/3);
+  var P=[[12.4,52.9,7.2,6.2],[39.3,46,5.6,15.4],[56.8,46,5.6,15.4],[76.1,46,5.6,15.4]],h="";
+  STAGES.forEach(function(s,i){var p=P[i];h+=ov(p[0],p[1],p[2],p[3],"plaque",'<div class="nm '+fs(.62,8,"font-family:var(--display);color:var(--gold-hi)")+'">'+STAGE_NAME[s]+'</div><div class="'+fs(i?1.2:.85,10,"font-family:var(--display);color:var(--gold-hi);line-height:1.15")+'">'+by[s].length+'</div>',"stage",s,STAGE_NAME[s])});
+  var SEG={new:[0,20],replied:[28.6,46],onboarding:[50,70],live:[74,94]},boxes="";
+  STAGES.forEach(function(s){var seg=SEG[s];shown(by[s],2).forEach(function(l,j){var left=seg[0]+j*9.6;
    boxes+='<button class="cbox" style="left:'+left+'%" data-act="lead" data-arg="'+l.id+'" aria-label="'+esc(l.name)+'"><span>'+esc(l.name)+'</span></button>'})});
-  return h+'<div class="ov belt" style="left:12%;top:59.6%;width:83%;height:5.4%">'+boxes+'</div>';
+  return h+'<div class="ov belt" style="left:12.6%;top:59.6%;width:82%;height:5.4%">'+boxes+'</div>';
  },
  bay:function(d){
   d=d||{cases:[],businesses:[]};var open=d.cases.filter(function(c){return c.status!=="closed"});
-  var h=ov(36.4,21,27.2,22,"plaque",'<div class="big gold-text '+fs(1.2)+'">Service bay</div><div class="sm '+fs(.6)+'" style="color:var(--gold-hi)">'+esc(S.business||"no cases yet")+'</div><div class="sm '+fs(.5,7)+'">'+open.length+' open · '+(d.cases.length-open.length)+' closed · tap to choose / open a case</div>',"business",null,"Choose business or open a case");
-  var CP=[[25.4,54],[40.2,53.6],[54.3,53.6],[69.6,54]];
-  open.slice(0,4).forEach(function(c,i){h+=ov(CP[i][0],CP[i][1],5.6,5,"plaque",'<div class="big '+fs(.48,8)+'" style="letter-spacing:.05em">Case '+c.id+'</div><div class="sm '+fs(.42,7)+'" style="color:var(--gold-hi)">Step '+c.step+'/4'+(c.status==="waiting_approval"?" ⏳":"")+'</div>',"case",c.id,"Case "+c.id)});
+  var h=ov(36.6,21.2,26.8,21.6,"board",'<div class="big gold-text '+fs(1.2)+'">Service bay</div><div class="'+fs(.85,10,"font-family:var(--display);color:var(--gold-hi);margin-top:.4em")+'">'+esc(S.business||"No cases yet")+'</div><div class="sm '+fs(.58,8)+'">'+open.length+' open · '+(d.cases.length-open.length)+' closed</div>',"business",null,"Choose a business or open a case");
+  var CP=[[25.5,54.1],[40.2,53.9],[54.3,53.9],[69.9,54.1]];
+  shown(open,4).forEach(function(c,i){h+=brass(CP[i][0],CP[i][1],5.4,5,"Case "+c.id+"<br>"+(c.status==="waiting_approval"?"waiting":"step "+c.step+" of 4"),"case",c.id,"Case "+c.id,.62)});
   return h;
  },
  desk:function(d){
   var n=d&&d.pending?d.pending.length:0;
-  return ov(36.8,57.8,7.6,5.4,"glowbtn"+(n?"":" quiet"),'<span class="tag gold">'+(n?"Approve":"All clear")+'</span>',"approve",null,"Open the next approval")+
-   ov(55.2,50.3,9,9.2,"screen",'<div class="nm '+fs(.6)+'">Waiting</div><div class="gold-text '+fs(2)+'" style="font-family:var(--display);line-height:1">'+n+'</div><div class="st '+fs(.4,7)+'">Brea alerts '+(on("ALERTS_TO_BREA")?"on":"off")+'</div>',"approvals",null,"All approvals")+
-   ov(40,70,20,5,"",'<div class="gold-text '+fs(.9)+'" style="font-family:var(--title);letter-spacing:.3em;font-weight:600">APPROVALS</div>');
+  return ov(36.8,57.8,7.6,5.4,"glowbtn"+(n?"":" quiet"),'',"approve",null,n?"Open the next approval":"All clear")+
+   brass(36.8,65.4,7.6,3.4,n?"Approve":"All clear","approve",null,"Open the next approval",.8)+
+   ov(55.2,50.3,9,9.2,"screen",'<div class="nm '+fs(.62)+'">Waiting</div><div class="gold-text '+fs(1.9,null,"font-family:var(--display);line-height:1")+'">'+n+'</div><div class="st '+fs(.46,7)+'">Brea alerts '+(on("ALERTS_TO_BREA")?"on":"off")+'</div>',"approvals",null,"All approvals")+
+   ov(38,72.5,24,6,"",'<div class="gold-text '+fs(1.25,null,"font-family:var(--title);letter-spacing:.3em;font-weight:600")+'">APPROVALS</div>');
  },
  bench:function(d){
   d=d||{benches:{},queue:[],shelf:[],awaiting_approval:[],review:[]};
-  var BIG=[[15.9,52.7,7.8,8.4],[45.8,52.7,7.6,8.4],[74.9,52.7,7.9,8.4]],h="";
-  [1,2,3].forEach(function(b,i){var j=d.benches[b],p=BIG[i];
-   h+=ov(p[0],p[1],p[2],p[3],"screen term",j?'<div class="ln"><b>Bench '+b+' · '+esc(j.lane_name||j.lane)+'</b></div><div class="ln">'+esc(j.title)+'</div><div class="ln">'+esc(j.status==="pausing"?"pausing after this step":"running")+'</div>':'<div class="ln"><b>Bench '+b+'</b></div><div class="ln">free</div><div class="ln">tap to send a job</div>',"benchScreen",b,"Bench "+b)});
-  var SM=[[28.6,53.5,5,5.3,"Queue",d.queue.length,"queue"],[34.1,53.5,3.6,4.7,"Shelf",d.shelf.length,"shelf"],[61.8,53.5,3.5,4.7,"Wait OK",d.awaiting_approval.length,"approvals"],[65.5,53.5,4.7,5.3,"Review",d.review.length,"reviewList"]];
-  SM.forEach(function(s){h+=ov(s[0],s[1],s[2],s[3],"screen",screen(s[4],String(s[5]),.42),s[6],null,s[4])});
-  [["Bench A",6.8,25.3,1],["Bench B",40.1,19.4,2],["Bench C",67.6,25.4,3]].forEach(function(b){h+=ov(b[1],64.4,b[2],17.6,"",'<span class="tag dark">'+b[0]+' · tap for terminal</span>',"benchScreen",b[3],b[0])});
+  var BIG=[[15.9,52.9,7.8,8.1],[45.8,52.9,7.6,8.1],[74.9,52.9,7.9,8.1]],h="";
+  var PLATE=[[13.2,69.2,13.4,5.2],[43.2,68.6,13.2,5.2],[74,69.2,13.4,5.2]];
+  [1,2,3].forEach(function(b,i){var j=d.benches[b],p=BIG[i],q=PLATE[i];
+   h+=ov(p[0],p[1],p[2],p[3],"screen",j?'<div class="nm '+fs(.62,9)+'">'+esc(j.status==="pausing"?"Pausing":"Building")+'</div><div class="st '+fs(.48,7)+'">'+esc(j.lane_name||j.lane)+'</div>':'<div class="nm '+fs(.75,10)+'">Free</div><div class="st '+fs(.48,7)+'">send a job</div>',"benchScreen",b,"Bench "+b);
+   h+=brass(q[0],q[1],q[2],q[3],j?esc(j.title):"Bench "+b,"benchScreen",b,j?"Bench "+b+": "+j.title:"Bench "+b+", free",j?.82:.95,"name")});
+  var c=((S.state&&S.state.aurora&&S.state.aurora.data)||{}).claude||{live:[],saved:[]},saved=(c.saved||[]).reduce(function(n,f){return n+(f.sessions||0)},0);
+  h+=ov(28.6,53.6,5,5.1,"screen",screen("Queue",String(d.queue.length),.5),"queue",null,"Queue");
+  h+=ov(34,53.5,3.8,4.9,"screen",'<div class="nm '+fs(.5,8)+'">Shelf</div><div class="st '+fs(.4,7.5)+'">'+(c.live||[]).length+' open<br>'+saved+' saved</div>',"shelf",null,"Shelf: Claude Code sessions, "+(c.live||[]).length+" open and "+saved+" saved");
+  h+=ov(61.7,53.5,3.7,4.9,"screen",screen("Needs OK",String(d.awaiting_approval.length),.36),"approvals",null,"Waiting for your OK");
+  h+=ov(65.5,53.5,4.7,5.2,"screen",screen("Review",String(d.review.length),.48),"reviewList",null,"Review");
   return h;
  },
  review:function(d){
   var list=(d&&d.review)||[],j=list[S.reviewIdx%Math.max(1,list.length)];
-  if(!j)return ov(36.5,21,27,30.5,"screen",screen("Review room","nothing waiting · finished jobs land here",1.1))+ov(37.4,58.3,6.2,4.8,"glowbtn quiet",'<span class="tag dark">Approve</span>');
-  var v=j.status==="verified"?"✓ verified":j.status==="unverified"?"unverified (no proof)":"failed";
-  return ov(36.5,21,27,30.5,"screen term",'<div class="ln"><b>Job '+j.id+' · '+esc(j.lane_name||j.lane)+'</b></div><div class="ln">'+esc(j.title)+'</div><div class="ln"><b>'+esc(v)+'</b></div>'+lines((j.report||"").split("\n").slice(0,6),.5)+'<div class="ln">'+(list.length>1?(S.reviewIdx%list.length+1)+" of "+list.length+" · tap for all":"tap for details")+'</div>',"reviewJob",j.id,"Review job "+j.id)+
-   ov(21.5,38,10.5,11,"screen term",'<div class="ln"><b>Screenshots</b></div>'+lines((j.screenshots||[]).length?j.screenshots:["none"],.45),"reviewJob",j.id,"Screenshots")+
-   ov(68,38,10.5,11,"screen term",'<div class="ln"><b>Previews · files</b></div>'+lines((j.previews||[]).concat(j.changed_files||[]).slice(0,6).concat((j.previews||[]).length+(j.changed_files||[]).length?[]:["none"]),.45),"reviewJob",j.id,"Previews and files")+
-   ov(37.4,58.3,6.2,4.8,"glowbtn",'<span class="tag gold">Approve</span>',"reviewApprove",j.id,"Approve job "+j.id)+
-   ov(56.5,58.8,5.6,4.3,"glowbtn quiet",'<span class="tag dark">Send back</span>',"reviewBack",j.id,"Send back job "+j.id);
+  if(!j)return ov(36.5,21,27,30.5,"screen",screen("Review room","Nothing waiting. Finished jobs land here.",1.1))+
+   ov(21.5,38,10.5,10.6,"screen",screen("Screenshots","none",.6))+ov(68,38,10.5,10.6,"screen",screen("Previews","none",.6))+
+   brass(36.8,65.4,7.6,3.4,"Approve",null,null,"",.8)+brass(55.2,65.4,6,3.4,"Send back",null,null,"",.72);
+  var v=j.status==="verified"?"Verified":j.status==="unverified"?"Unverified (no proof)":"Failed",pv=(j.previews||[]).concat(j.changed_files||[]);
+  var ln=function(t,f,c){return '<div class="rl '+fs(f,8,c?"color:"+c:"")+'">'+esc(t)+'</div>'};
+  return ov(36.5,21,27,30.5,"screen rv",ln(j.title,1.05,"var(--gold-hi)")+ln((j.lane_name||j.lane)+" · job "+j.id,.62)+ln(v,.8,j.status==="verified"?"#8fe0ab":"#f3c46b")+
+    '<div class="rt '+fs(.6,8)+'">'+esc((j.report||"").slice(0,260))+'</div>'+ln(list.length>1?(S.reviewIdx%list.length+1)+" of "+list.length:"Tap for details",.5),"reviewJob",j.id,"Review: "+j.title)+
+   ov(21.5,38,10.5,10.6,"screen rv",ln("Screenshots",.62,"var(--gold-hi)")+shown((j.screenshots||[]).length?j.screenshots:["none"],3).map(function(x){return ln(x,.46)}).join(""),"reviewJob",j.id,"Screenshots")+
+   ov(68,38,10.5,10.6,"screen rv",ln("Previews, files",.62,"var(--gold-hi)")+shown(pv.length?pv:["none"],3).map(function(x){return ln(x,.46)}).join(""),"reviewJob",j.id,"Previews and files")+
+   ov(37.2,58.1,6.6,5,"glowbtn",'',"reviewApprove",j.id,"Approve "+j.title)+brass(36.8,65.4,7.6,3.4,"Approve","reviewApprove",j.id,"Approve "+j.title,.8)+
+   ov(56.3,58.6,6,4.6,"",'',"reviewBack",j.id,"Send back "+j.title)+brass(55.2,65.4,6,3.4,"Send back","reviewBack",j.id,"Send back "+j.title,.72);
  },
  launcher:function(d){
   var L={};((d&&d.launchers)||[]).forEach(function(x){L[x.file.toLowerCase()]=x});var h="";
-  LAUNCH_SLOTS.forEach(function(f,i){var x=f&&L[f.toLowerCase()];var start=f==="Start_Factory.bat";
-   var txt=start?'Start_Factory<br><span style="color:#ffb3ab">— banned</span>':x?esc(x.name.replace(/\s*\(.*\)/,""))+(x.banned?'<br><span style="color:#ffb3ab">banned</span>':''):'<span style="opacity:.5">empty</span>';
-   var gold=x&&x.kind==="avatar";
-   h+=ov(PLQ[i]-.2,37.9,5.6,5.2,"plaque"+(gold?" goldlever":""),'<div class="'+fs(.42,7)+'" style="font-family:var(--display);color:'+(gold?'var(--on-gold)':'var(--gold-hi)')+';line-height:1.05;padding:0 .2em">'+txt+'</div>',f?"launch":null,f,x?x.name:"Empty slot")});
-  h+=ov(74.6,75.4,9.6,4,"",'<span class="tag dark" style="border-color:#d24c46;color:#ffb3ab">Banned</span>');
+  LAUNCH_SLOTS.forEach(function(f,i){var x=f&&L[f.toLowerCase()],start=f==="Start_Factory.bat",gold=x&&x.kind==="avatar";
+   var txt=start?'Start Factory<br>banned':x?esc(x.name.replace(/\s*\(.*\)/,""))+(x.banned?'<br>banned':''):'<span style="opacity:.5">empty</span>';
+   h+=ov(PLQ[i]-.2,37.9,5.6,5.2,gold?"brass":"plaque",'<div class="'+fs(gold?.68:.56,8,"font-family:var(--display);line-height:1.1;padding:0 .2em;color:"+(gold?"var(--on-gold)":start||(x&&x.banned)?"#ffb3ab":"var(--gold-hi)"))+'">'+txt+'</div>',f?"launch":null,f,x?x.name:"Empty slot")});
   return h;
  },
  office:function(){
-  var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},c=a.claude||{live:[],saved:[]};
-  var lanes=(S.state&&S.state.lanes||[]).slice(0,6);
-  return ov(46,42.3,10.2,12.6,"screen desk-screen",'<div class="nm '+fs(.55,8)+'" style="white-space:nowrap;margin-bottom:.3em">Danielle\'s Desktop</div><div class="folders '+fs(.75,9)+'">'+lanes.map(function(l){return '<div>'+FOLDER+esc(l.name)+'</div>'}).join("")+'</div>',"desktop",null,"Danielle's Desktop")+
-   ov(36,63,22,5,"",'<span class="tag dark">Claude Code: '+(c.live||[]).length+' open · '+(c.saved||[]).reduce(function(n,f){return n+(f.sessions||0)},0)+' saved</span>',"desktop",null,"Claude Code sessions");
+  var lanes=((S.state&&S.state.lanes)||[]),top=shown(lanes,9);
+  return ov(42.4,33.6,15.6,21.6,"screen desk-screen",'<div class="nm '+fs(.82,11,"margin:.25em 0 .6em")+'">Danielle\'s Desktop</div><div class="folders '+fs(.66,9)+'">'+top.map(function(l){return '<div>'+FOLDER+'<span>'+esc(l.name)+'</span></div>'}).join("")+'</div>'+(lanes.length>9?'<div class="st '+fs(.46,7)+'">and '+(lanes.length-9)+' more</div>':''),"desktop",null,"Danielle's Desktop");
  },
  storage:function(){
-  var lanes={};(S.state&&S.state.lanes||[]).forEach(function(l){lanes[l.key]=l});
-  var h="";ROOT_KEYS.forEach(function(k,i){var c=CRATES[i],l=lanes[k];var nm=k==="EMPIRE_COMMAND"?"Empire":l?l.name:k;
-   h+=ov(c[0]-3.6,c[1]-2.5,7.2,5,"plaque",'<div class="'+fs(.48,7)+'" style="font-family:var(--display);color:var(--gold-hi);line-height:1.1">'+esc(nm)+'</div><div class="sm '+fs(.38,7)+'">'+(l&&!l.unlocked?"read-only":"open")+'</div>',"crate",k,nm)});
+  var h="";roots().slice(0,8).forEach(function(r,i){var c=CRATES[i];h+=brass(c[0]-3.2,c[1]-2,6.4,4,esc(r.name),"crate",r.key,r.name,.6)});
   var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},ds=a.disks||[],gp=(a.vram||[])[0];
   var G=[ds[0]?ds[0].used_pct:0,ds[1]?ds[1].used_pct:0,a.ram?a.ram.used_pct:0,gp?Math.round(gp.used_mb/gp.total_mb*100):0];
-  [61.4,64,66.9,69.8].forEach(function(x,i){h+='<div class="ov gauge" style="left:'+(x-1.1)+'%;top:43.4%;width:2.2%;height:3.95%;--p:'+(G[i]||0)+'" aria-hidden="true"></div>'});
-  h+=ov(59.5,48.5,13,3,"",'<span class="tag dark">C · D · RAM · VRAM</span>',"station",3,"Disks");
-  h+=ov(76,63.2,16.5,4,"",'<span class="tag dark">Backup drive D: '+(ds[1]?ds[1].free_gb+" GB free":"not seen")+'</span>',"night",null,"Backup drive");
-  return h;
+  [61.4,64,66.9,69.8].forEach(function(x,i){h+='<div class="ov gauge" style="left:'+(x-1.1)+'%;top:43.4%;width:2.2%;height:3.95%;--p:'+(G[i]||0)+'" aria-hidden="true"></div>'+
+   brass(x-1.15,48.1,2.3,2.3,["C:","D:","RAM","VRAM"][i],"station",i<2?3:i-1,["Disk C","Disk D","RAM","VRAM"][i]+" "+G[i]+"% used",.42,"tiny")});
+  return h+brass(83.1,60.5,5.4,5.6,"Backup D:<br>"+(ds[1]?Math.round(ds[1].free_gb)+" GB free":"not seen"),"night",null,"Backup drive",.58);
  },
  vault:function(){
   return ov(37.3,27,25.3,46.4,"doorglow","")+ov(44.8,40.7,10.4,18.6,"wheel","")+
    '<div class="ov plaque" id="vaultEntries" style="left:41.5%;top:34%;width:17%;height:32%;opacity:0;pointer-events:none;justify-content:flex-start;padding:.8em;background:linear-gradient(180deg,#fff,#F6F1E8);color:var(--ink)"></div>'+
-   ov(63.6,47.3,2.8,9,"keypad","","pin",null,"Vault PIN pad")+ov(61,57.5,8,3.4,"",'<span class="tag dark">PIN pad</span>',"pin",null,"Vault PIN pad");
+   ov(63.6,47.3,2.8,9,"keypad","","pin",null,"Vault PIN pad")+brass(63.4,57.2,3.2,2.3,"PIN","pin",null,"Vault PIN pad",.66);
  },
  night:function(d){
-  d=d||{};var sum=(d.summary||"No morning summary yet. The night shift isn't registered yet (Dee runs register_night_shift.ps1).").split("\n").filter(Boolean);
-  var w=d.watch||{},h=ov(41.4,43.5,17.2,17,"screen term",'<div class="'+fs(.6)+'" style="font-family:var(--display);color:var(--gold-hi);letter-spacing:.12em;margin-bottom:.3em">MORNING SUMMARY</div><div style="overflow:hidden;flex:1">'+lines(sum.slice(0,9),.45)+'</div>',"night",null,"Morning summary");
+  d=d||{};var sum=(d.summary||"No morning summary yet.").split("\n").map(function(l){return l.replace(/^[#\-\s]+/,"").replace(/\(sample\)/g,"").trim()}).filter(Boolean);
+  var w=d.watch||{},h=ov(41.5,43.7,17,16.4,"board nightboard",'<div class="'+fs(.66,9,"font-family:var(--display);color:var(--gold-hi);letter-spacing:.06em;margin-bottom:.35em")+'">Morning summary</div>'+shown(sum.slice(1).length?sum.slice(1):sum,4).map(function(l){return '<div class="nl '+fs(.44,7)+'">'+esc(l)+'</div>'}).join(""),"night",null,"Morning summary");
   var br=d.backup_report;var M=[[0,"Backup",!d.backup_on?"switch off":br&&br.ran?String(br.result):"no run yet"],[1,"Cleanup",d.cleanup_on?"report only":"switch off"],[4,"Watch",w.ram_pct!=null?"RAM "+w.ram_pct+"%":"no data"],[5,"Avatar",w.avatar_private_gb!=null?w.avatar_private_gb+" GB":"no data"]];
-  M.forEach(function(m){var s=SCR[m[0]];h+=ov(s[0],50.5,s[1]-s[0],6.5,"screen",screen(m[1],esc(m[2]),.8),"night",null,m[1])});
+  M.forEach(function(m){var s=SCR[m[0]];h+=ov(s[0],50.5,s[1]-s[0],6.5,"screen",screen(m[1],esc(m[2]),.72),"night",null,m[1])});
   return h;
  },
  projects:function(d){
-  var lanes=Array.isArray(d)?d:[];var pick=["BREA_FACTORY","BREA3","BOSS_REBUILD","BREA_EXECUTIVE_SITE","MODERN_TOUCH_SITE"].map(function(k){return lanes.filter(function(l){return l.key===k})[0]}).filter(Boolean);
-  var PP=[[11.2,35.5,12.2,20.5],[25.4,40.8,5.4,15],[41.4,45.2,17,10.4],[68.9,40.8,5.4,15],[76.8,35.5,12.2,20.5]],h="";
-  pick.forEach(function(l,i){var p=PP[i],sm=p[2]<7;
-   h+=ov(p[0],p[1],p[2],p[3],"plaque",'<div class="'+fs(sm?.4:.7,8)+'" style="font-family:var(--display);color:var(--gold-hi);line-height:1.1;padding:0 .3em">'+esc(l.name)+'</div><div style="width:82%"><div class="bar '+fs(.55)+'" style="--l:'+l.progress_live+';--b:'+l.progress_built+'"><i class="built"></i><i class="live"></i></div></div><div class="sm '+fs(sm?.36:.45,7)+'">'+l.progress_live+'% live · '+l.progress_built+'% built</div>',"projects",null,l.name)});
+  var pick=shown((Array.isArray(d)?d:[]).slice(),5);
+  var PP=[[11.4,36,11.8,19.5],[25.4,41,5.4,14.6],[41.6,45.4,16.8,10],[68.9,41,5.4,14.6],[77,36,11.8,19.5]],order=[2,0,4,1,3],h="";
+  pick.forEach(function(l,n){var i=order[n],p=PP[i],sm=p[2]<7;
+   h+=ov(p[0],p[1],p[2],p[3],"plaque",'<div class="'+fs(sm?.5:.85,8,"font-family:var(--display);color:var(--gold-hi);line-height:1.15;padding:0 .3em")+'">'+esc(l.name)+'</div><div style="width:82%"><div class="bar '+fs(.55,null,"--l:"+l.progress_live+";--b:"+l.progress_built)+'"><i class="built"></i><i class="live"></i></div></div><div class="sm '+fs(sm?.4:.5,7)+'">'+l.progress_live+'% live<br>'+l.progress_built+'% built</div>',"projects",null,l.name)});
   return h;
  },
  architect:function(d){
   d=d||{};
-  return ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Architect</span>',"plans · never builds"),"architect",null,"Architect")+
-   ov(47,43.5,11,9,"",'<span class="tag '+(d.on?"gold":"dark")+'" style="transform:rotate(-12deg);font-size:max(10px,calc(var(--u)*.85))">'+(d.on?"Switch ON":"Switch OFF")+'</span>',"architect",null,"Architect")+
-   ov(63,62,16,4,"",'<span class="tag dark">Cap $'+Number(d.cap_usd||0).toFixed(2)+' · spent $'+Number(d.spent_usd||0).toFixed(2)+'</span>',"architect",null,"Monthly cap");
+  return ov(37.6,21.6,24.8,10.4,"",'<div class="engraved '+fs(1.7,16)+'">Architect</div><div class="engraved small '+fs(.6,9)+'">plans, never builds</div>',"architect",null,"Architect desk")+
+   ov(46,41,11.5,14,"paper",'<div class="'+fs(.95,10,"color:#6b4e16;font-family:var(--display)")+'">Hand me a spec</div>',"architect",null,"Architect desk")+
+   brass(60.4,71.8,9,5,"Cap $"+Number(d.cap_usd||0).toFixed(0)+"<br>Spent $"+Number(d.spent_usd||0).toFixed(2),"architect",null,"Monthly cap and spending",.7);
  },
  marketing:function(){
-  var h=ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Marketing</span>',"wing"))+ov(39,50,22,6,"",'<span class="tag gold" style="font-size:max(11px,calc(var(--u)*1));padding:.5em 1.2em">Coming soon</span>');
-  [["Post queue",39.5],["Approvals",46.7],["Results",53.9]].forEach(function(r){h+=ov(r[1],60,6.6,14,"reserved",'<div class="'+fs(.42,8)+'" style="font-family:var(--mono);color:var(--gold-hi);padding:.3em">'+r[0]+'<br>reserved</div>')});
-  return h;
+  return ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Marketing</span>',"wing"))+brass(44.6,50.4,10.8,4.4,"Coming soon",null,null,"Coming soon",1);
  }
 };
 
+/* ---------- the black-and-gold picker (no native menus anywhere). Keyboard: arrows, Home/End, Enter, Esc. ---------- */
+function picker(id,label,opts,value){
+ var cur=opts.filter(function(o){return o.v===value})[0]||opts.filter(function(o){return !o.off})[0]||{v:"",t:"Choose"};
+ var last="",items=opts.map(function(o,i){var g=o.g&&o.g!==last?'<div class="pk-g" role="presentation">'+esc(o.g)+'</div>':"";last=o.g||last;
+  return g+'<div class="pk-o" id="'+id+'_o'+i+'" role="option" data-v="'+esc(o.v)+'" aria-selected="'+(o.v===cur.v)+'"'+(o.off?' aria-disabled="true"':'')+'><b>'+esc(o.t)+'</b>'+(o.n?'<span>'+esc(o.n)+'</span>':'')+'</div>'}).join("");
+ return '<div class="pk" id="'+id+'_pk"><input type="hidden" id="'+id+'" value="'+esc(cur.v)+'"><button type="button" class="pk-b" aria-haspopup="listbox" aria-expanded="false" aria-label="'+esc(label)+': '+esc(cur.t)+'" data-label="'+esc(label)+'"><span>'+esc(cur.t)+'</span><i aria-hidden="true"></i></button><div class="pk-l" role="listbox" tabindex="-1" aria-label="'+esc(label)+'" hidden>'+items+'</div></div>'}
+function pkOpen(pk,open){$$(".pk").forEach(function(o){if(o!==pk||!open){$(".pk-l",o).hidden=true;$(".pk-b",o).setAttribute("aria-expanded","false")}});
+ if(open){var l=$(".pk-l",pk);l.hidden=false;$(".pk-b",pk).setAttribute("aria-expanded","true");pkMark(pk,$('[aria-selected="true"]',l)||$(".pk-o:not([aria-disabled])",l));l.focus({preventScroll:true});if(l.scrollIntoView)l.scrollIntoView({block:"nearest"})}}
+function pkMark(pk,o){var l=$(".pk-l",pk);$$(".pk-o",l).forEach(function(x){x.classList.toggle("at",x===o)});if(o){l.setAttribute("aria-activedescendant",o.id);var t=o.offsetTop,b=t+o.offsetHeight;if(t<l.scrollTop)l.scrollTop=t;else if(b>l.scrollTop+l.clientHeight)l.scrollTop=b-l.clientHeight}}
+function pkPick(pk,o){if(!o||o.getAttribute("aria-disabled")){if(o)toast($("span",o)?$("b",o).textContent+": "+$("span",o).textContent:"Not available");return}
+ var i=$("input",pk),b=$(".pk-b",pk),t=$("b",o).textContent;i.value=o.getAttribute("data-v");$("span",b).textContent=t;b.setAttribute("aria-label",b.getAttribute("data-label")+": "+t);
+ $$(".pk-o",pk).forEach(function(x){x.setAttribute("aria-selected",x===o)});pkOpen(pk,false);b.focus();i.dispatchEvent(new Event("change",{bubbles:true}))}
+document.addEventListener("click",function(e){var o=e.target.closest(".pk-o"),b=e.target.closest(".pk-b"),pk=e.target.closest(".pk");
+ if(o)pkPick(pk,o);else if(b)pkOpen(pk,$(".pk-l",pk).hidden);else if(!pk)pkOpen(null,false)});
+document.addEventListener("keydown",function(e){var pk=e.target.closest&&e.target.closest(".pk");if(!pk)return;var l=$(".pk-l",pk),open=!l.hidden;
+ if(!open){if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();pkOpen(pk,true)}return}
+ var os=$$(".pk-o:not([aria-disabled])",l),at=os.indexOf($(".pk-o.at",l)),k=e.key;
+ if(k==="ArrowDown"||k==="ArrowUp"||k==="Home"||k==="End"){e.preventDefault();pkMark(pk,os[k==="Home"?0:k==="End"?os.length-1:Math.max(0,Math.min(os.length-1,at+(k==="ArrowDown"?1:-1)))])}
+ else if(k==="Enter"||k===" "){e.preventDefault();pkPick(pk,$(".pk-o.at",l))}
+ else if(k==="Escape"){e.preventDefault();e.stopPropagation();pkOpen(pk,false);$(".pk-b",pk).focus()}
+ else if(k==="Tab")pkOpen(pk,false)
+ else if(k.length===1){var m=os.filter(function(x){return x.textContent.toLowerCase().indexOf(k.toLowerCase())===0})[0];if(m)pkMark(pk,m)}
+},true);
+
 /* ---------- build the world ---------- */
 var world=$("#world"),els={},cur=null,trail=[],hinted=false;
-/* Gold code INSIDE the glass tubes: one SVG per room in the picture's own 1376x768 space (so it stays locked to the
-   tubes at any size), text on each traced centreline (tubes.js), clipped to the tube by a mask, moved by SVG's own
-   startOffset animation (no JS loop). Paused when the room isn't showing; still under reduced motion. */
-function pathLen(d){var t=d.match(/[MLQ]|-?\d+(?:\.\d+)?/g),i=0,c=null,L=0,p;function seg(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1])}
- while(i<t.length){var k=t[i++];if(k==="M"){c=[+t[i],+t[i+1]];i+=2}else if(k==="L"){p=[+t[i],+t[i+1]];i+=2;L+=seg(c,p);c=p}
-  else if(k==="Q"){var q=[+t[i],+t[i+1]];p=[+t[i+2],+t[i+3]];i+=4;var prev=c;for(var n=1;n<=10;n++){var u=n/10,pt=[(1-u)*(1-u)*c[0]+2*(1-u)*u*q[0]+u*u*p[0],(1-u)*(1-u)*c[1]+2*(1-u)*u*q[1]+u*u*p[1]];L+=seg(prev,pt);prev=pt}c=p}}
- return L}
+/* Gold code INSIDE the glass (tubes.js). Each tube is a straight piece of glass with its own clip, so nothing can show
+   outside it. Runs read left to right along the tube; drops carry upright letters. SVG's own animation, no JS loop;
+   paused when the room isn't showing; still under reduced motion. */
 function tubeSvg(k){
  var t=(window.TUBES||{})[k];if(!t)return "";
- var code=window.TUBE_CODE||["01 10 ✓"],id="tb_"+k,font=t.font||12,cw=font*0.6;
- var h='<svg class="tubes" viewBox="0 0 1376 768" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>'+
-  '<linearGradient id="'+id+'_g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1376" y2="200"><stop offset="0" stop-color="#90682B"/><stop offset=".25" stop-color="#C6A258"/><stop offset=".45" stop-color="#F0DA8D"/><stop offset=".55" stop-color="#FDFCDB"/><stop offset=".7" stop-color="#DFC274"/><stop offset="1" stop-color="#90682B"/></linearGradient>'+
-  '<mask id="'+id+'_m" maskUnits="userSpaceOnUse" x="0" y="0" width="1376" height="768">';
- t.lines.forEach(function(l){h+='<path d="'+l.d+'" fill="none" stroke="#fff" stroke-width="'+l.w+'" stroke-linejoin="round"/>'});
- h+='</mask>';
- t.lines.forEach(function(l,i){h+='<path id="'+id+'_p'+i+'" d="'+l.d+'"/>'});
- h+='</defs><g mask="url(#'+id+'_m)" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="'+font+'">';
+ var id="tb_"+k,deep=t.tone==="deep",n=0,dn=0;
+ var fill=deep?["#6b4c12","#b98a2c","#7a5816"]:["#C6A258","#FDFCDB","#DFC274"];
+ var h='<svg class="tubes" viewBox="0 0 1376 768" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="'+id+'_g"><stop offset="0" stop-color="'+fill[0]+'"/><stop offset=".5" stop-color="'+fill[1]+'"/><stop offset="1" stop-color="'+fill[2]+'"/></linearGradient>';
+ var body="",ink='fill="url(#'+id+'_g)" stroke="'+(deep?"rgba(255,251,232,.8)":"rgba(20,12,0,.5)")+'" stroke-width="1.4" paint-order="stroke"';
  t.lines.forEach(function(l,i){
-  var len=pathLen(l.d),room=Math.max(4,Math.floor(len*0.55/cw)),txt=code[i%code.length];
-  if(txt.length>room){var fit=code.filter(function(c){return c.length<=room});
-   txt=fit.length?fit[i%fit.length]:(window.TUBE_BITS||["01"])[i%(window.TUBE_BITS||["01"]).length]}   // whole words only
-  var tl=txt.length*cw,from=l.rev?len:-tl,to=l.rev?-tl:len;
-  h+='<text dy="0.35em" fill="url(#'+id+'_g)" stroke="rgba(253,252,219,.55)" stroke-width="'+(font/6).toFixed(1)+'" paint-order="stroke">'+
-   '<textPath href="#'+id+'_p'+i+'" startOffset="'+(REDUCE?Math.round(len*0.1):from)+'">'+esc(txt)+
-   (REDUCE?'':'<animate attributeName="startOffset" from="'+Math.round(from)+'" to="'+Math.round(to)+'" dur="'+(l.dur||8)+'s" begin="-'+(i*1.7).toFixed(1)+'s" repeatCount="indefinite"/>')+
-   '</textPath></text>'});
- return h+'</g></svg>';
+  var f=l.font||t.font,cid=id+"_c"+i,anim=function(a,b){return REDUCE?"":'<animateTransform attributeName="transform" type="translate" from="'+a+'" to="'+b+'" dur="'+l.dur+'s" begin="-'+(i*2.3).toFixed(1)+'s" repeatCount="indefinite"/>'};
+  if(l.kind==="run"){
+   var p=l.p,len=Math.hypot(p[2]-p[0],p[3]-p[1]),ang=Math.atan2(p[3]-p[1],p[2]-p[0])*180/Math.PI,txt=window.TUBE_CODE[n++%window.TUBE_CODE.length],tl=txt.length*f*.6;
+   h+='<clipPath id="'+cid+'">'+l.win.map(function(w){return '<rect x="'+w[0]+'" y="'+(-l.w/2)+'" width="'+(w[1]-w[0])+'" height="'+l.w+'"/>'}).join("")+'</clipPath>';
+   body+='<g transform="translate('+p[0]+' '+p[1]+') rotate('+ang.toFixed(2)+')"><g clip-path="url(#'+cid+')"><g'+(REDUCE?' transform="translate(6 0)"':'')+'>'+anim((-tl).toFixed(0)+" 0",len.toFixed(0)+" 0")+'<text y="0.34em" style="white-space:pre" font-size="'+f+'" '+ink+'>'+esc(txt)+'</text></g></g></g>';
+  }else{
+   var H=l.y2-l.y1,words=H>80?window.TUBE_WORDS_LONG:window.TUBE_WORDS,word=words[dn++%words.length],step=f*1.08,th=word.length*step;
+   h+='<clipPath id="'+cid+'"><rect x="'+(-l.w/2)+'" y="0" width="'+l.w+'" height="'+H+'"/></clipPath>';
+   body+='<g transform="translate('+l.x+' '+l.y1+')"><g clip-path="url(#'+cid+')"><g'+(REDUCE?' transform="translate(0 '+Math.max(0,(H-th)/2).toFixed(0)+')"':'')+'>'+anim("0 "+(-th).toFixed(0),"0 "+H.toFixed(0))+'<text text-anchor="middle" font-size="'+f+'" '+ink+'>'+word.split("").map(function(c,m){return '<tspan x="0" y="'+((m+.85)*step).toFixed(1)+'">'+esc(c)+'</tspan>'}).join("")+'</text></g></g></g>';
+  }});
+ return h+'</defs><g font-family="DM Mono, ui-monospace, monospace" font-weight="500">'+body+'</g></svg>';
 }
 function tubesPlay(k,play){var s=els[k]&&$("svg.tubes",els[k]);if(!s||REDUCE||!s.pauseAnimations)return;if(play)s.unpauseAnimations();else s.pauseAnimations()}
 ROOMS.forEach(function(r){
  var el=document.createElement("section");el.className="room";el.id="room-"+r.k;el.setAttribute("aria-label",r.n);
- el.innerHTML='<div class="stage"><img class="bg" alt="'+esc(r.n)+' (painted room)" decoding="async" data-src="rooms/'+r.img+'.webp">'+tubeSvg(r.img)+'<div class="layer"></div></div><span class="chip"></span><span class="swipe-hint">◀ swipe to look around ▶</span>';
+ el.innerHTML='<div class="stage"><img class="bg" alt="'+esc(r.n)+' (painted room)" decoding="async" data-src="rooms/'+r.img+'.webp">'+tubeSvg(r.img)+'<div class="layer"></div></div><span class="swipe-hint">◀ swipe to look around ▶</span>';
  world.appendChild(el);els[r.k]=el;
 });
 ROOMS.forEach(function(r){tubesPlay(r.k,false)});   // all still until their room shows
 function paint(k){
  var r=R[k],el=els[k];if(!el)return;
  var html="";try{html=RENDER[k](S.cache[k])}catch(e){html=""}
- if(r.sw&&S.state&&!on(r.sw)){html+='<div class="off-cover"><div class="off-card"><b class="gold-text">Switch off</b><span>'+esc(r.sw)+' is off, so this room does nothing.</span><button class="btn line" data-act="toggle" data-arg="'+r.sw+'">Turn on…</button></div></div>'}
- if(k==="night"&&S.state&&!on("NIGHT_BACKUP")&&!on("NIGHT_CLEANUP")){html+='<div class="off-cover" style="align-items:flex-end;padding-bottom:6%"><div class="off-card"><b class="gold-text">Switch off</b><span>NIGHT_BACKUP and NIGHT_CLEANUP are off.</span><button class="btn line" data-act="switches">Switches…</button></div></div>'}
+ if(S.state&&(r.sw?!on(r.sw):k==="night"&&!on("NIGHT_BACKUP")&&!on("NIGHT_CLEANUP")))html+=offSign(k);
  $(".layer",el).innerHTML=html;
- $(".chip",el).textContent=MODE==="demo"?"DEMO · sample data":"LIVE";
  if(k==="vault"&&VAULT.open)el.classList.add("vault-open");
 }
 function load(k){
@@ -251,7 +275,8 @@ function size(){
  st.setProperty("--sw",sw+"px");st.setProperty("--sh",sh+"px");st.setProperty("--u",(sw/100)+"px");
  ROOMS.forEach(function(r){center(els[r.k])});
 }
-function center(el){el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;el.scrollTop=(el.scrollHeight-el.clientHeight)/2}
+var FOCUS={desk:49,architect:55,dock:48.2,office:52,review:49,vault:52,storage:17,night:50,launcher:40.5};   // where a phone looks first (% across the picture)
+function center(el){var f=FOCUS[el.id.slice(5)]||50;el.scrollLeft=Math.max(0,el.scrollWidth*f/100-el.clientWidth/2);el.scrollTop=(el.scrollHeight-el.clientHeight)/2}
 addEventListener("resize",size);
 var drag=null;
 world.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse"||e.button!==0)return;var el=els[cur];drag={x:e.clientX,y:e.clientY,l:el.scrollLeft,t:el.scrollTop,moved:false}});
@@ -291,7 +316,7 @@ function logList(rows){return '<ul class="log">'+rows.map(function(r){return '<l
 /* ---------- clicks on overlays and in sheets ---------- */
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var act=b.getAttribute("data-act"),arg=b.getAttribute("data-arg");if(ACT[act]){e.preventDefault();ACT[act](arg,b)}});
 var ACT={
- go:function(k){go(k)},
+ go:function(k){closeSheet();go(k)},
  mode:function(){ACT.modeSwitch()},
  modeSwitch:function(){
   if(FILE){toast("LIVE needs the switchboard server. Opened from a file, only DEMO works.");return}
@@ -374,7 +399,7 @@ function showApproval(i){GET("/api/approvals").then(function(d){var a=d.pending[
 /* ---------- Service bay ---------- */
 function showBusiness(){var d=S.cache.bay||{businesses:[]};
  sheet('<div class="kicker">Service bay · each business kept separate</div><h2 id="shT">Business</h2>'+d.businesses.map(function(b){return '<div class="row2"><div class="l"><b>'+esc(b)+'</b></div><button class="btn '+(b===S.business?"gold":"line")+'" data-act="pickBiz" data-arg="'+esc(b)+'">'+(b===S.business?"Showing":"Show")+'</button></div>'}).join("")+
-  '<h3>Open a case</h3><label class="f">Business</label><input id="cBiz" value="'+esc(S.business||"")+'"><label class="f">Platform</label><select id="cPlat"><option>The BOSS</option><option>Brea 3</option><option>askbrea.com</option><option>Factory</option></select><label class="f">Who reported it</label><input id="cRep" placeholder="owner, staff, client…"><label class="f">What\'s wrong</label><textarea id="cTitle"></textarea><div class="btns"><button class="btn gold" data-act="openCase">Open case</button></div>'+
+  '<h3>Open a case</h3><label class="f">Business</label><input id="cBiz" value="'+esc(S.business||"")+'"><label class="f">Platform</label>'+picker("cPlat","Platform",["The BOSS","Brea 3","askbrea.com","Factory"].map(function(x){return {v:x,t:x}}))+'<label class="f">Who reported it</label><input id="cRep" placeholder="owner, staff, client…"><label class="f">What\'s wrong</label><textarea id="cTitle"></textarea><div class="btns"><button class="btn gold" data-act="openCase">Open case</button></div>'+
   '<h3>Safe-fix playbook</h3><p style="font-size:13px">DRAFT · needs Dee\'s review · inactive. Step 2 stays off until Dee activates it.</p>')}
 ACT.pickBiz=function(b){S.business=b;closeSheet();load("bay")};
 ACT.openCase=function(){POST("/api/support/cases",{business:$("#cBiz").value,platform:$("#cPlat").value,reporter:$("#cRep").value,title:$("#cTitle").value}).then(function(c){S.business=c.business;toast("Case "+c.id+" opened");closeSheet();load("bay")}).catch(fail)};
@@ -384,7 +409,7 @@ function showCase(id){var c=((S.cache.bay||{}).cases||[]).filter(function(x){ret
  sheet('<div class="kicker">Case '+c.id+' · '+esc(c.business)+' · '+esc(c.platform)+' · '+esc(c.status)+'</div><h2 id="shT">'+esc(c.title)+'</h2><p style="font-size:13px">Reported by '+esc(c.reporter)+' · step '+c.step+' of 4</p>'+
   '<h3>Every step tried</h3>'+logList(c.steps.map(function(s){return [when(s.at),"Step "+s.step+(s.stage?" · "+s.stage:"")+" · "+s.action+(s.result?" → "+s.result:"")]}))+
   (c.status==="closed"?'<h3>Proof</h3><div class="out">'+esc(c.proof)+'</div>':
-  '<h3>Next step</h3><select id="sStep"><option value="1">1 · look & explain</option><option value="2">2 · safe fix from the playbook</option><option value="3">3 · data change (needs approval)</option><option value="4">4 · code change: '+esc(next4||"done")+'</option></select><label class="f">What was done</label><textarea id="sAct"></textarea><label class="f">What happened</label><input id="sRes"><div class="btns"><button class="btn gold" data-act="addStep" data-arg="'+c.id+'">Log this step</button></div>'+
+  '<h3>Next step</h3>'+picker("sStep","Next step",[{v:"1",t:"1. Look and explain"},{v:"2",t:"2. Safe fix from the playbook",n:"draft, off until Dee reviews it"},{v:"3",t:"3. Data change",n:"needs approval"},{v:"4",t:"4. Code change",n:"next: "+(next4||"done").replace("_"," ")}])+'<label class="f">What was done</label><textarea id="sAct"></textarea><label class="f">What happened</label><input id="sRes"><div class="btns"><button class="btn gold" data-act="addStep" data-arg="'+c.id+'">Log this step</button></div>'+
   '<h3>Close with proof</h3><textarea id="sProof" placeholder="What was checked, and how it shows it\'s fixed"></textarea><div class="btns"><button class="btn line" data-act="closeCase" data-arg="'+c.id+'">Close case</button></div>'))}
 ACT.addStep=function(id){var step=+$("#sStep").value,c=((S.cache.bay||{}).cases||[]).filter(function(x){return x.id===+id})[0];
  var done=c.steps.filter(function(s){return s.step===4}).map(function(s){return s.stage}),next4=STEP4.filter(function(s){return done.indexOf(s)<0})[0];
@@ -394,22 +419,42 @@ ACT.closeCase=function(id){POST("/api/support/cases/"+id+"/close",{business:S.bu
 /* ---------- Workshop ---------- */
 var outTimer=null;
 function stopOut(){clearInterval(outTimer);outTimer=null;S.openJob=null}
-function showNewJob(b){var lanes=(S.state&&S.state.lanes)||[];
- sheet('<div class="kicker">Workshop · bench '+esc(b)+'</div><h2 id="shT">Send a job</h2><label class="f" for="jLane">Lane</label><select id="jLane">'+lanes.map(function(l){return '<option value="'+l.key+'"'+(l.unlocked?"":" disabled")+'>'+esc(l.name)+(l.unlocked?"":" (locked)")+'</option>'}).join("")+'</select>'+
-  '<label class="f" for="jPrompt">Prompt</label><textarea id="jPrompt" placeholder="What should the bench do?"></textarea><div class="btns"><button class="btn line" data-act="paste">Paste</button></div>'+
-  '<label class="f" for="jArt">EXPECTED_ARTIFACT (the file it must write)</label><input id="jArt" placeholder="e.g. out/result.md">'+
-  '<div class="btns"><button class="btn gold big" data-act="sendJob">Send</button></div><p style="font-size:12px;color:var(--on-night-soft)">Your own prompts go straight to the queue. No artifact = Unverified, never success. Up to 3 benches; the rest wait.</p>')}
+function roots(){var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},by={};((S.state&&S.state.lanes)||[]).forEach(function(l){by[l.key]=l});
+ return (a.file_roots||[]).filter(function(k){return by[k]||k==="EMPIRE_COMMAND"}).map(function(k){return {key:k,name:by[k]?by[k].name:"Empire Command"}})}
+function areaOpts(){var ls=(S.state&&S.state.lanes)||[];
+ return [{v:"__new",t:"New project…",n:"a fresh, empty folder",g:"Start something"}].concat(
+  ls.filter(function(l){return l.kind==="project"}).map(function(l){return {v:l.key,t:l.name,n:l.state!=="open"?"being archived":l.busy?"a job is building here":"project",off:l.state!=="open",g:"Projects"}}),
+  ls.filter(function(l){return l.kind!=="project"}).map(function(l){return {v:l.key,t:l.name,n:l.unlocked?(l.busy?"a job is building here":"unlocked"):"locked — needs Dee's OK to unlock",off:!l.unlocked,g:"Lanes on the Desktop"}}))}
+function keepDraft(){["jTitle","jPrompt","jArt","jNew"].forEach(function(i){if($("#"+i))S.draft[i]=$("#"+i).value})}
+function showNewJob(b){S.draft=S.draft||{};S.draftBench=b||S.draftBench||1;var D=S.draft,ls=(S.state&&S.state.lanes)||[];
+ if(!D.area||(D.area!=="__new"&&!ls.some(function(l){return l.key===D.area&&l.unlocked&&l.state!=="archived"})))D.area=(ls.filter(function(l){return l.unlocked&&l.kind!=="project"})[0]||{key:"__new"}).key;
+ var a=ls.filter(function(l){return l.key===D.area})[0];
+ sheet('<div class="kicker">Workshop · bench '+esc(S.draftBench)+'</div><h2 id="shT">Send a job</h2>'+
+  '<label class="f" for="jTitle">Name this job</label><input id="jTitle" maxlength="80" autocomplete="off" placeholder="Leave it blank and it names itself" value="'+esc(D.jTitle||"")+'">'+
+  '<label class="f">Where it works</label>'+picker("jLane","Where it works",areaOpts(),D.area)+
+  (D.area==="__new"?'<div class="inset"><label class="f" for="jNew">Project name</label><input id="jNew" maxlength="60" autocomplete="off" placeholder="e.g. Holiday gift cards" value="'+esc(D.jNew||"")+'"><div class="btns"><button class="btn gold" data-act="newProject">Make the folder</button></div></div>':'')+
+  (a&&a.busy?'<p class="warn" role="status">Another job is building in this area right now.</p>':'')+
+  (a&&a.kind==="project"&&a.state==="open"?'<div class="btns"><button class="btn line small" data-act="archive" data-arg="'+esc(a.key)+'">Archive this project</button></div>':'')+
+  '<label class="f" for="jPrompt">Prompt</label><textarea id="jPrompt" placeholder="What should the bench do?">'+esc(D.jPrompt||"")+'</textarea><div class="btns"><button class="btn line small" data-act="paste">Paste</button></div>'+
+  '<label class="f" for="jArt">The file it must write (its proof)</label><input id="jArt" autocomplete="off" placeholder="e.g. out/result.md" value="'+esc(D.jArt||"")+'">'+
+  '<div class="btns"><button class="btn gold big" data-act="sendJob"'+(D.area==="__new"?" disabled":"")+'>Send</button></div><p class="fine">Your own prompts go straight to the queue. No proof file means Unverified, never success. Up to 3 benches; the rest wait.</p>');
+ $("#jLane").addEventListener("change",function(){keepDraft();S.draft.area=this.value;showNewJob()})}
+ACT.newProject=function(){keepDraft();POST("/api/areas/new",{name:S.draft.jNew||""}).then(function(r){S.draft.area=r.key;S.draft.jNew="";toast("Made "+r.name);return refreshState()}).then(function(){showNewJob()}).catch(fail)};
+ACT.archive=function(k){keepDraft();var l=((S.state&&S.state.lanes)||[]).filter(function(x){return x.key===k})[0]||{name:k};
+ sheet('<div class="kicker">Workshop · projects</div><h2 id="shT">Archive '+esc(l.name)+'?</h2><p>The folder moves to FACTORY_PROJECTS / _archive. Nothing is deleted. It waits for your approval first.</p><div class="btns"><button class="btn gold" data-act="archiveGo" data-arg="'+esc(k)+'">Ask to archive</button><button class="btn line" data-act="benchForm">Not now</button></div>')};
+ACT.benchForm=function(){showNewJob()};
+ACT.archiveGo=function(k){POST("/api/areas/"+k+"/archive",{}).then(function(r){toast("Approval "+r.approval_id+" is on the Approval desk.");S.draft.area=null;closeSheet();refreshState()}).catch(fail)};
 ACT.paste=function(){if(!navigator.clipboard||!navigator.clipboard.readText){toast("Paste with your keyboard (Ctrl+V) here.");$("#jPrompt").focus();return}navigator.clipboard.readText().then(function(t){$("#jPrompt").value=t}).catch(function(){toast("Paste with your keyboard (Ctrl+V) here.")})};
-ACT.sendJob=function(){POST("/api/jobs",{lane:$("#jLane").value,prompt:$("#jPrompt").value,expected_artifact:$("#jArt").value}).then(function(r){toast("Job "+r.job+" "+(r.status==="queued"?"is in the queue":r.status));closeSheet();load("bench")}).catch(fail)};
+ACT.sendJob=function(){keepDraft();POST("/api/jobs",{lane:$("#jLane").value,title:$("#jTitle").value,prompt:$("#jPrompt").value,expected_artifact:$("#jArt").value}).then(function(r){toast((r.title||"Job "+r.job)+" is in the queue."+(r.warning?" "+r.warning:""));S.draft={area:S.draft.area};closeSheet();refreshState();load("bench")}).catch(fail)};
 function showBench(j){S.openJob=j.id;S.outAfter=0;
- sheet('<div class="kicker">Workshop · bench '+(j.bench||"–")+' · '+esc(j.status)+'</div><div class="plate">'+esc(j.lane_name||j.lane)+'</div><h2 id="shT">'+esc(j.title)+'</h2><p style="font:12px var(--mono);color:var(--on-night-soft)">Must write: '+esc(j.expected_artifact)+'</p><div class="out" id="jOut"></div>'+
+ sheet('<div class="kicker">Workshop · bench '+(j.bench||"–")+' · '+esc(j.status)+'</div><div class="plate">'+esc(j.title)+'</div><h2 id="shT">'+esc(j.lane_name||j.lane)+'</h2><p style="font:12px var(--mono);color:var(--on-night-soft)">Must write: '+esc(j.expected_artifact)+'</p><div class="out" id="jOut"></div>'+
   '<div class="btns"><button class="btn gold big" data-act="copyReport" data-arg="'+j.id+'">Copy report</button></div>'+
   '<div class="btns"><button class="btn line" data-act="ctl" data-arg="'+j.id+':pause">Pause</button><button class="btn line" data-act="ctl" data-arg="'+j.id+':park">Park</button><button class="btn red" data-act="ctl" data-arg="'+j.id+':stop">Stop now</button></div>'+
   '<label class="f" for="jChange">Add a change</label><input id="jChange" placeholder="On a bench, a change becomes a new job"><div class="btns"><button class="btn line" data-act="change" data-arg="'+j.id+'">Add change</button></div>',stopOut);
  pullOut();clearInterval(outTimer);outTimer=setInterval(pullOut,1500)}
 function pullOut(){if(!S.openJob)return;var id=S.openJob;GET("/api/jobs/"+id+"/output?after="+S.outAfter).then(function(rows){var o=$("#jOut");if(!o||S.openJob!==id)return;
  rows.forEach(function(r){S.outAfter=Math.max(S.outAfter,r.id);o.textContent+=r.line+"\n"});if(rows.length)o.scrollTop=o.scrollHeight;if(!o.textContent)o.textContent="Waiting for the first line…"}).catch(function(){})}
-ACT.copyReport=function(id){GET("/api/jobs/"+id).then(function(j){var text="Job "+j.id+" · "+(j.lane_name||j.lane)+" · "+j.status+"\n"+(j.verdict||"")+"\n\n"+(j.report||$("#jOut").textContent||"(no report yet)");copy(text)}).catch(fail)};
+ACT.copyReport=function(id){GET("/api/jobs/"+id).then(function(j){var text=(j.title||"Job "+j.id)+" · "+(j.lane_name||j.lane)+" · "+j.status+"\n"+(j.verdict||"")+"\n\n"+(j.report||$("#jOut").textContent||"(no report yet)");copy(text)}).catch(fail)};
 function copy(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast("Report copied")},function(){fallbackCopy(text)})}else fallbackCopy(text)}
 function fallbackCopy(text){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("Report copied")}catch(e){toast("Couldn't copy")}t.remove()}
 ACT.ctl=function(a){var p=a.split(":");POST("/api/jobs/"+p[0]+"/control",{action:p[1]}).then(function(){toast({pause:"Pausing after this step",park:"Parked on the shelf",stop:"Stopped",resume:"Back in the queue"}[p[1]]);if(p[1]!=="pause")closeSheet();load("bench")}).catch(fail)};
@@ -418,11 +463,13 @@ function showQueue(){var d=S.cache.bench||{queue:[],awaiting_approval:[]};
  sheet('<div class="kicker">Workshop</div><h2 id="shT">Queue</h2>'+(d.queue.map(function(j){return '<div class="row2"><div class="l"><b>'+j.position+'. '+esc(j.title)+'</b><span>'+esc((j.lane_name||j.lane)+" · "+j.waiting)+'</span></div><button class="btn red" data-act="ctl" data-arg="'+j.id+':stop">Remove</button></div>'}).join("")||"<p>Nothing waiting for a bench.</p>")+
   (d.awaiting_approval.length?'<h3>Waiting for approval first</h3>'+logList(d.awaiting_approval.map(function(j){return ["job "+j.id,j.title+" ("+j.origin+")"]})):""))}
 function showShelf(){var d=S.cache.bench||{shelf:[]};
- sheet('<div class="kicker">Workshop · parked sessions</div><h2 id="shT">Shelf</h2>'+(d.shelf.map(function(j){return '<div class="row2"><div class="l"><b>'+esc(j.title)+'</b><span>'+esc((j.lane_name||j.lane)+" · "+j.status+" · session "+(j.session_id||"?"))+'</span></div><button class="btn gold" data-act="ctl" data-arg="'+j.id+':resume">Resume</button></div>'}).join("")||"<p>The shelf is empty.</p>"))}
+ sheet('<div class="kicker">Workshop · parked sessions</div><h2 id="shT">Shelf</h2>'+(d.shelf.map(function(j){return '<div class="row2"><div class="l"><b>'+esc(j.title)+'</b><span>'+esc((j.lane_name||j.lane)+" · "+j.status+" · session "+(j.session_id||"?"))+'</span></div><button class="btn gold" data-act="ctl" data-arg="'+j.id+':resume">Resume</button></div>'}).join("")||"<p>Nothing parked.</p>")+sessionsHtml())}
+function sessionsHtml(){var c=((S.state&&S.state.aurora&&S.state.aurora.data)||{}).claude||{live:[],saved:[]};
+ return '<h3>Claude Code, open now</h3>'+(logList((c.live||[]).map(function(x){return [x.status||"?",(x.name||"(no name)")+(x.lane?" · "+x.lane:"")]})))+'<h3>Saved sessions</h3>'+logList((c.saved||[]).map(function(f){return [String(f.sessions),f.folder]}))+'<p class="fine">Names and status only, never what was said.</p>'}
 
 /* ---------- Review room ---------- */
 function showReviewJob(id){var list=((S.cache.review||{}).review)||[];var j=list.filter(function(x){return x.id===id})[0];if(!j)return;
- sheet('<div class="kicker">Review room · '+esc(j.status)+'</div><div class="plate">'+esc(j.lane_name||j.lane)+'</div><h2 id="shT">Job '+j.id+': '+esc(j.title)+'</h2><p style="font:12px var(--mono)">'+esc(j.verdict||"")+'</p>'+
+ sheet('<div class="kicker">Review room · '+esc(j.status)+'</div><div class="plate">'+esc(j.lane_name||j.lane)+'</div><h2 id="shT">'+esc(j.title)+'</h2><p style="font:12px var(--mono)">'+esc(j.verdict||"")+'</p>'+
   '<h3>Report</h3><div class="out">'+esc(j.report||"(no report)")+'</div>'+
   '<h3>Changed files</h3>'+logList((j.changed_files||[]).map(function(f){return ["file",f]}))+
   '<h3>Previews</h3>'+((j.previews||[]).map(function(p){return /^https?:\/\//.test(p)?'<p><a style="color:var(--gold-hi)" href="'+esc(p)+'" target="_blank" rel="noopener noreferrer">'+esc(p)+'</a></p>':'<p>'+esc(p)+'</p>'}).join("")||"<p>none</p>")+
@@ -446,11 +493,8 @@ function showLauncher(f){var d=S.cache.launcher||{launchers:[],runs:[]};var x=d.
   (d.runs.length?'<h3>Recent runs</h3>'+logList(d.runs.slice(0,8).map(function(r){return [r.status,r.launcher+(r.result?" · "+r.result:"")]})):""))}
 
 /* ---------- Dee's office ---------- */
-function showDesktop(){var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},c=a.claude||{live:[],saved:[]},g=a.git||{};
- sheet('<div class="kicker">Dee\'s office · names and status only, never what was said</div><h2 id="shT">Danielle\'s Desktop</h2><h3>Claude Code, open now</h3>'+logList((c.live||[]).map(function(s){return [s.status||"?",(s.name||"(no name)")+(s.lane?" · "+s.lane:"")]}))+
-  '<h3>Saved sessions by folder</h3>'+logList((c.saved||[]).map(function(f){return [String(f.sessions),f.folder]}))+
-  '<h3>Git, per lane (read-only)</h3>'+logList(Object.keys(g).filter(function(k){return g[k].git}).map(function(k){var x=g[k];return [k,x.branch+" · "+x.ahead+" ahead · "+x.behind+" behind · "+x.modified+" changed · "+x.untracked+" new"]}))+
-  '<div class="btns"><button class="btn line" data-act="go" data-arg="storage">Open the File room</button></div>')}
+function showDesktop(){var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{},g=a.git||{},ls=(S.state&&S.state.lanes)||[];
+ sheet('<div class="kicker">Dee\'s office · names and status only</div><h2 id="shT">Danielle\'s Desktop</h2>'+ls.map(function(l){var x=g[l.key];return '<div class="row2"><div class="l"><b>'+esc(l.name)+'</b><span>'+esc(x&&x.git?x.branch+" · "+x.ahead+" ahead · "+x.modified+" changed · "+x.untracked+" new":l.kind==="project"?"project":"no git")+'</span></div></div>'}).join("")+'<div class="btns"><button class="btn line" data-act="go" data-arg="storage">Open the File room</button></div>')}
 
 /* ---------- File room ---------- */
 function showFiles(root,path){GET("/api/files?root="+encodeURIComponent(root)+"&path="+encodeURIComponent(path)).then(function(d){
@@ -486,7 +530,7 @@ function showPin(){
    VAULT.open=true;VAULT.material=material;VAULT.items=dec;pin="";els.vault.classList.add("vault-open");armVault();showVault()}).catch(function(e){if(e&&e.switchOff)return fail(e);$("#vMsg").textContent="Not that one. Nothing opened."})}}
 function armVault(){clearTimeout(VAULT.timer);VAULT.timer=setTimeout(lockVault,30000)}
 function lockVault(){clearTimeout(VAULT.timer);VAULT.open=false;VAULT.material=null;VAULT.items=[];els.vault.classList.remove("vault-open");var e=$("#vaultEntries");if(e){e.innerHTML="";e.style.opacity=0}if(sheetOn&&$("#vaultBox"))closeSheet()}
-function showVault(){armVault();var e=$("#vaultEntries");if(e){e.style.opacity=1;e.innerHTML='<div class="'+fs(.7)+'" style="font-family:var(--title);font-weight:600;letter-spacing:.2em;color:var(--gold-ink)">VAULT · OPEN</div><div class="'+fs(.45,8)+'" style="font-family:var(--mono);color:var(--soft)">'+VAULT.items.length+' items · hides in 30 s</div>'}
+function showVault(){armVault();var e=$("#vaultEntries");if(e){e.style.opacity=1;e.innerHTML='<div class="'+fs(.7)+';font-family:var(--title);font-weight:600;letter-spacing:.2em;color:var(--gold-ink)">VAULT · OPEN</div><div class="'+fs(.45,8)+';font-family:var(--mono);color:var(--soft)">'+VAULT.items.length+' items · hides in 30 s</div>'}
  sheet('<div id="vaultBox"><div class="kicker">The Vault · hides itself 30 s after you open it</div><h2 id="shT">'+VAULT.items.length+' items</h2>'+VAULT.items.map(function(it){return '<div class="row2"><div class="l"><b>'+esc(it.label)+'</b><div class="secret">'+esc(it.secret)+'</div></div><button class="btn red" data-act="vaultDel" data-arg="'+it.id+'">Delete</button></div>'}).join("")+
   '<h3>Add</h3><label class="f" for="vLabel">Name</label><input id="vLabel" autocomplete="off"><label class="f" for="vSecret">Secret</label><input id="vSecret" type="password" autocomplete="off"><div class="btns"><button class="btn gold" data-act="vaultAdd">Encrypt and save</button><button class="btn line" data-act="vaultLock">Lock now</button></div></div>',function(){})}
 ACT.vaultAdd=function(){var label=$("#vLabel").value.trim(),secret=$("#vSecret").value;if(!label||!secret){toast("Name and secret, please.");return}
@@ -514,6 +558,30 @@ function showArchitect(spec){GET("/api/architect").then(function(d){
 ACT.plan=function(){POST("/api/architect/plan",{spec:$("#aSpec").value}).then(function(r){toast(r.jobs.length+" jobs waiting for approval · $"+r.usd);closeSheet();refreshState()}).catch(fail)};
 ACT.saveCap=function(){POST("/api/architect/cap",{usd:+$("#aCap").value}).then(function(){toast("Cap saved");load("architect")}).catch(fail)};
 
+ACT.offSign=function(k){var sw=k==="night"?["NIGHT_BACKUP","NIGHT_CLEANUP"]:[R[k].sw];
+ sheet('<div class="kicker">'+esc(R[k].n)+'</div><h2 id="shT">Switch off</h2><p>This room is here to look at, but it does nothing while its switch is off.</p>'+sw.map(function(x){return '<div class="row2"><div class="l"><b>'+esc(x)+'</b><span>'+esc(SW_NOTE[x]||"")+'</span></div><button class="sw" role="switch" aria-checked="'+on(x)+'" aria-label="'+x+'" data-act="toggle" data-arg="'+x+'"></button></div>'}).join(""))};
+
+/* ---------- Brea's bubble: her idle loop, and a chat with the factory's brain (the architect) as Brea ---------- */
+var BREA={log:[],busy:false};
+(function(){var b=$("#brea");if(!b)return;
+ if(!REDUCE){var v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");v.poster="brea/brea-still.webp";v.preload="auto";
+  [["webm","video/webm"],["mp4","video/mp4"]].forEach(function(x){var s=document.createElement("source");s.src="brea/brea-idle."+x[0];s.type=x[1];v.appendChild(s)});
+  $(".face",b).appendChild(v);var play=function(){if(document.hidden)v.pause();else{var p=v.play();if(p&&p.catch)p.catch(function(){})}};
+  document.addEventListener("visibilitychange",play);play()}
+ b.onclick=function(){showBrea()};
+})();
+function showBrea(){
+ sheet('<div class="breahead"><span class="face small"><img src="brea/brea-still.webp" alt=""></span><div><div class="kicker">In the factory</div><h2 id="shT">Brea</h2></div></div><div class="chat" id="bChat" aria-live="polite"></div>'+
+  '<div class="say"><input id="bMsg" maxlength="4000" autocomplete="off" placeholder="Ask Brea" aria-label="Ask Brea"><button class="btn line mic" disabled aria-label="Voice, coming later" title="Voice comes later"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn gold" data-act="breaSay">Send</button></div><p class="fine">I plan, I never build. Anything I propose waits for your approval. Voice comes later.</p>');
+ if(!BREA.log.length)BREA.log.push({role:"assistant",text:"Hey Danny. What are we working on?"});drawBrea();
+ $("#bMsg").addEventListener("keydown",function(e){if(e.key==="Enter")ACT.breaSay()});setTimeout(function(){if($("#bMsg"))$("#bMsg").focus()},80)}
+function drawBrea(){var c=$("#bChat");if(!c)return;
+ c.innerHTML=BREA.log.map(function(m){return '<div class="msg '+(m.role==="user"?"me":"her")+'">'+esc(m.text)+(m.offers&&m.offers.length?'<div class="btns">'+(m.offers.indexOf("approvals")>=0?'<button class="btn gold small" data-act="go" data-arg="desk">Open the Approval desk</button>':'')+(m.offers.indexOf("summary")>=0?'<button class="btn line small" data-act="briefing">Show today\'s summary</button>':'')+'</div>':'')+'</div>'}).join("")+(BREA.busy?'<div class="msg her">…</div>':'');
+ c.scrollTop=c.scrollHeight}
+ACT.breaSay=function(){var i=$("#bMsg"),t=i.value.trim();if(!t||BREA.busy)return;var hist=BREA.log.slice(-12).map(function(m){return {role:m.role,text:m.text}});
+ BREA.log.push({role:"user",text:t});i.value="";BREA.busy=true;drawBrea();
+ POST("/api/brea/chat",{message:t,history:hist}).then(function(r){BREA.busy=false;BREA.log.push({role:"assistant",text:r.reply,offers:r.offers||[]});drawBrea()}).catch(function(e){BREA.busy=false;drawBrea();fail(e)})};
+
 /* ---------- sign-in (LIVE) ---------- */
 var signing=false;
 function signIn(){if(signing)return;signing=true;
@@ -533,15 +601,15 @@ function listItems(){
  ((S.cache.bay||{}).cases||[]).forEach(function(c){add("bay","Case "+c.id+": "+c.title,c.business+" · step "+c.step+" · "+c.status,"case",c.id)});
  add("desk","Approvals",(S.state&&S.state.approvals_waiting||0)+" waiting","approvals");
  var b=S.cache.bench;if(b){[1,2,3].forEach(function(n){var j=b.benches[n];add("bench","Bench "+n,j?j.title+" · "+(j.lane_name||j.lane):"free","benchScreen",n)});add("bench","Queue",b.queue.length+" waiting for a bench","queue");add("bench","Shelf",b.shelf.length+" parked","shelf")}
- (((S.cache.review||{}).review)||[]).forEach(function(j){add("review","Job "+j.id+": "+j.title,j.status,"reviewJob",j.id)});
+ (((S.cache.review||{}).review)||[]).forEach(function(j){add("review",j.title,j.status,"reviewJob",j.id)});
  LAUNCH_SLOTS.filter(Boolean).forEach(function(f){add("launcher",f,/start_factory/i.test(f)?"permanently banned":"needs approval","launch",f)});
- add("office","Danielle's Desktop","Claude Code sessions + git","desktop");
- ROOT_KEYS.forEach(function(k){add("storage",k,"read-only browsing","crate",k)});
+ add("office","Danielle's Desktop","lanes and git","desktop");
+ roots().forEach(function(r){add("storage",r.name,"read-only browsing","crate",r.key)});
  add("vault","The Vault","PIN + passphrase · ciphertext only","pin");
  add("night","Overnight","summary, cleanup report, watch","night");
  add("projects","Every lane","goals + two-tone bars","projects");
  add("architect","Architect desk","plans jobs, never builds","architect");
- add("marketing","Marketing wing","Coming soon · reserved spots",null);
+ add("marketing","Marketing wing","Coming soon",null);
  return out}
 function openList(){var items=listItems();
  $("#listMode").textContent=MODE==="demo"?"DEMO":"LIVE";
@@ -556,7 +624,7 @@ $("#listBody").addEventListener("click",function(e){var b=e.target.closest(".it"
  ACT[act](b.getAttribute("data-larg"))});
 $("#switchBtn").onclick=showSwitches;
 $("#modeBtn").onclick=function(){ACT.modeSwitch()};
-function updateMode(){var m=$("#modeBtn");m.textContent=MODE==="demo"?"DEMO":"LIVE";m.classList.toggle("live",MODE==="live");ROOMS.forEach(function(r){var c=$(".chip",els[r.k]);if(c)c.textContent=MODE==="demo"?"DEMO · sample data":"LIVE"})}
+function updateMode(){var m=$("#modeBtn");m.textContent=MODE==="demo"?"DEMO":"LIVE";m.classList.toggle("live",MODE==="live");}
 
 /* ---------- the browser back button never leaves the app ---------- */
 try{history.replaceState({sb:0},"",location.href);history.pushState({sb:1},"",location.href)}catch(e){}

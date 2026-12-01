@@ -54,6 +54,8 @@ def main():
     (desk / "FACTORY_SCRAP" / "notes").mkdir(parents=True)
     (desk / "FACTORY_SCRAP" / "notes" / "ideas.md").write_text("- sample idea\n", encoding="utf-8")
     (desk / "FACTORY_SCRAP" / ".env").write_text("NEVER SHOWN\n", encoding="utf-8")
+    (desk / "BREA3").mkdir()                              # a locked lane, found automatically
+    (desk / "some-client-site").mkdir()                   # not named like a lane: never listed
     (desk / "EMPIRE_COMMAND" / "specpacks").mkdir(parents=True)
     (desk / "EMPIRE_COMMAND" / "specpacks" / "SAMPLE_SPEC.md").write_text("# Sample spec\n", encoding="utf-8")
     ctl = work / "agent"
@@ -152,11 +154,31 @@ def run_checks(httpx, password, intake_secret) -> int:
     check("job queued to a bench", r["status"] == "queued")
     check("locked lane refused", c.post("/api/jobs", json={"lane": "BREA3", "prompt": "x",
                                                            "expected_artifact": "a.txt"}).status_code == 409)
+    areas = {a["key"]: a for a in c.get("/api/areas").json()}
+    check("work areas come from the real folders, locked by default",
+          "BREA3" in areas and not areas["BREA3"]["unlocked"] and "some-client-site" not in areas)
+    made = c.post("/api/areas/new", json={"name": "Holiday gift cards!"}).json()
+    check("New project folder made", made.get("folder") == "FACTORY_PROJECTS/holiday-gift-cards")
+    again = c.post("/api/areas/new", json={"name": "holiday gift cards"})
+    check("same project twice refused", again.status_code == 409)
+    off = c.post("/api/brea/chat", json={"message": "hello"}).json()
+    check("Brea, ARCHITECT off: polite no, offers instead", off["off"] and off["offers"] == ["approvals", "summary"])
     wait_for(lambda: any(j["id"] == job for j in c.get("/api/benches").json()["review"]), "the job to finish", 60)
     done = [j for j in c.get("/api/benches").json()["review"] if j["id"] == job][0]
     check("bench ran (fake Claude, stream-json) and the artifact was VERIFIED", done["status"] == "verified")
     check("live output lines recorded", len(c.get(f"/api/jobs/{job}/output").json()) >= 3)
     check("review approve", c.post(f"/api/jobs/{job}/review", json={"decision": "approve"}).json().get("ok"))
+
+    pj = c.post("/api/jobs", json={"lane": made["key"], "prompt": "Please write the first page for the gift cards",
+                                   "expected_artifact": "page.md"}).json()
+    check("job named from its prompt", pj["title"] == "Write the first page")
+    wait_for(lambda: any(j["id"] == pj["job"] for j in c.get("/api/benches").json()["review"]), "the project job", 60)
+    check("job in a New project VERIFIED", [j for j in c.get("/api/benches").json()["review"] if j["id"] == pj["job"]][0]["status"] == "verified")
+    aid = c.post(f"/api/areas/{made['key']}/archive").json()["approval_id"]
+    check("archive waits for approval", any(a["key"] == made["key"] for a in c.get("/api/areas").json()))
+    c.post(f"/api/approvals/{aid}/decide", json={"decision": "approve"})
+    wait_for(lambda: made["key"] not in [a["key"] for a in c.get("/api/areas").json()], "the archive move")
+    check("project moved to the archive after approval", True)
 
     names = [e["name"] for e in c.get("/api/files", params={"root": "FACTORY_SCRAP"}).json()["entries"]]
     check("file room lists names, hides .env", "notes" in names and ".env" not in names and "out" in names)
