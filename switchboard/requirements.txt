@@ -1,0 +1,8 @@
+# Pinned exactly, same versions Brea 3 already runs (Dee's 14-day pin rule, 2026-10-19).
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+psycopg[binary]==3.2.3
+psycopg-pool==3.2.4
+itsdangerous==2.2.0
+httpx==0.28.1
+websockets==17.2
