@@ -11,7 +11,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Part 4 — agent link, launchers, vault, file room; aurora_agent\ (agent.py, bench_runner.py, rooms.py, collect.py)
 - [x] Part 5 — front end: static/index.html + app.css + app.js + demo.js, 15 rooms incl. Review room
 - [x] Part 6 — night_shift\ scripts (backup, cleanup report, watch, morning summary, register script NOT run)
-- [ ] Part 7 — notes for other lanes, tests, local demo on 127.0.0.1:8770
+- [x] Part 7 — notes (EMPIRE_COMMAND fd470da + e2f8b82), tests, local demo 22/22 on 127.0.0.1:8770 (stopped by PID)
 
 ## Log
 - 2026-11-30: venvs made in switchboard\.venv and aurora_agent\.venv (pinned, same versions as Brea 3).
@@ -26,3 +26,12 @@ On "continue": read this file, then pick up at the first unchecked part.
 - 2026-11-30: Part 6 tested on temp folders only: switch off = nothing; -IgnoreSwitchForTest refuses D:; copy keeps
   backup-only files; incremental update; .venv skipped; cleanup report/watch/summary written; register = dry run only.
   D:\BreaBackup untouched (holds _healthcheck + DRIVE_ID.json from Nov 21, not ours).
+- 2026-11-30: Part 7 done. Tests: switchboard 115 passed, aurora_agent 21 passed, DEMO API smoke 14/14, local E2E 22/22.
+  Demo stopped by PID; no leftover Postgres / temp folders; 8765 viewer untouched.
+
+## What's left (not done by the build, on purpose or for later)
+- Deploy on Railway, set variables, make the agent key, turn switches on (Dee, Move Day).
+- Register the night shift (Dee runs register_night_shift.ps1 -Apply). First real backup to D: then.
+- Other lanes build their notes (BOSS_REBUILD, BREA_EXECUTIVE_SITE, BREA3), each behind a switch OFF.
+- Front end has had no in-browser test (avatar live / GPU rule): Dee's first look is the first real test.
+- Safe-fix playbook and the avatar restart rule are DRAFTS waiting for Dee's review.
