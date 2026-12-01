@@ -1,6 +1,14 @@
 {
   "_note": "Night shift settings. Read by every script. Nothing here is a secret.",
   "desktop": "C:\\Users\\Danielle\\Desktop",
+  "avatar_backup": {
+    "_note": "The ONE backup to D: (Dee, 2026-12-01) is the avatar lane's script. The Factory only READS these files.",
+    "script": "C:\\BREA_UNREAL\\health\\brea_backup.ps1",
+    "log_csv": "C:\\BREA_UNREAL\\health\\backup_log.csv",
+    "health_log": "C:\\BREA_UNREAL\\health\\health.log",
+    "drive_marker": "BreaBackup\\DRIVE_ID.json"
+  },
+  "_retired": "destination, destination_label, lane_folders, lane_exclude_dirs and unreal_* belonged to the retired Factory backup.ps1 (cleanup_report.ps1 still reads lane_folders and unreal_source).",
   "destination": "D:\\BreaBackup",
   "destination_label": "Seagate Portable Drive",
   "switches_file": "..\\aurora_agent\\switches_seen.json",

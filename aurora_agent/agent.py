@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # -I leaves this folder off sys.path
 
+import avatar           # noqa: E402
 import collect          # noqa: E402
 import rooms            # noqa: E402
 from bench_runner import BenchRunner   # noqa: E402
@@ -44,6 +45,8 @@ DEFAULTS = {
     "launchers": ["restart_brea3.bat"],
     "night_shift_dir": str(HERE.parent / "night_shift"),
     "avatar_config_ps1": r"C:\BREA_UNREAL\BreaControl\brea_config.ps1",
+    "avatar_control_dir": r"C:\BREA_UNREAL\BreaControl",
+    "powershell": "powershell.exe",
     "status_every_s": 5,
     "retry_first_s": 2, "retry_max_s": 60, "refused_wait_s": 300, "replaced_wait_s": 60,
     "bench_timeout_s": 3600,
@@ -235,6 +238,9 @@ class Agent:
         elif t == "file_get":
             out = await asyncio.to_thread(rooms.get_file, self.cfg, str(f.get("folder")), str(f.get("path") or ""))
             await self.send({"t": "files_reply", "req_id": f.get("req_id"), **out})
+        elif t == "avatar":                     # Start / Stop / Restart Brea (pinned fingerprints, fixed commands)
+            out = await asyncio.to_thread(avatar.run, self.cfg, str(f.get("action") or ""), f.get("pins") or {})
+            await self.send({"t": "launch_result", "run_id": f.get("run_id"), **out})
         elif t == "launch":
             out = await asyncio.to_thread(rooms.launch, self.cfg, str(f.get("file") or ""))
             await self.send({"t": "launch_result", "run_id": f.get("run_id"), **out})

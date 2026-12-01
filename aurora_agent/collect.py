@@ -164,6 +164,24 @@ def claude_sessions(cfg) -> dict:
     return {"live": live, "saved": folders}
 
 
+def avatar_watch(cfg) -> dict:
+    """Read-only: the levers' script fingerprints and the watchdog's restarts in the last 24 h (from watchdog.log)."""
+    import avatar as av
+    from datetime import datetime, timedelta
+    out = {"scripts": av.fingerprints(cfg), "restarts_24h": 0, "last_restart": None}
+    cut = datetime.now() - timedelta(hours=24)
+    for line in av.watchdog_tail(cfg, n=4000, window=1_000_000):
+        if "WATCHDOG: RESTART" in line:
+            try:
+                at = datetime.strptime(line[:19], "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            if at >= cut:
+                out["restarts_24h"] += 1
+                out["last_restart"] = line[:19]
+    return out
+
+
 def night(cfg) -> dict:
     reports = Path(cfg.get("night_shift_dir", "")) / "reports"
     out = {}
@@ -172,10 +190,11 @@ def night(cfg) -> dict:
             out[key] = (reports / name).read_text(encoding="utf-8", errors="replace")[:cap]
         except OSError:
             out[key] = None
-    try:
-        out["watch"] = json.loads((reports / "watch_latest.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        out["watch"] = None
+    for key, name in (("watch", "watch_latest.json"), ("backup", "backup_report_latest.json")):
+        try:
+            out[key] = json.loads((reports / name).read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            out[key] = None
     return out
 
 
@@ -183,7 +202,7 @@ def status(cfg, benches_running: list[int]) -> dict:
     now = time.monotonic()
     if now - _cache["at"] > HEAVY_EVERY or not _cache["data"]:
         _cache["data"] = {"vram": vram(), "disks": disks(), "git": lanes_git(cfg), "claude": claude_sessions(cfg),
-                          "ports": ports(), "night": night(cfg)}
+                          "ports": ports(), "night": night(cfg), "avatar_watch": avatar_watch(cfg)}
         _cache["at"] = now
     return {**_cache["data"], "ram": ram(), "processes": processes(), "avatar": avatar(cfg),
             "benches_running": benches_running, "at": time.time()}

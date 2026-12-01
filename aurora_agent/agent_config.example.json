@@ -10,6 +10,8 @@
   "launchers": ["restart_brea3.bat"],
   "night_shift_dir": "C:\\Users\\Danielle\\Desktop\\BREA_FACTORY\\night_shift",
   "avatar_config_ps1": "C:\\BREA_UNREAL\\BreaControl\\brea_config.ps1",
+  "avatar_control_dir": "C:\\BREA_UNREAL\\BreaControl",
+  "powershell": "powershell.exe",
   "status_every_s": 5,
   "lanes": {
     "FACTORY_SCRAP": {"folder": "FACTORY_SCRAP", "unlocked": true},

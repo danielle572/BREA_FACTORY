@@ -1,4 +1,11 @@
 <#
+  RETIRED 2026-12-01 (Dee's decision): the single backup to D: is the avatar lane's
+  C:\BREA_UNREAL\health\brea_backup.ps1, which keeps key and password files encrypted. The Factory only REPORTS on it
+  (backup_report.ps1). This file is kept for the record and refuses to run.
+#>
+
+
+<#
   NIGHT BACKUP: an incremental copy of every Desktop lane folder (EMPIRE_COMMAND included) and C:\BREA_UNREAL
   (without DerivedDataCache, Intermediate, Saved) to D:\BreaBackup.
 
@@ -22,6 +29,9 @@ param(
     [string]$UnrealOverride = '',
     [switch]$SkipUnreal
 )
+# RETIRED (2026-12-01): refuse before doing anything.
+Write-Output 'RETIRED: the Factory backup is retired (Dee, 2026-12-01). The single backup to D: is the avatar lane''s C:\BREA_UNREAL\health\brea_backup.ps1. Nothing was copied.'
+exit 9
 . "$PSScriptRoot\common.ps1"
 $cfg = Get-NightConfig
 $dest = if ($Destination) { $Destination } else { $cfg.destination }

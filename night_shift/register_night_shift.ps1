@@ -24,5 +24,5 @@ Write-Output "As:       $env:USERNAME, not elevated, runs whether signed in or n
 if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) { Write-Output 'Note:     a task with this name already exists; -Apply replaces it.' }
 if (-not $Apply) { Write-Output ''; Write-Output 'Nothing registered. Add -Apply to register it.'; exit 0 }
 Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -Principal $principal `
-    -Description 'Factory night shift: backup to D:\BreaBackup (never deletes), cleanup REPORT, watch, morning summary.' -Force | Out-Null
+    -Description 'Factory night shift: report on the avatar lane backup, cleanup REPORT, watch, morning summary.' -Force | Out-Null
 Write-Output 'Registered.'

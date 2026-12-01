@@ -47,7 +47,7 @@ var PLQ=[18.5,28.2,37.9,47.5,57.2,66.7,76.3];
 var CRATES=[[14,14.2],[22.2,18.2],[14,29.3],[22.2,31.8],[14,44.2],[22.2,45.6],[14,59.8],[22.2,59.8]];
 var ROOT_KEYS=["FACTORY_SCRAP","BREA_FACTORY","BREA3","BOSS_REBUILD","BREA_EXECUTIVE_SITE","EMPIRE_COMMAND","MODERN_TOUCH_SITE","BEOS_PLATFORM"];
 var STAGES=["new","replied","onboarding","live"],STAGE_NAME={new:"New",replied:"Replied",onboarding:"Onboarding",live:"Live"};
-var LAUNCH_SLOTS=["restart_brea3.bat","restart_boss.bat","restart_factory.bat","restart_ngrok.bat",null,null,"Start_Factory.bat"];
+var LAUNCH_SLOTS=["avatar_start","avatar_stop","avatar_restart","restart_brea3.bat","restart_boss.bat","restart_ngrok.bat","Start_Factory.bat"];   // three gold Brea levers first; the chained one stays Start_Factory
 
 var ROOMS=[
  {k:"entrance",n:"Entrance",img:"entrance",ico:'<path d="M6 21V4h12v17M3 21h18M14 12.5h.5"/>'},
@@ -138,7 +138,8 @@ var RENDER={
   var L={};((d&&d.launchers)||[]).forEach(function(x){L[x.file.toLowerCase()]=x});var h="";
   LAUNCH_SLOTS.forEach(function(f,i){var x=f&&L[f.toLowerCase()];var start=f==="Start_Factory.bat";
    var txt=start?'Start_Factory<br><span style="color:#ffb3ab">— banned</span>':x?esc(x.name.replace(/\s*\(.*\)/,""))+(x.banned?'<br><span style="color:#ffb3ab">banned</span>':''):'<span style="opacity:.5">empty</span>';
-   h+=ov(PLQ[i]-.2,37.9,5.6,5.2,"plaque",'<div class="'+fs(.42,7)+'" style="font-family:var(--display);color:var(--gold-hi);line-height:1.05;padding:0 .2em">'+txt+'</div>',f?"launch":null,f,x?x.name:"Empty slot")});
+   var gold=x&&x.kind==="avatar";
+   h+=ov(PLQ[i]-.2,37.9,5.6,5.2,"plaque"+(gold?" goldlever":""),'<div class="'+fs(.42,7)+'" style="font-family:var(--display);color:'+(gold?'var(--on-gold)':'var(--gold-hi)')+';line-height:1.05;padding:0 .2em">'+txt+'</div>',f?"launch":null,f,x?x.name:"Empty slot")});
   h+=ov(74.6,75.4,9.6,4,"",'<span class="tag dark" style="border-color:#d24c46;color:#ffb3ab">Banned</span>');
   return h;
  },
@@ -167,7 +168,7 @@ var RENDER={
  night:function(d){
   d=d||{};var sum=(d.summary||"No morning summary yet. The night shift isn't registered yet (Dee runs register_night_shift.ps1).").split("\n").filter(Boolean);
   var w=d.watch||{},h=ov(41.4,43.5,17.2,17,"screen term",'<div class="'+fs(.6)+'" style="font-family:var(--display);color:var(--gold-hi);letter-spacing:.12em;margin-bottom:.3em">MORNING SUMMARY</div><div style="overflow:hidden;flex:1">'+lines(sum.slice(0,9),.45)+'</div>',"night",null,"Morning summary");
-  var M=[[0,"Backup",d.backup_on?"switch on":"switch off"],[1,"Cleanup",d.cleanup_on?"report only":"switch off"],[4,"Watch",w.ram_pct!=null?"RAM "+w.ram_pct+"%":"no data"],[5,"Avatar",w.avatar_private_gb!=null?w.avatar_private_gb+" GB":"no data"]];
+  var br=d.backup_report;var M=[[0,"Backup",!d.backup_on?"switch off":br&&br.ran?String(br.result):"no run yet"],[1,"Cleanup",d.cleanup_on?"report only":"switch off"],[4,"Watch",w.ram_pct!=null?"RAM "+w.ram_pct+"%":"no data"],[5,"Avatar",w.avatar_private_gb!=null?w.avatar_private_gb+" GB":"no data"]];
   M.forEach(function(m){var s=SCR[m[0]];h+=ov(s[0],50.5,s[1]-s[0],6.5,"screen",screen(m[1],esc(m[2]),.8),"night",null,m[1])});
   return h;
  },
@@ -334,7 +335,7 @@ var ACT={
 };
 
 /* ---------- switches ---------- */
-var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading dock",ALERTS_TO_BREA:"Approvals go to Brea 3; Brea can take voice decisions",NIGHT_BACKUP:"The night backup to D:\\BreaBackup runs",NIGHT_CLEANUP:"The cleanup REPORT is made (nothing moved)",SUPPORT:"Service bay cases",BENCHES:"Claude Code jobs on up to 3 benches",ARCHITECT:"Planning with the Anthropic API (monthly cap)",FILE_ROOM:"Read-only browsing of allow-listed folders",LAUNCHERS:"Approved launchers can run",VAULT:"Encrypted vault",REVIEW:"Decide finished jobs",MARKETING:"Reserved, empty"};
+var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading dock",ALERTS_TO_BREA:"Approvals go to Brea 3; Brea can take voice decisions",NIGHT_BACKUP:"Report on the avatar lane's backup (the one backup to D:)",NIGHT_CLEANUP:"The cleanup REPORT is made (nothing moved)",SUPPORT:"Service bay cases",BENCHES:"Claude Code jobs on up to 3 benches",ARCHITECT:"Planning with the Anthropic API (monthly cap)",FILE_ROOM:"Read-only browsing of allow-listed folders",LAUNCHERS:"Approved launchers can run",VAULT:"Encrypted vault",REVIEW:"Decide finished jobs",MARKETING:"Reserved, empty"};
 function showSwitches(){var sw=(S.state&&S.state.switches)||{};
  sheet('<div class="kicker">'+(MODE==="demo"?"DEMO · pretend switches":"LIVE · every switch starts OFF")+'</div><h2 id="shT">Switches</h2>'+Object.keys(SW_NOTE).map(function(k){var o=sw[k]&&sw[k].on;
   return '<div class="row2"><div class="l"><b>'+k+'</b><span>'+esc(SW_NOTE[k])+'</span></div><button class="sw" role="switch" aria-checked="'+!!o+'" aria-label="'+k+'" data-act="toggle" data-arg="'+k+'"></button></div>'}).join(""))}
@@ -431,9 +432,17 @@ function showReviewJob(id){var list=((S.cache.review||{}).review)||[];var j=list
 ACT.nextReview=function(){var list=((S.cache.review||{}).review)||[];S.reviewIdx=(S.reviewIdx+1)%Math.max(1,list.length);paint("review");var j=list[S.reviewIdx];if(j)showReviewJob(j.id)};
 
 /* ---------- Launcher room ---------- */
+var LEVER_SCRIPTS={avatar_start:["brea_start.ps1"],avatar_stop:["brea_stop.ps1"],avatar_restart:["brea_stop.ps1","brea_start.ps1"]};
+function leverChanged(x,d){var fp=d.fingerprints||{};return (LEVER_SCRIPTS[x.file]||[]).some(function(n){return fp[n]&&fp[n].match===false})}
+function leverFacts(x,d){var fp=d.fingerprints||{};
+ return '<h3>Fixed command</h3><p style="font:12px var(--mono);word-break:break-all">powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\BREA_UNREAL\\BreaControl\\'+esc((LEVER_SCRIPTS[x.file]||[]).join(" then "))+'</p>'+
+  '<h3>Fingerprints (SHA-256)</h3>'+logList((LEVER_SCRIPTS[x.file]||[]).map(function(n){var f=fp[n]||{};return [f.match===false?"CHANGED":f.match?"match":"not seen",n+" · pinned "+String(f.pinned||"").slice(0,12)+"…"+(f.on_disk&&f.match===false?" · on disk "+String(f.on_disk).slice(0,12)+"…":"")]}))+
+  '<p style="font-size:12px;color:var(--on-night-soft)">Results come back in plain words (0 ok, 2 busy, 3 paused, 4 port held, 5–7 failed, 8 blocked by Smart App Control, never retried) with the latest watchdog.log lines.'+(x.file==="avatar_restart"?" Restart: at most once every 15 minutes.":"")+'</p>'}
+ACT.approvePins=function(){POST("/api/launchers/pins",{}).then(function(r){toast("Approval "+r.approval_id+" is on the Approval desk (critical: add a note)");closeSheet();refreshState()}).catch(fail)};
 function showLauncher(f){var d=S.cache.launcher||{launchers:[],runs:[]};var x=d.launchers.filter(function(l){return l.file.toLowerCase()===String(f).toLowerCase()})[0]||{file:f,name:f,banned:true,note:"Not on the allow-list."};
  sheet('<div class="kicker">Launcher room</div><h2 id="shT">'+esc(x.name)+'</h2><p style="font:13px var(--mono)">'+esc(x.file)+'</p><div class="voice">'+esc(x.note)+'</div>'+
-  (x.banned?'<p class="stamp">'+(/start_factory/i.test(x.file)?"Permanently banned":"Banned")+'</p>':'<div class="btns"><button class="btn gold" data-act="launchGo" data-arg="'+esc(x.file)+'">Ask to run (needs approval + your tap)</button></div>')+
+  (x.kind==="avatar"?leverFacts(x,d):'')+
+  (x.banned?'<p class="stamp">'+(/start_factory/i.test(x.file)?"Permanently banned":"Banned")+'</p>':(leverChanged(x,d)?'<div class="btns"><button class="btn gold" data-act="approvePins">Approve the new fingerprint (critical, with a note)</button></div>':'<div class="btns"><button class="btn gold" data-act="launchGo" data-arg="'+esc(x.file)+'">Ask to run (needs approval + your tap)</button></div>'))+
   (d.runs.length?'<h3>Recent runs</h3>'+logList(d.runs.slice(0,8).map(function(r){return [r.status,r.launcher+(r.result?" · "+r.result:"")]})):""))}
 
 /* ---------- Dee's office ---------- */
@@ -487,9 +496,12 @@ ACT.vaultLock=function(){lockVault();closeSheet()};
 
 /* ---------- Night shift, Projects, Architect ---------- */
 function showNight(){GET("/api/night").then(function(d){var w=d.watch||{};
- sheet('<div class="kicker">Night shift · scripts on the Aurora (registered by Dee)</div><h2 id="shT">Overnight</h2><div class="row2"><div class="l"><b>NIGHT_BACKUP</b><span>Incremental copy to D:\\BreaBackup (never deletes)</span></div><button class="sw" role="switch" aria-checked="'+!!d.backup_on+'" data-act="toggle" data-arg="NIGHT_BACKUP"></button></div><div class="row2"><div class="l"><b>NIGHT_CLEANUP</b><span>Cleanup REPORT only; moves need approval</span></div><button class="sw" role="switch" aria-checked="'+!!d.cleanup_on+'" data-act="toggle" data-arg="NIGHT_CLEANUP"></button></div>'+
+ sheet('<div class="kicker">Night shift · scripts on the Aurora (registered by Dee)</div><h2 id="shT">Overnight</h2><div class="row2"><div class="l"><b>NIGHT_BACKUP</b><span>Report on the avatar lane\'s backup (the one backup to D:)</span></div><button class="sw" role="switch" aria-checked="'+!!d.backup_on+'" data-act="toggle" data-arg="NIGHT_BACKUP"></button></div><div class="row2"><div class="l"><b>NIGHT_CLEANUP</b><span>Cleanup REPORT only; moves need approval</span></div><button class="sw" role="switch" aria-checked="'+!!d.cleanup_on+'" data-act="toggle" data-arg="NIGHT_CLEANUP"></button></div>'+
+  (d.backup_report?'<h3>Backup (avatar lane, read-only)</h3>'+logList([["last run",d.backup_report.last_run||"not yet"],["result",String(d.backup_report.result)],["copied",d.backup_report.summary||"—"],["errors",(d.backup_report.errors||[]).join("; ")||"none"],["D: free",d.backup_report.d_free_gb!=null?d.backup_report.d_free_gb+" GB":"drive not plugged in"]]):'')+
   '<h3>Morning summary</h3><div class="out">'+esc(d.summary||"No summary yet.")+'</div>'+(d.cleanup_report?'<h3>Cleanup report</h3><div class="out">'+esc(d.cleanup_report)+'</div>':'')+
-  '<h3>Watch</h3>'+logList(Object.keys(w).map(function(k){return [k,String(w[k])]}))+'<p style="font-size:12px;color:var(--on-night-soft)">Quiet-hour avatar restart rule: DRAFTED, inactive.</p>')}).catch(fail)}
+  '<h3>Watch</h3>'+logList(Object.keys(w).map(function(k){return [k,String(w[k])]}))+'<p style="font-size:12px;color:var(--on-night-soft)">Quiet-hour avatar restart rule: DRAFTED, inactive.</p>'+
+  '<div class="btns"><button class="btn line" data-act="briefing">Today\'s factory summary for Brea</button></div>')}).catch(fail)}
+ACT.briefing=function(){GET("/api/briefing").then(function(b){sheet('<div class="kicker">For Brea\'s morning and evening briefings · '+(b.on?"ALERTS_TO_BREA on":"ALERTS_TO_BREA OFF: preview only")+'</div><h2 id="shT">Factory daily summary</h2>'+logList(b.summary.lines.map(function(l,i){return [String(i+1),l]}))+'<p style="font-size:12px;color:var(--on-night-soft)">Levels: URGENT pings Dee right away (system down, backup failed). NEEDS YOU = quiet attention item + next briefing. FYI = briefing only.</p>')}).catch(fail)};
 function showProjects(){GET("/api/projects").then(function(ls){
  sheet('<div class="kicker">Projects · gold = proven live · outline = built, not yet tested</div><h2 id="shT">Every lane</h2>'+ls.map(function(l){return '<div style="padding:10px 0;border-bottom:1px solid rgba(198,162,88,.14)"><b>'+esc(l.name)+'</b> <span style="font:12px var(--mono);color:var(--on-night-soft)">'+esc(l.goal||"no goal yet")+'</span><div class="mbar"><i class="built" style="width:'+l.progress_built+'%"></i><i class="live" style="width:'+l.progress_live+'%"></i></div><div style="font:11px var(--mono);color:var(--on-night-soft);margin-top:4px">'+l.progress_live+'% live · '+l.progress_built+'% built <button class="btn line" style="min-height:30px;padding:4px 10px;font-size:12px;margin-left:8px" data-act="editProject" data-arg="'+l.key+'">Edit</button></div></div>'}).join(""))}).catch(fail)}
 ACT.editProject=function(k){GET("/api/projects").then(function(ls){var l=ls.filter(function(x){return x.key===k})[0];

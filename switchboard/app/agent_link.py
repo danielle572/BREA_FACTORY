@@ -14,7 +14,7 @@ from psycopg.types.json import Jsonb
 from starlette.concurrency import run_in_threadpool
 from starlette.websockets import WebSocket
 
-from app import activity, benches, denylist, launchers, signing, switches
+from app import activity, alerts, benches, denylist, launchers, signing, switches
 
 log = logging.getLogger("switchboard.agent")
 OFFLINE_AFTER = 15.0
@@ -29,6 +29,9 @@ class AgentLink:
         self.hello: dict = {}
         self.waiting: dict[str, asyncio.Future] = {}
         self.lock = asyncio.Lock()
+        self.ever_online = False            # for the URGENT "agent down" alert
+        self.down_since = None
+        self.down_alerted = False
 
     def online(self) -> bool:
         return self.ws is not None and time.monotonic() - self.last_status < OFFLINE_AFTER
@@ -130,6 +133,7 @@ async def handle(app, ws: WebSocket) -> None:
                 await link.send(await switch_frame(app))
             elif t == "status":
                 link.last_status = time.monotonic()
+                link.ever_online, link.down_since, link.down_alerted = True, None, False
                 await run_in_threadpool(_store_status, db, frame.get("data") or {})
                 await link.send(await switch_frame(app))
                 await pump(app)
@@ -160,6 +164,7 @@ def _store_status(db, data: dict):
     with db.connection() as conn:
         conn.execute("INSERT INTO aurora_status (id, at, data) VALUES (1, now(), %s)"
                      " ON CONFLICT (id) DO UPDATE SET at = excluded.at, data = excluded.data", (Jsonb(data),))
+        alerts.check_status_urgent(conn, data)          # a failed backup is URGENT (once per run)
 
 
 def _bench_event(db, frame) -> bool:

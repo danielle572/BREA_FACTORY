@@ -15,7 +15,20 @@ from pathlib import Path
 import denylist
 
 FILE_MAX = 2 * 1024 * 1024
-KILL_BY_NAME = re.compile(r"taskkill[^\r\n]*?/(im|fi)\b", re.I)
+# Kill-by-name is banned (Dee's rule). Killing by PID is fine.
+KILL_BY_NAME = [
+    (re.compile(r"taskkill[^\r\n]*?/(im|fi)\b", re.I), "uses taskkill by image name or window title."),
+    (re.compile(r"\b(Stop-Process|spps)\b[^\r\n|;]*?\s-(Name|ProcessName)\b", re.I), "uses Stop-Process -Name."),
+    (re.compile(r"\b(Get-Process|gps)\s+(?!-Id\b)(?!-InputObject\b)(-Name\s+|-ProcessName\s+)?['\"]?[A-Za-z*][\w.*-]*['\"]?"
+                r"[^\r\n;]*\|\s*(Stop-Process|spps|kill)\b", re.I), "uses Get-Process <name> | Stop-Process."),
+]
+
+
+def kill_by_name(text: str) -> str | None:
+    for rx, why in KILL_BY_NAME:
+        if rx.search(text or ""):
+            return why
+    return None
 
 
 def _root(cfg: dict, folder: str) -> Path | None:
@@ -82,8 +95,9 @@ def launcher_banned(cfg: dict, name: str) -> str | None:
     text = path.read_text(encoding="utf-8", errors="replace")
     if "start_factory" in text.lower():
         return "It calls Start_Factory.bat, which is banned."
-    if KILL_BY_NAME.search(text):
-        return "It kills processes by name or window title, which is banned."
+    why = kill_by_name(text)
+    if why:
+        return "It kills processes by name, which is banned: it " + why
     return None
 
 

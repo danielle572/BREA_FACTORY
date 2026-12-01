@@ -23,7 +23,7 @@ var D={
   ports:[{ip:"127.0.0.1",port:8080,pid:4444,name:"sample_stream.exe"},{ip:"127.0.0.1",port:8765,pid:5555,name:"python.exe"}],
   git:{FACTORY_SCRAP:{git:false},BREA3:{git:true,branch:"main",ahead:0,behind:0,modified:1,untracked:2},BOSS_REBUILD:{git:true,branch:"main",ahead:0,behind:0,modified:1,untracked:1},BREA_FACTORY:{git:true,branch:"master",ahead:3,behind:0,modified:0,untracked:0}},
   claude:{live:[{name:"Factory build",lane:"BREA_FACTORY",status:"busy",kind:"interactive"},{name:"BOSS rebuild",lane:"BOSS_REBUILD",status:"idle",kind:"interactive"}],saved:[{folder:"C--Users-Sample-Desktop-BREA3",sessions:12},{folder:"C--Users-Sample-Desktop-BOSS-REBUILD",sessions:9}]},
-  night:{summary:"# Morning summary (sample)\n- Backup: 14 folders copied, 0 errors, 1.2 GB new\n- Cleanup report: 3 old logs, 1 leftover test database, 2 archive candidates (nothing moved)\n- Watch: RAM peak 71%, VRAM peak 80%, avatar memory steady at 6.4 GB\n- Nothing needs you before 9.",
+  night:{summary:"# Morning summary (sample)\n- Backup (avatar lane): OK at 03:41, 3 new, 1 changed; D: 1862.6 GB free\n- Cleanup report: 3 old logs, 1 leftover test database, 2 archive candidates (nothing moved)\n- Watch: RAM peak 71%, VRAM peak 80%, avatar memory steady at 6.4 GB\n- Nothing needs you before 9.",
    cleanup:"# Cleanup report (sample, REPORT ONLY)\n- Old log: BREA_FACTORY\\factory_orchestrator.log (18 MB, 90 days)\n- Leftover test database folder: brea3_test_pg_abc (owner gone)\n- Archive candidate: switchboard_mockup_3d (not opened in 30 days)\nNothing is moved or deleted without an approval.",
    watch:{ram_pct:64,vram_pct:75,c_free_gb:338,avatar_private_gb:6.4}}}},
  activity:[{at:T(1),actor:"agent",kind:"agent.connected",subject:"agent"},{at:T(3),actor:"boss_hq",kind:"lead.arrived",subject:"lead:3"},{at:T(9),actor:"dee",kind:"approval.approved",subject:"approval:2"},{at:T(20),actor:"agent",kind:"job.verified",subject:"job:5"}],
@@ -47,7 +47,10 @@ var D={
   {id:6,lane:"FACTORY_SCRAP",lane_name:"Factory scrap",title:"Tidy the sample notes",prompt:"Tidy notes",expected_artifact:"notes/tidy.md",origin:"architect",status:"awaiting_approval",report:"",changed_files:[],previews:[],screenshots:[],bench:null},
   {id:4,lane:"FACTORY_SCRAP",lane_name:"Factory scrap",title:"Draft the price list",prompt:"Draft prices",expected_artifact:"prices.md",origin:"dee",status:"parked",report:"Half way: three of six prices drafted.",session_id:"sess-demo04",changed_files:[],previews:[],screenshots:[],bench:null}],
  output:{},
- launchers:[{file:"restart_brea3.bat",name:"Restart Brea 3 (5000 + 5001)",banned:false,note:"Kills only by port PID."},{file:"restart_boss.bat",name:"Restart BOSS (5002)",banned:true,note:"Banned: kills by window title."},{file:"restart_factory.bat",name:"Restart old Factory",banned:true,note:"Banned: kills by window title."},{file:"restart_ngrok.bat",name:"Restart ngrok",banned:true,note:"Banned: taskkill /im (by name)."},{file:"Start_Factory.bat",name:"Start_Factory",banned:true,note:"Permanently banned."}],
+ launchers:[{file:"avatar_start",kind:"avatar",name:"Start Brea",banned:false,note:"Starts her signalling server, then her, then the watchdog. Starting her clears the watchdog's restart limits and GAVE_UP."},
+  {file:"avatar_stop",kind:"avatar",name:"Stop Brea",banned:false,note:"Sets PAUSE (so the watchdog leaves her alone), then stops her and her signalling server, by PID."},
+  {file:"avatar_restart",kind:"avatar",name:"Restart Brea",banned:false,note:"Stop, confirm she's gone, then start. At most once every 15 minutes. Starting her clears the watchdog's restart limits and GAVE_UP."},
+  {file:"restart_brea3.bat",name:"Restart Brea 3 (5000 + 5001)",banned:false,note:"Kills only by port PID."},{file:"restart_boss.bat",name:"Restart BOSS (5002)",banned:true,note:"Banned: kills by window title."},{file:"restart_factory.bat",name:"Restart old Factory",banned:true,note:"Banned: kills by window title."},{file:"restart_ngrok.bat",name:"Restart ngrok",banned:true,note:"Banned: taskkill /im (by name)."},{file:"Start_Factory.bat",name:"Start_Factory",banned:true,note:"Permanently banned."}],
  runs:[],
  files:{"":[{name:"notes",dir:true},{name:"site",dir:true},{name:"readme.md",dir:false,size:120}],"notes":[{name:"ideas.md",dir:false,size:300}],"site":[{name:"welcome.html",dir:false,size:900}]},
  filetext:{"readme.md":"# Factory scrap (sample)\nA safe lane for trying jobs.","notes/ideas.md":"- sample idea one\n- sample idea two","site/welcome.html":"<h1>Welcome (sample)</h1>"},
@@ -93,12 +96,17 @@ window.DEMO_API=function(method,path,body){
   if(p==="/api/benches"){need("BENCHES");return board()}
   if((m=p.match(/^\/api\/jobs\/(\d+)\/output$/))){var o=D.output[+m[1]]||[],after=+(q.get("after")||0);return o.filter(function(x){return x.id>after})}
   if((m=p.match(/^\/api\/jobs\/(\d+)$/)))return job(+m[1]);
-  if(p==="/api/launchers")return {on:on("LAUNCHERS"),launchers:D.launchers,runs:D.runs};
+  if(p==="/api/launchers")return {on:on("LAUNCHERS"),launchers:D.launchers,runs:D.runs,
+   fingerprints:{"brea_start.ps1":{pinned:"ab9106520ce1fd12",on_disk:"ab9106520ce1fd12",match:true},"brea_stop.ps1":{pinned:"e59bc6622d0c9d52",on_disk:"e59bc6622d0c9d52",match:true}}};
+  if(p==="/api/briefing")return {on:on("ALERTS_TO_BREA"),utc_hour:11,summary:{lines:["Backup: OK at 03:41 (3 new, 1 changed, 0 removed at the source; 0.2 GB; 4 min); D: 1862.6 GB free (sample)",
+   "Cleanup report ready (nothing moved).","Cleanups waiting for your approval: 0.","Brea's avatar: running, memory 6.4 GB, watchdog restarts in 24 h: 0.",
+   "Builds finished: 1 verified.","New sign-ups: 1 from boss_hq.","Support: 1 new, 0 closed, 3 open.","Waiting for you: "+D.approvals.length+" approval(s)."]}};
   if(p==="/api/files"){need("FILE_ROOM");return {root:q.get("root"),path:q.get("path")||"",entries:q.get("root")==="FACTORY_SCRAP"?(D.files[q.get("path")||""]||[]):[{name:"(sample only shows Factory scrap)",dir:false,size:0}]}}
   if(p==="/api/files/get"){need("FILE_ROOM");var t=D.filetext[q.get("path")];if(t==null)err(404,"Not in the demo");return {name:q.get("path"),data:btoa(unescape(encodeURIComponent(t))),size:t.length}}
   if(p==="/api/vault"){need("VAULT");return D.vault}
   if(p==="/api/aurora")return {online:true,status:D.aurora};
-  if(p==="/api/night")return {backup_on:on("NIGHT_BACKUP"),cleanup_on:on("NIGHT_CLEANUP"),summary:D.aurora.data.night.summary,cleanup_report:on("NIGHT_CLEANUP")?D.aurora.data.night.cleanup:null,watch:D.aurora.data.night.watch};
+  if(p==="/api/night")return {backup_on:on("NIGHT_BACKUP"),cleanup_on:on("NIGHT_CLEANUP"),
+   backup_report:on("NIGHT_BACKUP")?{ran:true,last_run:"2026-12-01T03:41:00",result:"OK",summary:"3 new, 1 changed, 0 removed at the source; 0.2 GB; 4 min (sample)",errors:[],d_free_gb:1862.6}:null,summary:D.aurora.data.night.summary,cleanup_report:on("NIGHT_CLEANUP")?D.aurora.data.night.cleanup:null,watch:D.aurora.data.night.watch};
   if(p==="/api/projects")return D.lanes;
   if(p==="/api/architect"){D.architect.on=on("ARCHITECT");return D.architect}
   if(p==="/api/marketing")return {on:on("MARKETING"),reserved:["post_queue","approvals","results"],items:[]};
@@ -128,6 +136,7 @@ window.DEMO_API=function(method,path,body){
   if((m=p.match(/^\/api\/jobs\/(\d+)\/review$/))){need("REVIEW");var rj=job(+m[1]);if(body.decision==="approve"){rj.status="approved_review";return {ok:true}}
    if(String(body.note||"").trim().length<5)err(400,"Say what to change (a short note).");rj.status="sent_back";var sb={id:nextId++,lane:rj.lane,lane_name:rj.lane_name,title:"Send-back of job "+rj.id,prompt:body.note,expected_artifact:rj.expected_artifact,origin:"dee",status:"queued",resume_session:rj.session_id,report:"",changed_files:[],previews:[],screenshots:[],bench:null};D.jobs.unshift(sb);dispatch();return {ok:true,new_job:sb.id}}
   if(p==="/api/architect/plan"){need("ARCHITECT");err(402,"Monthly cap reached ($0.00 of $0.00). Raise the cap to plan more.")}
+  if(p==="/api/launchers/pins"){need("LAUNCHERS");err(409,"Nothing to approve: the fingerprints on disk match.")}
   if(p==="/api/architect/cap"){D.architect.cap_usd=+body.usd||0;return {ok:true}}
   if(p==="/api/launchers/run"){need("LAUNCHERS");var L=D.launchers.filter(function(x){return x.file.toLowerCase()===String(body.file).toLowerCase()})[0];if(!L||L.banned)err(403,L?L.note:"Not on the launcher allow-list.");
    var la=mkApproval("approve","launcher","Run launcher "+L.name,"Run "+L.file+" on the Aurora. "+L.note,true);var run={id:nextId++,launcher:L.file,approval_id:la.id,status:"awaiting_approval",result:""};D.runs.unshift(run);return {run_id:run.id,approval_id:la.id}}

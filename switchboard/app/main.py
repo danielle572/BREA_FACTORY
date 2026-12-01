@@ -360,7 +360,20 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
     def get_launchers(who: str = Depends(owner)):
         with conn() as c:
             runs = c.execute("SELECT * FROM launcher_runs ORDER BY id DESC LIMIT 30").fetchall()
-            return {"on": switches.is_on(c, "LAUNCHERS"), "launchers": launchers.listing(), "runs": runs}
+            return {"on": switches.is_on(c, "LAUNCHERS"), "launchers": launchers.listing(), "runs": runs,
+                    "fingerprints": launchers.pin_status(c)}
+
+    @app.post("/api/launchers/pins")
+    def approve_pins(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "LAUNCHERS")
+            return launchers.request_new_pins(c, who)
+
+    @app.get("/api/briefing")
+    def briefing(who: str = Depends(owner)):
+        with conn() as c:
+            return {"on": switches.is_on(c, "ALERTS_TO_BREA"), "summary": alerts.daily_summary(c),
+                    "utc_hour": alerts.summary_hour(c)}
 
     @app.post("/api/launchers/run")
     async def run_launcher(request: Request, who: str = Depends(owner)):
@@ -406,6 +419,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             sw = switches.all_states(c)
         n = ((row or {}).get("data") or {}).get("night") or {}
         return {"backup_on": sw["NIGHT_BACKUP"]["on"], "cleanup_on": sw["NIGHT_CLEANUP"]["on"],
+                "backup_report": n.get("backup") if sw["NIGHT_BACKUP"]["on"] else None,   # the avatar lane's backup
                 "summary": n.get("summary"), "cleanup_report": n.get("cleanup") if sw["NIGHT_CLEANUP"]["on"] else None,
                 "watch": n.get("watch")}
 
@@ -442,9 +456,39 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
     return app
 
 
+def _daily(app):
+    with app.state.db.connection() as conn:
+        alerts.maybe_send_daily(conn)
+
+
+def check_agent_down(app, now: float | None = None) -> bool:
+    """URGENT once per outage: the agent was online, then nothing for AGENT_DOWN_MIN minutes."""
+    import time
+    from datetime import datetime, timezone
+    link, now = app.state.agent, now or time.monotonic()
+    if link.online() or not link.ever_online:
+        link.down_since, link.down_alerted = None, False
+        return False
+    if link.down_since is None:
+        link.down_since = (now, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M"))
+        return False
+    mins = (now - link.down_since[0]) / 60
+    if mins >= alerts.AGENT_DOWN_MIN and not link.down_alerted:
+        with app.state.db.connection() as conn:
+            alerts.agent_down(conn, link.down_since[1], int(mins))
+        link.down_alerted = True
+        return True
+    return False
+
+
 async def _alert_loop(app):
     while True:
         await asyncio.sleep(10)
+        try:
+            await run_in_threadpool(_daily, app)
+            await run_in_threadpool(check_agent_down, app)
+        except Exception as e:
+            log.warning("briefing/urgent check: %s", type(e).__name__)
         await run_in_threadpool(alerts.send_pending, app.state.db, app.state.cfg)
 
 

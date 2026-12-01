@@ -35,3 +35,8 @@ On "continue": read this file, then pick up at the first unchecked part.
 - Other lanes build their notes (BOSS_REBUILD, BREA_EXECUTIVE_SITE, BREA3), each behind a switch OFF.
 - Front end has had no in-browser test (avatar live / GPU rule): Dee's first look is the first real test.
 - Safe-fix playbook and the avatar restart rule are DRAFTS waiting for Dee's review.
+- 2026-12-01 (Dee's decisions): ONE backup = the avatar lane's health\brea_backup.ps1; night_shift\backup.ps1 RETIRED
+  (refuses, exit 9); new night_shift\backup_report.ps1 reads its log read-only. Avatar levers (Start/Stop/Restart Brea,
+  SHA-256 pins in migration 0002, approval + tap, restart once per 15 min, plain-word exit codes + watchdog.log lines).
+  Kill-by-name ban widened. Alert levels urgent/needs_you/fyi + daily summary for Brea's briefings (ALERTS_TO_BREA OFF).
+  Tests: switchboard 130, agent 45, demo-logic 14 + 5. "BREA Factory Startup" disable refused (needs Administrator).
