@@ -200,6 +200,7 @@ label.f{display:block;margin-top:12px;font:500 11px/1 var(--mono);letter-spacing
 .glass.wide span{letter-spacing:.14em}
 .dome.sb .dl{left:34%}
 .lv span{letter-spacing:0}
+.lv .spare{opacity:.45;letter-spacing:.14em;font-family:var(--display)}
 .lever{justify-content:flex-start;overflow:visible}
 .lv{width:94%;height:15%;display:flex;align-items:center;justify-content:center;padding:0 .15em}
 .crate{overflow:visible}

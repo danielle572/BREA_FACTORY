@@ -47,3 +47,5 @@ On "continue": read this file, then pick up at the first unchecked part.
   Screens: switchboard\screens\ (72 pictures, CPU-only headless Chromium; supersedes "no in-browser test" above).
   Marketing: the doors will open into a real marketing room later. The reserved spots stay as data only.
   Tests: switchboard 158, agent 62, demo-logic 14 + 5 + 14, end-to-end 30/30, panel checks 27/27.
+- 2026-12-02 (Dee): Launcher Room shows only Start / Stop / Restart Brea, three Spare panels and the banned Start_Factory.
+  restart_brea3/boss/factory/ngrok are off the wall (launchers.RETIRED, refused). Tests: 159 switchboard.

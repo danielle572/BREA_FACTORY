@@ -53,7 +53,7 @@ var D={
  launchers:[{file:"avatar_start",kind:"avatar",name:"Start Brea",banned:false,note:"Starts her signalling server, then her, then the watchdog. Starting her clears the watchdog's restart limits and GAVE_UP."},
   {file:"avatar_stop",kind:"avatar",name:"Stop Brea",banned:false,note:"Sets PAUSE (so the watchdog leaves her alone), then stops her and her signalling server, by PID."},
   {file:"avatar_restart",kind:"avatar",name:"Restart Brea",banned:false,note:"Stop, confirm she's gone, then start. At most once every 15 minutes. Starting her clears the watchdog's restart limits and GAVE_UP."},
-  {file:"restart_brea3.bat",name:"Restart Brea 3 (5000 + 5001)",banned:false,note:"Kills only by port PID."},{file:"restart_boss.bat",name:"Restart BOSS (5002)",banned:true,note:"Banned: kills by window title."},{file:"restart_factory.bat",name:"Restart old Factory",banned:true,note:"Banned: kills by window title."},{file:"restart_ngrok.bat",name:"Restart ngrok",banned:true,note:"Banned: taskkill /im (by name)."},{file:"Start_Factory.bat",name:"Start_Factory",banned:true,note:"Permanently banned."}],
+  {file:"Start_Factory.bat",name:"Start_Factory",banned:true,note:"Permanently banned."}],
  runs:[],
  files:{"":[{name:"notes",dir:true},{name:"site",dir:true},{name:"readme.md",dir:false,size:120}],"notes":[{name:"ideas.md",dir:false,size:300}],"site":[{name:"welcome.html",dir:false,size:900}]},
  filetext:{"readme.md":"# Factory scrap (sample)\nA safe lane for trying jobs.","notes/ideas.md":"- sample idea one\n- sample idea two","site/welcome.html":"<h1>Welcome (sample)</h1>"},

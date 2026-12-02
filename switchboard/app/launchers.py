@@ -19,8 +19,12 @@ OFF_THE_WALL = ("back_to_staging.bat", "full_rollback.bat", "go_to_production.ba
 RESTART_GAP_MIN = 15
 LEVER_NOTE = "Starting her (like the Start Brea icon) clears the watchdog's restart limits and GAVE_UP."
 
-# Read on 2026-11-30 (Desktop\BREA_LAUNCHER). All four restart services from before the rebuild.
-ALLOW = {
+# Dee, 2026-12-02: the wall shows only Start / Stop / Restart Brea (and the chained Start_Factory, banned). The four
+# BREA_LAUNCHER .bat files below restart services from before the rebuild and are OFF the wall: listed nowhere, refused if
+# asked for. (Nothing listens on 5000/5001 any more; restart_brea3.bat would start the frozen old Brea 3.) The files in
+# Desktop\BREA_LAUNCHER are never touched. ALLOW stays as the place a future approved .bat would go.
+ALLOW: dict = {}
+RETIRED = {
     "restart_brea3.bat": {"name": "Restart Brea 3 (5000 + 5001)", "banned": False,
                           "note": "Kills only by port PID. Starts BREA_BRAIN + BREA_WEBAPP (the old Brea 3)."},
     "restart_boss.bat": {"name": "Restart BOSS (5002)", "banned": True,
@@ -57,6 +61,8 @@ def is_banned(file: str) -> tuple[bool, str]:
         return True, "The one-time 'Brea - ...' move tools stay off the Launcher Room wall."
     if f in AVATAR:
         return False, ""
+    if f in RETIRED:
+        return True, "Taken off the Launcher Room wall (Dee, 2026-12-02): " + RETIRED[f]["name"] + "."
     entry = ALLOW.get(f)
     if not entry:
         return True, "Not on the launcher allow-list."
@@ -84,7 +90,7 @@ def pin_status(conn) -> dict:
 
 def listing() -> list[dict]:
     return ([{"file": k, "kind": "avatar", "banned": False, **v} for k, v in AVATAR.items()] +
-            [{"file": f, "kind": "bat", **e} for f, e in ALLOW.items()] +
+            [{"file": f, "kind": "bat", **e} for f, e in ALLOW.items()] +   # empty since 2026-12-02
             [{"file": "Start_Factory.bat", "kind": "bat", "name": "Start_Factory", "banned": True, "note": "Permanently banned."}])
 
 

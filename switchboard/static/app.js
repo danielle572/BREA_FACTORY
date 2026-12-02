@@ -46,7 +46,7 @@ var LAMPS=[[11,15.4],[25.8,30.4],[40.6,45],[55,59.3],[69.4,73.9],[84.3,88.8]];
 var PLQ=[18.5,28.2,37.9,47.5,57.2,66.7,76.3];
 var CRATES=[[13.7,14.2],[21.9,18.2],[13.7,29.2],[21.9,31.8],[13.7,44.2],[21.9,45.6],[13.6,59.6],[21.8,59.4]];
 var STAGES=["new","replied","onboarding","live"],STAGE_NAME={new:"New",replied:"Replied",onboarding:"Onboarding",live:"Live"};
-var LAUNCH_SLOTS=["avatar_start","avatar_stop","avatar_restart","restart_brea3.bat","restart_boss.bat","restart_ngrok.bat","Start_Factory.bat"];   // three gold Brea levers first; the chained one stays Start_Factory
+var LAUNCH_SLOTS=["avatar_start","avatar_stop","avatar_restart",null,null,null,"Start_Factory.bat"];   // Dee, Dec 2: Brea's three levers, three Spares, and the chained Start_Factory (banned)
 
 var ROOMS=[
  {k:"entrance",n:"Entrance",img:"entrance",ico:'<path d="M6 21V4h12v17M3 21h18M14 12.5h.5"/>'},
@@ -82,7 +82,7 @@ var touchTap=false;document.addEventListener("pointerdown",function(e){touchTap=
 function showLabel(b,ms){b.classList.add("armed");clearTimeout(b._h);b._h=setTimeout(function(){b.classList.remove("armed");var s=b.firstChild;if(s&&b._txt)s.textContent=b._txt},ms||2600)}
 function brass(x,y,w,h,text,act,arg,label,f,cls){return ov(x,y,w,h,"brass"+(cls?" "+cls:""),'<span class="'+fs(f||.7,8)+'">'+text+'</span>',act,arg,label)}
 /* Where each room's small "Switch off" lettering is engraved: its door, desk, board or wall. */
-var SIGN={dock:[44,28.6,12,3.6],bay:[45,38.4,10,3.6],bench:[44.8,74.4,10.4,3.6],review:[42.6,73,9,3.6],launcher:[44.4,20.6,11.2,3.8],
+var SIGN={dock:[44,28.6,12,3.6],bay:[45,38.4,10,3.6],bench:[44.8,74.4,10.4,3.6],review:[42.6,73,9,3.6],launcher:[22.4,20.6,11.2,3.8],
  storage:[25.6,42.6,5,5.6],vault:[45.2,61.6,9.6,3.4],night:[45,56.2,10,3.4],architect:[43.6,49.6,12,4],marketing:[45.4,29.4,9.2,3.3]};
 function offSign(k){var p=SIGN[k];return p?ov(p[0],p[1],p[2],p[3],k==="vault"?"brass off":(k==="architect"||k==="launcher"?"engl":"eng")+" off",'<span class="'+fs(.78,10)+'">'+(k==="storage"?"Switch<br>off":"Switch off")+'</span>',"offSign",k,"Switch off: what this means"):""}
 function shown(list,n){return list.slice(0,n)}
@@ -158,9 +158,10 @@ var RENDER={
  },
  launcher:function(d){
   var L={};((d&&d.launchers)||[]).forEach(function(x){L[x.file.toLowerCase()]=x});var h="";
-  LAUNCH_SLOTS.forEach(function(f,i){var x=f&&L[f.toLowerCase()],start=f==="Start_Factory.bat",gold=x&&x.kind==="avatar";
-   var txt=start?'Start Factory<br>banned':x?esc(x.name.replace(/\s*\(.*\)/,""))+(x.banned?'<br>banned':''):'<span style="opacity:.5">empty</span>';
-   h+=ov(PLQ[i]-.5,38,6,34.5,"lever",'<div class="lv eng"><span class="'+fs(gold?.58:.52,8,"color:"+(start||(x&&x.banned)?"#ffb3ab":"var(--gold-hi)"))+'">'+txt+'</span></div>',f?"launch":null,f,x?x.name:"Empty slot")});
+  var LEVER={avatar_start:"Start Brea",avatar_stop:"Stop Brea",avatar_restart:"Restart Brea"};   // names show even before the list loads (switch off)
+  LAUNCH_SLOTS.forEach(function(f,i){var x=f&&(L[f.toLowerCase()]||(LEVER[f]&&{name:LEVER[f],kind:"avatar",banned:false})),start=f==="Start_Factory.bat",gold=x&&x.kind==="avatar";
+   var txt=start?'Start_Factory<br>— banned':x?esc(x.name.replace(/\s*\(.*\)/,""))+(x.banned?'<br>banned':''):'<span class="spare">Spare</span>';
+   h+=ov(PLQ[i]-.5,38,6,34.5,"lever",'<div class="lv eng"><span class="'+fs(gold?.58:.52,8,"color:"+(start||(x&&x.banned)?"#ffb3ab":"var(--gold-hi)"))+'">'+txt+'</span></div>',f?"launch":null,f,x?x.name:"Spare panel")});
   return h;
  },
  office:function(){
@@ -280,7 +281,7 @@ function size(){
  st.setProperty("--sw",sw+"px");st.setProperty("--sh",sh+"px");st.setProperty("--u",(sw/100)+"px");
  ROOMS.forEach(function(r){center(els[r.k])});
 }
-var FOCUS={desk:49,architect:55,dock:48.2,office:52,review:47.8,vault:52,storage:17,night:50,launcher:40.5};   // where a phone looks first (% across the picture)
+var FOCUS={desk:49,architect:55,dock:48.2,office:52,review:47.8,vault:52,storage:17,night:50,launcher:29.5};   // where a phone looks first (% across the picture)
 function center(el){var f=FOCUS[el.id.slice(5)]||50;el.scrollLeft=Math.max(0,el.scrollWidth*f/100-el.clientWidth/2);el.scrollTop=(el.scrollHeight-el.clientHeight)/2}
 addEventListener("resize",size);
 var drag=null;

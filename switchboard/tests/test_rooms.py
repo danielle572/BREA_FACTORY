@@ -46,7 +46,7 @@ def test_file_room_refuses_denied_path_before_asking_agent(signed_in, db):
 
 # ── launchers ──────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("f", ["Start_Factory.bat", "start_factory.bat", r"C:\x\START_FACTORY.BAT",
-                               "restart_ngrok.bat", "restart_boss.bat", "restart_factory.bat", "evil.bat"])
+                               "restart_ngrok.bat", "restart_boss.bat", "restart_factory.bat", "restart_brea3.bat", "evil.bat"])
 def test_banned_launchers(db, f):
     turn_on(db, "LAUNCHERS")
     assert launchers.is_banned(f)[0]
@@ -56,16 +56,13 @@ def test_banned_launchers(db, f):
     assert e.value.code == 403
 
 
-def test_allowed_launcher_needs_approval_then_goes_to_agent(db):
-    from app import approvals
-    turn_on(db, "LAUNCHERS")
+def test_wall_shows_only_brea_levers_and_the_banned_start_factory(db):
+    """Dee, 2026-12-02: Restart BOSS, old Factory, ngrok and Brea 3 are off the wall."""
+    files = [l["file"] for l in launchers.listing()]
+    assert files == ["avatar_start", "avatar_stop", "avatar_restart", "Start_Factory.bat"]
+    assert "off the Launcher Room wall" in launchers.is_banned("restart_brea3.bat")[1]
     with db.connection() as c:
-        out = launchers.request_run(c, "restart_brea3.bat", "dee")
-        assert launchers.ready_to_send(c) == []            # not approved yet
-        assert approvals.get(c, out["approval_id"])["changes_code"] is True
-        approvals.decide(c, out["approval_id"], "approve", "screen", "dee")
-        frames = launchers.ready_to_send(c)
-    assert frames == [{"t": "launch", "run_id": out["run_id"], "file": "restart_brea3.bat"}]
+        assert c.execute("SELECT count(*) AS n FROM launcher_runs").fetchone()["n"] == 0   # nothing was ever queued
 
 
 # ── vault ──────────────────────────────────────────────────────────────────────────────────────────────────────
