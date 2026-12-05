@@ -4,16 +4,17 @@ Every state-changing /api call needs the X-Switchboard header (a cross-site page
 import asyncio
 import base64
 import contextlib
+import json
 import logging
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, brea, denylist, intake, launchers,
-                 signing, support, switches, vault)
+                 marketing, signing, support, switches, vault)
 from app.config import Config, from_env
 from app.db import Database, migrate
 
@@ -480,11 +481,85 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             activity.log(c, who, "project.updated", "lane:" + key, live=live, built=built)
         return {"ok": True}
 
+    # ── MARKETING WING (Dee, 2026-12-05): MARKETING off = nothing; MARKETING_BUFFER off = nothing leaves ─────────
+    def mkt_refusal_logged(who, about, fn):
+        """A refusal rolls its transaction back, so it is written to the log in its own transaction."""
+        try:
+            with conn() as c:
+                return fn(c)
+        except approvals.Refused as e:
+            with conn() as c:
+                activity.log(c, who, "marketing.refused", about, why=e.message[:300])
+            raise
+
     @app.get("/api/marketing")
-    def marketing(who: str = Depends(owner)):
+    def marketing_overview(who: str = Depends(owner)):
         with conn() as c:
-            on = switches.is_on(c, "MARKETING")
-        return {"on": on, "reserved": ["post_queue", "approvals", "results"], "items": []}
+            return marketing.overview(c)
+
+    @app.post("/api/marketing/week")
+    def marketing_draft(who: str = Depends(owner)):
+        with conn() as c:
+            return marketing.draft_week(c, cfg, who)
+
+    @app.post("/api/marketing/live/{key}")
+    async def marketing_tick(key: str, request: Request, who: str = Depends(owner)):
+        on = bool((await request.json()).get("ticked"))
+        with conn() as c:
+            marketing.tick(c, key, on, who)
+        return {"ok": True}
+
+    @app.post("/api/marketing/posts/{post_id}/shown")
+    async def marketing_shown(post_id: int, request: Request, who: str = Depends(owner)):
+        v = int((await request.json()).get("version") or 0)
+        with conn() as c:
+            return marketing.mark_shown(c, post_id, v)
+
+    @app.post("/api/marketing/posts/{post_id}/decide")
+    async def marketing_decide(post_id: int, request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        return mkt_refusal_logged(who, f"post:{post_id}", lambda c: marketing.decide(
+            c, post_id, int(b.get("version") or 0), str(b.get("fingerprint") or ""), str(b.get("decision") or ""),
+            who, "screen", str(b.get("note") or "")))
+
+    @app.post("/api/marketing/batches/{batch_id}/approve-all")
+    async def marketing_approve_all(batch_id: int, request: Request, who: str = Depends(owner)):
+        items = (await request.json()).get("items") or []
+        return mkt_refusal_logged(who, f"batch:{batch_id}", lambda c: marketing.approve_all(c, batch_id, items, who))
+
+    @app.get("/api/marketing/media/{sha}")
+    def marketing_media(sha: str, who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "MARKETING")
+            path = marketing.media_path(c, sha)
+        if not path:
+            raise HTTPException(404, "Not found, or the file changed.")
+        return FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
+
+    @app.post("/brea/v1/marketing/decisions")
+    async def brea_marketing_decision(request: Request):
+        """Brea passes on Dee's Skip or Send changes. Approve from Brea is always refused (Dee taps in the preview)."""
+        body = await request.body()
+        with conn() as c:
+            switches.require(c, "ALERTS_TO_BREA")
+            switches.require(c, "MARKETING")
+        signing.check(request.headers.get("factory-door-signature"), body, cfg.brea3_to_factory_secret)
+        try:
+            ev = json.loads(body)
+            assert isinstance(ev, dict) and str(ev.get("id") or "").strip()
+        except (ValueError, AssertionError):
+            raise HTTPException(400, "id is required")
+
+        def go(c):
+            fresh = c.execute("INSERT INTO seen_events (source, event_id) VALUES ('brea3-marketing', %s)"
+                              " ON CONFLICT DO NOTHING RETURNING event_id", (str(ev["id"])[:120],)).fetchone()
+            if not fresh:
+                return {"saved": True, "duplicate": True}
+            out = marketing.decide(c, int(ev.get("post_id") or 0), int(ev.get("post_version") or 0),
+                                   str(ev.get("fingerprint") or ""), str(ev.get("decision") or ""), "brea3", "brea",
+                                   str(ev.get("note") or ""))
+            return {"saved": True, **out}
+        return mkt_refusal_logged("brea3", f"post:{ev.get('post_id')}", go)
 
     # ── the agent's link ──────────────────────────────────────────────────────────────────────────────────────
     @app.websocket("/agent")

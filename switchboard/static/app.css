@@ -284,3 +284,56 @@ label.f{display:block;margin-top:12px;font:500 11px/1 var(--mono);letter-spacing
   .wheel,.leaf{transition:none}
   .vault-open .wheel{transform:rotate(90deg)}
 }
+
+/* ---------- Marketing wing (2026-12-05): tap the painted doors; the preview studio shows posts as Instagram does ---------- */
+.ov.mdoor{border-radius:3px;background:transparent;border:0;transition:box-shadow .25s}
+.ov.mdoor:hover,.ov.mdoor:focus-visible{box-shadow:0 0 0 2px rgba(240,218,141,.55),inset 0 0 60px rgba(240,218,141,.28);outline:0}
+body.studio-on{overflow:hidden}
+#studio{position:fixed;inset:0;z-index:55;background:radial-gradient(120% 70% at 50% 0,#14110a,#050505 60%,#000);color:var(--on-night);overflow-y:auto;display:none;overscroll-behavior:contain}
+#studio.on{display:block}
+#studio .st-top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(0,0,0,.92);border-bottom:1px solid var(--hair)}
+#studio .st-back{background:none;border:1px solid var(--edge);border-radius:9px;color:var(--gold-hi);padding:8px 12px;font-size:14px}
+#studio .st-ttl{display:flex;flex-direction:column;margin-right:auto;min-width:0}#studio .st-ttl b{font-family:var(--title);color:var(--gold-hi);letter-spacing:.06em;font-size:17px}#studio .st-ttl span{font-size:13px;color:var(--on-night-soft)}
+#studio .chip{font:500 11.5px/1 var(--mono);letter-spacing:.04em;padding:6px 9px;border-radius:20px;border:1px solid var(--hair);color:var(--gold-hi);white-space:nowrap}
+#studio .chip.off{color:var(--on-night-soft)}
+#studio .st-wrap{max-width:470px;margin:0 auto;padding:16px 14px 110px}
+#studio .headsup{border:1px solid var(--edge);border-radius:12px;padding:12px 14px;background:rgba(13,14,22,.85);margin-bottom:14px}
+#studio .headsup.demo{border-style:dashed}
+#studio .headsup .hk{font:600 11.5px/1.2 var(--mono);letter-spacing:.08em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+#studio .headsup p{margin:4px 0;font-size:15px}#studio .headsup p.why{font-size:13px;color:var(--on-night-soft)}
+#studio .nudge{font-size:14px;border-left:3px solid var(--amber);padding:8px 12px;margin-bottom:14px;background:rgba(227,165,53,.08)}
+#studio .lnk{background:none;border:0;color:var(--gold-hi);text-decoration:underline;padding:0;font-size:inherit}
+#studio .igpost{margin:0 0 30px}
+#studio .meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:var(--on-night-soft);margin-bottom:6px}
+#studio .meta .chip{margin-left:auto}
+#studio .chip.s-scheduled{color:#9fd39a;border-color:rgba(63,174,106,.6)}#studio .chip.s-skipped{color:#c9c2b2}#studio .chip.s-changes_asked{color:var(--amber)}
+#studio .ig{background:#fff;color:#000;border-radius:10px;overflow:hidden;font:14px/1.36 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#studio .ig .row{display:flex;align-items:center;gap:9px;padding:9px 10px}
+#studio .ig .av{width:32px;height:32px;border-radius:50%;background:#000 url(brand/the-boss-wordmark.webp) center/72% no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #C6A258;flex:none}
+#studio .ig .row b{font-weight:600;font-size:14px}#studio .ig .dot3{margin-left:auto;color:#000;letter-spacing:1px}
+#studio .mbox{position:relative;aspect-ratio:4/5;background:#000;overflow:hidden}
+#studio .mbox video,#studio .mbox>img{width:100%;height:100%;object-fit:cover;display:block}
+#studio .mbox .badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.62);color:#fff;font:600 12px/1 -apple-system,"Segoe UI",sans-serif;padding:5px 8px;border-radius:12px}
+#studio .mbox .full,#studio .mbox .snd{position:absolute;bottom:10px;border:0;background:rgba(0,0,0,.62);color:#fff;border-radius:14px;font:600 12.5px/1 -apple-system,"Segoe UI",sans-serif;padding:7px 10px}
+#studio .mbox .full{left:10px}#studio .mbox .snd{right:10px}
+#studio .car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}#studio .car::-webkit-scrollbar{display:none}
+#studio .car img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+#studio .dots{position:absolute;left:0;right:0;bottom:-18px;display:flex;justify-content:center;gap:4px}
+#studio .dots i{width:6px;height:6px;border-radius:50%;background:#c7c7c7}#studio .dots i.on{background:#0095f6}
+#studio .icons{display:flex;gap:14px;padding:10px 12px 4px}#studio .icons svg{width:24px;height:24px;fill:none;stroke:#000;stroke-width:1.8}#studio .icons .r{margin-left:auto}
+#studio .cap{padding:4px 12px 13px;word-wrap:break-word}#studio .cap b{font-weight:600}
+#studio .cap .more{background:none;border:0;padding:0;color:#737373;font:inherit}#studio .cap .tags{color:#00376b}
+#studio .changed,#studio .soon,#studio .done,#studio .hint{font-size:13.5px;margin-top:9px;color:var(--on-night-soft)}
+#studio .changed b{color:var(--gold-hi)}#studio .done{color:var(--on-night);border-left:3px solid var(--gold);padding:6px 10px}
+#studio .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}#studio .cmp p{margin:4px 0 0;font-size:13px}
+#studio .block{margin:9px 0 0;padding:8px 12px 8px 26px;border-left:3px solid var(--amber);background:rgba(227,165,53,.08);font-size:13.5px}
+#studio .chg textarea{width:100%;min-height:80px;background:#000;color:var(--on-night);border:1px solid var(--edge);border-radius:10px;padding:10px;font:inherit}
+#studio .st-end{text-align:center;color:var(--on-night-soft);font-size:13px}
+#studio .st-foot{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.94);border-top:1px solid var(--hair);display:flex;justify-content:center}
+#studio .st-foot .btn{width:100%;max-width:440px}
+#reelFull{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center}
+#reelFull .rf{display:flex;flex-direction:column;align-items:center;gap:10px;height:92vh}
+#reelFull video{height:calc(92vh - 56px);aspect-ratio:9/16;max-width:96vw;background:#000;border-radius:10px}
+#studio .chips{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:600px){#studio .st-top{gap:6px 10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}#studio .st-back{padding:6px 9px;font-size:13px}
+ #studio .st-ttl b{font-size:15px}#studio .st-ttl span{font-size:12px}#studio .chips{flex:1 1 100%;flex-wrap:nowrap;overflow:hidden}#studio .chip{font-size:10px;padding:4px 7px}}

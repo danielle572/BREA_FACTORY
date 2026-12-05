@@ -15,7 +15,7 @@ var LANES=[
 LANES.forEach(function(l){l.kind="lane";l.state="open"});
 LANES.splice(1,0,{key:"P_HOLIDAY_CARDS",name:"Holiday cards",folder:"FACTORY_PROJECTS/holiday-cards",unlocked:true,kind:"project",state:"open",goal:"Sample project",progress_live:0,progress_built:20});
 LANES.push({key:"BOSS_CUSTOMER_LANE",name:"BOSS Customer Lane",folder:"BOSS_CUSTOMER_LANE",unlocked:false,kind:"lane",state:"open",goal:"",progress_live:0,progress_built:0});
-var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING"].indexOf(k)<0}});
+var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING","MARKETING_BUFFER"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING","MARKETING_BUFFER"].indexOf(k)<0}});
 var D={
  switches:SW, lanes:LANES, agent_online:true, agent:{agent:"aurora",version:"1.0 (demo)"},
  aurora:{at:T(0),data:{ram:{total_gb:64,used_gb:41.2,used_pct:64},vram:[{name:"Sample GPU",used_mb:18400,total_mb:24576,util_pct:71}],
@@ -123,7 +123,7 @@ window.DEMO_API=function(method,path,body){
   if(p==="/api/projects")return areaList().sort(function(a,b){return b.progress_built-a.progress_built});
   if(p==="/api/areas"){need("BENCHES");return areaList()}
   if(p==="/api/architect"){D.architect.on=on("ARCHITECT");return D.architect}
-  if(p==="/api/marketing")return {on:on("MARKETING"),reserved:["post_queue","approvals","results"],items:[]};
+  if(p==="/api/marketing")return {on:on("MARKETING"),buffer_on:false,alerts_on:false,brand:null,batch:null,live:[],demo:true};   // the posts only show in LIVE
  } else {
   if((m=p.match(/^\/api\/switches\/(\w+)$/))){D.switches[m[1]].on=!!body.on;return {ok:true}}
   if((m=p.match(/^\/api\/leads\/(\d+)\/stage$/))){need("INTAKE");var l=D.leads.filter(function(x){return x.id===+m[1]})[0];l.stage=body.stage;l.history.push({at:new Date().toISOString(),stage:body.stage,actor:"dee",note:""});return {ok:true}}

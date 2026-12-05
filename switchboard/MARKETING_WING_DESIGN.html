@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factory Marketing wing — the engine (design, Step 1)</title>
+<style>
+:root{--bg:#000;--card:#0e0e0e;--line:#2a2a2a;--ink:#f2efe8;--muted:#a9a395;--gold:#C6A258;--gold2:#F0DA8D;--red:#e07a6a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;color:var(--gold);font-weight:600;letter-spacing:.02em}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:22px;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:17px;margin:22px 0 8px}p.sub{color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.note{border-left:3px solid var(--gold);padding:8px 14px;background:#0b0a07;margin:12px 0}
+.warn{border-left:3px solid var(--red);padding:8px 14px;background:#120807;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--gold);font-weight:600}td code,p code,li code{font-size:12.5px;color:var(--gold2);word-break:break-all}
+.ok{color:#9fd39a}.no{color:var(--red)}.mute{color:var(--muted)}
+.ph{display:inline-block;border:1px dashed var(--gold);color:var(--gold);padding:1px 6px;border-radius:4px;font-size:12px}
+svg text{font-family:"Segoe UI",system-ui,sans-serif}
+/* Instagram preview mock */
+.pv{display:grid;grid-template-columns:minmax(0,380px) 1fr;gap:22px;align-items:start}
+@media(max-width:760px){.pv{grid-template-columns:1fr}}
+.ig{background:#fff;color:#111;border-radius:14px;overflow:hidden;font:14px/1.35 -apple-system,"Segoe UI",sans-serif;border:1px solid #333}
+.ig .row{display:flex;align-items:center;gap:9px;padding:9px 11px}.ig .av{width:32px;height:32px;border-radius:50%;background:#000;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 10px Cinzel,serif}
+.ig .media{aspect-ratio:4/5;background:#000;display:grid;place-items:center;color:var(--gold);font-family:Cinzel,serif;font-size:22px;position:relative}
+.ig .media small{position:absolute;top:10px;right:10px;font:600 11px "Segoe UI";background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;border-radius:9px}
+.ig .icons{padding:8px 11px 2px;font-size:20px;letter-spacing:8px}.ig .cap{padding:2px 11px 12px}.ig .cap b{font-weight:600}.ig .more{color:#8e8e8e}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.b{border:1px solid var(--gold);color:var(--gold);background:transparent;border-radius:8px;padding:8px 14px;font:600 14px "Segoe UI"}
+.b.dim{opacity:.35}.b.solid{background:rgba(198,162,88,.12)}
+ol li,ul li{margin:4px 0}
+</style></head><body><main>
+
+<h1>Marketing wing — the engine</h1>
+<p class="sub">Step 1 design for Dee's review · written Dec 5, 2026 · nothing built · demo for Kirk Tuesday Dec 8</p>
+<p class="sub">From <code>BOSS_CUSTOMER_LANE\specs\SOCIAL_ROOM_SPEC.md</code> (moved here Dec 5) and Dee's Q1–Q7 answers.</p>
+
+<div class="note"><b>In one breath:</b> each week the wing drafts seven posts for one brand and fingerprints each one. Brea tells Dee "Your posts for next week are ready", and Dee looks at every post exactly as Instagram will show it, then taps Approve, Skip or Send changes. Only an approved, fingerprint-matching post gets queued for 7 PM. Videos are always whole, finished Brea videos. Where none fits, the post carries a clearly labelled placeholder.</div>
+
+<h2>1. The engine, start to finish</h2>
+<svg viewBox="0 0 1000 420" width="100%" role="img" aria-label="Engine diagram">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C6A258"/></marker></defs>
+<g fill="#0e0e0e" stroke="#C6A258" stroke-width="1.2">
+<rect x="10" y="20" width="170" height="92" rx="10"/><rect x="215" y="20" width="170" height="92" rx="10"/><rect x="420" y="20" width="170" height="92" rx="10"/>
+<rect x="625" y="20" width="170" height="92" rx="10"/><rect x="830" y="20" width="160" height="92" rx="10"/>
+<rect x="625" y="170" width="170" height="92" rx="10"/><rect x="420" y="170" width="170" height="92" rx="10"/><rect x="215" y="170" width="170" height="92" rx="10"/><rect x="10" y="170" width="170" height="92" rx="10"/>
+</g>
+<g fill="#C6A258" font-size="15" font-weight="600" text-anchor="middle">
+<text x="95" y="46">1 Brand profile</text><text x="300" y="46">2 Weekly plan</text><text x="505" y="46">3 Drafts</text><text x="710" y="46">4 Version + print</text><text x="910" y="46">5 Checks</text>
+<text x="710" y="196">6 Heads-up</text><text x="505" y="196">7 Preview + tap</text><text x="300" y="196">8 Queue (7 PM)</text><text x="95" y="196">9 Publish + report</text></g>
+<g fill="#a9a395" font-size="12" text-anchor="middle">
+<text x="95" y="68">logo · voice · accounts</text><text x="95" y="85">live-features list</text><text x="95" y="102">The BOSS / Brea Exec</text>
+<text x="300" y="68">7 posts, Mon–Sun</text><text x="300" y="85">one theme each</text><text x="300" y="102">pick a whole video</text>
+<text x="505" y="68">caption · hashtags</text><text x="505" y="85">4:5 graphic · video</text><text x="505" y="102">or PLACEHOLDER</text>
+<text x="710" y="68">frozen v1, v2…</text><text x="710" y="85">SHA-256 fingerprint</text><text x="710" y="102">any change = new v</text>
+<text x="910" y="68">demo names only</text><text x="910" y="85">live claims only</text><text x="910" y="102">"Coming soon" label</text>
+<text x="710" y="218">to Dee's Brea:</text><text x="710" y="235">"Your posts for next</text><text x="710" y="252">week are ready"</text>
+<text x="505" y="218">exactly as Instagram</text><text x="505" y="235">Approve · Skip · Changes</text><text x="505" y="252">Dee taps, never Brea</text>
+<text x="300" y="218">fingerprint re-checked</text><text x="300" y="235">Buffer switch OFF =</text><text x="300" y="252">stays in the Factory</text>
+<text x="95" y="218">Buffer first (later:</text><text x="95" y="235">Instagram); posted /</text><text x="95" y="252">held / failed → Brea</text></g>
+<g stroke="#C6A258" stroke-width="1.6" fill="none" marker-end="url(#a)">
+<path d="M180 66H213"/><path d="M385 66H418"/><path d="M590 66H623"/><path d="M795 66H828"/><path d="M910 112V216H797"/>
+<path d="M625 216H592"/><path d="M420 216H387"/><path d="M215 216H182"/></g>
+<path d="M505 262V320H760V114" stroke="#C6A258" stroke-dasharray="5 4" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+<text x="632" y="340" fill="#C6A258" font-size="13" text-anchor="middle">Send changes → redraft that one post → new version → back to Dee</text>
+<text x="500" y="395" fill="#e07a6a" font-size="14" text-anchor="middle" font-weight="600">No approval of the exact fingerprint → nothing moves past step 7. Ever.</text>
+</svg>
+
+<h3>1 · Brand profiles</h3>
+<table><tr><th></th><th>The BOSS</th><th>Brea Executive</th></tr>
+<tr><td>Account</td><td>@thebossapp (Q1: first)</td><td>Brea Executive's account (later)</td></tr>
+<tr><td>Logo</td><td colspan="2"><code>BREA_BRANDING_KIT</code> originals, shrunk only, never redrawn</td></tr>
+<tr><td>Voice</td><td>Warm and confident, for owners of service businesses. "Your whole business, beautifully run."</td><td>Your executive best friend. Playful but polished.</td></tr>
+<tr><td>Live-features list</td><td>For Tuesday, a file in the Factory that Dee confirms. Later it comes from the BOSS supply door (§0 of the spec).</td><td>Everything is labelled <b>Coming soon (Feb 15)</b>, because Brea Executive isn't open yet.</td></tr>
+<tr><td>Posting</td><td>Buffer, with its key in the Factory vault (later, switch OFF)</td><td>Same, later</td></tr></table>
+<p class="mute">The brand is the key in the data model, not Dee. When client Marketing rooms come later, they reuse this unchanged.</p>
+
+<h3>2 · Weekly plan</h3>
+<p>Seven posts a week, one a day at <b>7 PM Toronto</b> (Q3). Each day gets a theme taken from the live-features list, and the plan picks a whole finished video if one fits.</p>
+
+<h3>3 · Drafts</h3>
+<ul>
+<li><b>Captions and hashtags:</b>
+  <ul>
+  <li><b>For Tuesday:</b> a fixed, pre-written batch, so the demo costs $0 and can't misbehave in front of Kirk.</li>
+  <li><b>Later:</b> one Sonnet call drafts the week (about $0.05). A changes round redrafts only that post (about $0.01).</li>
+  </ul></li>
+<li><b>Graphics:</b> 4:5 (1080×1350) template cards built from the logo, Cinzel and Tenor Sans, and the one gold. No AI pictures, and $0 each. Real demo screenshots come later, through the BOSS supply door.</li>
+<li><b>Videos (the firm rule):</b>
+  <ul>
+  <li>A finished Brea video is used <b>whole</b>: never trimmed, chopped or re-cut.</li>
+  <li>The file is referenced <b>where it lives</b>. It is read in place and never copied, moved or edited, and its own SHA-256 pins it.</li>
+  <li>If no real video fits, the post carries a card reading <span class="ph">PLACEHOLDER — real Brea clip coming</span>.</li>
+  <li>Making new clips is designed (Later, §6) but not built.</li>
+  </ul></li>
+</ul>
+
+<h3>4 · Versions and fingerprints</h3>
+<p>A version is the caption, hashtags, post type and the exact media files, and once made it is frozen. The fingerprint is a SHA-256 over all of them, including each media file's own SHA-256, in a fixed order. Any change, even a comma, makes a new version. Old versions are never edited or deleted.</p>
+
+<h3>5 · Checks before a draft is even saved</h3>
+<ul>
+<li><b>Names:</b> only names from the demo name list. Real client names, staff names, "Dee" and competitors are blocked.</li>
+<li><b>Claims:</b> every feature a post mentions must be on the brand's live list.</li>
+<li><b>"Coming soon" (Q6):</b> a caption that talks about something not yet live ("soon", "coming", "on its way") must carry the words "Coming soon", or it is refused.</li>
+<li><b>Limits:</b> 2,200 characters, 30 hashtags, 4:5 for new graphics (Q7).</li>
+<li><b>Video check:</b> the file's SHA-256 still matches the one recorded when it was listed, so the video is unchanged and still whole.</li>
+</ul>
+
+<h3>6–9 · Approval → queue → publish → report</h3>
+<ul>
+<li><b>Approve:</b> saved only if it names the post, the version <b>and</b> the fingerprint, and the fingerprint matches. Anything else is refused and logged.</li>
+<li><b>Queue:</b> an approved post is queued for its 7 PM slot. With the <b>Buffer switch OFF</b> it stays in the Factory and shows "Scheduled (in the Factory, not sent)".</li>
+<li><b>Publish (later):</b> just before handing a post to Buffer, the files are re-read and the fingerprint recomputed. If it doesn't match, the post is Held and Dee is told. If it can't go out within 24 hours of its slot, it is Held and asks again.</li>
+<li><b>Report:</b> posted / held / failed goes back to Brea as one line each ("Tuesday's post is up").</li>
+</ul>
+
+<h2>2. The preview window (Marketing wing)</h2>
+<div class="pv">
+<div>
+<div class="ig">
+  <div class="row"><div class="av">BOSS</div><b>thebossapp</b><span style="margin-left:auto;color:#8e8e8e">•••</span></div>
+  <div class="media">Brea · Reel<small>1:16 · whole video</small></div>
+  <div class="icons">♡ ◯ ➤</div>
+  <div class="cap"><b>thebossapp</b> Hi, I'm Brea. I work inside The BOSS, so your calendar, clients, checkout and team all… <span class="more">more</span><br><span class="more" style="font-size:12px">Planned Mon Dec 14 · 7:00 PM Toronto · v1 · print 3f9a…c21e</span></div>
+</div>
+<div class="btns"><button class="b solid">Approve</button><button class="b">Skip</button><button class="b">Send changes</button></div>
+<div class="btns"><button class="b dim" title="Shows only after every post has been shown">Approve all (5 of 7 shown)</button></div>
+</div>
+<div>
+<ul>
+<li><b>Exactly as Instagram shows it:</b> a phone-width feed card with the profile row and the media in its feed crop (4:5). A Reel also opens full-screen at 9:16, the way the Reels tab plays it. The caption is cut at "… more" the way Instagram cuts it, and opens on tap.</li>
+<li>Under each post: the planned day and time, the version and a short fingerprint. For v2 and later, "What changed", plus a side-by-side compare.</li>
+<li><b>Approve / Skip / Send changes</b> on every post.
+  <ul>
+  <li>Send changes takes a typed note. Workbook markup and Canva come later, from Brea's side.</li>
+  <li>Skip means the post is never posted. It can only come back as a new version.</li>
+  </ul></li>
+<li><b>Approve all</b> stays greyed out until <b>every</b> post in the batch has been shown (Q2). A post counts as shown once its card has been fully on screen for 2 seconds; for a video, once it has also started playing. "Approve all" then approves only posts that are still undecided, each with its own fingerprint.</li>
+<li>Placeholder posts show the dashed <span class="ph">PLACEHOLDER — real Brea clip coming</span> card. They <b>can't be approved</b> (only skipped or sent back), so a placeholder can never be queued.</li>
+<li>Status chips: Draft → Ready for review → Changes asked → New version → <b>Approved</b> → Scheduled (Factory) → Posted. Also Skipped, Held and Failed, each with a plain reason.</li>
+</ul>
+</div></div>
+
+<h2>3. The door to Dee's Brea</h2>
+<ol>
+<li>When the batch is ready, the wing raises <b>"Your posts for next week are ready"</b> as a <code>needs_you</code> event. It uses the switchboard's existing alert path (<code>app/alerts.py emit()</code>: signed, queued in the outbox, retried).</li>
+<li>Brea 3 (later) shows a link to <b>the same preview</b>. Dee taps through it, and the answers come back signed, each carrying the post, version and fingerprint.</li>
+<li><b>Brea can never approve on her own.</b>
+  <ul>
+  <li>"Approve" counts only when it is Dee's tap on the preview (<code>by: "owner_tap"</code>) and the fingerprint matches.</li>
+  <li>A voice "approve them all" is answered with "Open the preview and tap", like a code-change approval waiting for a tap today.</li>
+  <li>Brea may relay Skip and Send changes, with a note.</li>
+  </ul></li>
+<li><b>For Tuesday:</b> no Brea 3 code changes.
+  <ul>
+  <li><code>ALERTS_TO_BREA</code> is OFF, so nothing leaves.</li>
+  <li>The wing shows the heads-up as a card labelled <b>"DEMO — this is the message Brea would receive"</b>, with the exact text and a "Open the preview" button.</li>
+  </ul></li>
+<li><b>The real door</b> is a handoff note for the Brea 3 lane: <code>EMPIRE_COMMAND\handoffs\NOTE_FOR_BREA3_FROM_FACTORY_MARKETING_&lt;date&gt;.md</code>.
+  <ul>
+  <li>It covers the <code>marketing.review_ready</code> event, one-time media links with SHA-256 checks, the preview page, the signed <code>marketing.decision</code> back, and the posted / held / failed lines. It follows the spec's §7 / §9, with "BOSS" replaced by "Factory".</li>
+  <li>I'll write it in Step 2, since writing files is a build step.</li>
+  </ul></li>
+</ol>
+
+<h2>4. Rules (all enforced in code, each with a test)</h2>
+<ol>
+<li><b>No approval, no post, ever.</b> No code path moves a post from Draft or Changes asked to Scheduled.</li>
+<li><b>Every video is its own short, original Brea take.</b> Never one video chopped into clips. Finished videos are used whole, read in place and never edited.</li>
+<li><b>Made-up demo names only.</b></li>
+<li><b>No claims beyond live features.</b> "Coming soon" must be written out as a label.</li>
+<li><b>Placeholders can't be approved or queued.</b></li>
+<li><b>Everything sits behind the existing <code>MARKETING</code> switch (OFF), plus a new <code>MARKETING_BUFFER</code> switch (OFF).</b> With Buffer OFF, nothing can leave the Factory.</li>
+</ol>
+
+<h3>Later (designed, not built)</h3>
+<table><tr><th>Piece</th><th>Shape</th></tr>
+<tr><td>New Brea clips</td><td>Each one is a short, original take, written and rendered as its own video by the avatar lane (needs Dee's pause approval). It is never cut from another video. It replaces a placeholder only when finished.</td></tr>
+<tr><td>Ads</td><td>Same approval rule. Budget set by Dee per ad. Never auto-spent.</td></tr>
+<tr><td>DM replies</td><td>Brea drafts, and Dee approves each reply. The "act on her own" dial stays at "only suggest".</td></tr>
+<tr><td>Personalized prospect videos</td><td>One original take per prospect, made-up names in demos, real names only with Dee's per-video yes.</td></tr>
+<tr><td>Lead follow-up emails</td><td>Drafted from Loading-dock leads, each approved before sending.</td></tr>
+<tr><td>Live drafting, screenshots, official Instagram, client rooms</td><td>Sonnet drafting, BOSS supply door, Meta connection, BOSS suites and Brea Executive subscribers (spec §8b–c).</td></tr>
+</table>
+
+<h2>5. What's demo-able by Tuesday</h2>
+<div class="card">
+<b>One brand: The BOSS.</b> One week (Mon Dec 14 – Sun Dec 20, 7 PM):
+<ol>
+<li>The heads-up card, labelled DEMO.</li>
+<li>The preview with all 7 posts as Instagram shows them.</li>
+<li>Approve, Skip and Send changes. Send changes makes a v2, using a ready-made second version, with no live AI.</li>
+<li>Approve all unlocks only after all 7 have been shown.</li>
+<li>Approved posts show "Scheduled (in the Factory, not sent)".</li>
+<li>The Buffer switch is shown OFF. No real post leaves.</li>
+</ol>
+It runs only on the local demo (<code>tools\run_local_demo.py</code>, 127.0.0.1:8770). Nothing is deployed. Cost: <b>$0</b> (no AI call, no Buffer).
+</div>
+
+<h3>The BOSS week, with the videos</h3>
+<table><tr><th>Day</th><th>Post</th><th>Media</th></tr>
+<tr><td>Mon 14</td><td>Reel: "Hi, I'm Brea. I work inside The BOSS."</td><td><b>V1 whole</b> (1:16, captions burned in) — <span class="no">see question 2</span></td></tr>
+<tr><td>Tue 15</td><td>Single: "Your calendar, your clients, checkout. One place."</td><td>4:5 template card</td></tr>
+<tr><td>Wed 16</td><td>Reel: Brea books an appointment by text</td><td><span class="ph">PLACEHOLDER — real Brea clip coming</span></td></tr>
+<tr><td>Thu 17</td><td>Carousel: "Lash boutique, contractor, equipment rental: The BOSS shapes itself around you."</td><td>4 template cards</td></tr>
+<tr><td>Fri 18</td><td>Reel: "Your payroll numbers, ready."</td><td><span class="ph">PLACEHOLDER — real Brea clip coming</span></td></tr>
+<tr><td>Sat 19</td><td>Reel: "Hi. Meet Brea." (quiet)</td><td><b>V4 whole</b> (BOSS idle loop, 0:45, no sound), or a template card if Dee prefers</td></tr>
+<tr><td>Sun 20</td><td>Reel: "Start your free trial. Brea interviews for the job."</td><td><span class="ph">PLACEHOLDER — real Brea clip coming</span></td></tr></table>
+
+<h2>The finished Brea videos on disk (read-only — nothing moved, copied or edited)</h2>
+<table><tr><th>#</th><th>Video</th><th>Length · size · shape</th><th>What it shows</th><th>Fits</th></tr>
+<tr><td>V1</td><td><code>C:\BREA_UNREAL\expr_test\boss_social_2026-11-20\social\out_191033\BOSS_Brea_ponytail_full_vertical_captions.mp4</code><br><span class="mute">Also in the same folder: <code>_vertical_clean</code> (43.5 MB), <code>_wide_captions</code> / <code>_wide_clean</code> (13.8 / 13.6 MB, 1920×1080).</span></td><td>1:16 · 43.4 MB · 1080×1920</td><td>The BOSS "Meet Brea" for social (made.txt says this is the FINAL social set, Nov 20, with the ending fix). Brea introduces herself and The BOSS: calendar, clients, checkout, memberships, products, team, numbers, answering clients, booking, reminders, payroll, the morning briefing, "your marketing? I run that too", any business, the free trial and her interview.</td><td>The BOSS, Mon 14 (whole)</td></tr>
+<tr><td>V1-cuts</td><td><code>…out_191033\BOSS_Brea_ponytail_30s_*</code>, <code>…_15s_*</code> (8 files)</td><td>0:28 and 0:13</td><td>Cut down from V1 (made.txt lists the segments).</td><td class="no">Not used. Chopped from one take, which breaks the new rule.</td></tr>
+<tr><td>V2</td><td><code>C:\BREA_UNREAL\avatar_actions\askbrea\delivery_001904\web\MeetBrea_talk_tall.mp4</code><br><span class="mute">Same video at <code>BREA_EXECUTIVE_SITE\site\video\meetbrea\MeetBrea_talk_tall.mp4</code>; wide 1920×1080 11.9 MB; master copies in <code>\master</code>.</span></td><td>1:57 · 23.6 MB · 1080×1920</td><td>Brea Executive "Meet Brea", the askbrea.com video. Covers the morning brief, booking by voice, inbox, calendar, documents, bills, invoices, forms, Workbook and Canva, people memory, family hub, tutoring kids, privacy, "build my personality", "design my look", founding price, "Reserve your spot".</td><td>Brea Executive's week (later), with a "Coming soon (Feb 15)" label</td></tr>
+<tr><td>V3</td><td><code>…delivery_001904\web\MeetBrea_front_loop_tall.mp4</code>, <code>…closeup_loop_tall.mp4</code> (+ wide)</td><td>0:45 each · 5.5 / 8.3 MB · 1080×1920</td><td>Brea Executive idle loops for the site: no talking, seamless.</td><td>Brea Executive's quiet post (later)</td></tr>
+<tr><td>V4</td><td><code>C:\BREA_UNREAL\expr_test\boss_social_2026-11-20\final\out_131228\BOSS_Brea_loop_tall.mp4</code> (+ <code>_wide</code>)</td><td>0:45 · 21.4 MB · 1080×1920</td><td>The BOSS idle loop (Nov 24, round f): her everyday idle with one soft smile. No talking.</td><td>The BOSS, Sat 19 (whole)</td></tr>
+<tr><td>V5</td><td><code>C:\Users\Danielle\Desktop\BREA_EXECUTIVE_SITE\site\look\&lt;20 looks&gt;\idle.mp4</code></td><td>0:08 each · ~0.5 MB · 720×1280</td><td>Look creator: 4 skin tones × 5 hairstyles, idle.</td><td>Brea Executive "Design my look — Coming soon" carousel (later)</td></tr>
+<tr><td>—</td><td><code>…final\out_131228\BOSS_Brea_main_tall.mp4</code>; <code>BOSS_REBUILD\static\brand\brea-meet-main.mp4</code></td><td>1:21 · 40.5 MB</td><td>V1's script and voice plus an idle tail, made for the BOSS site.</td><td class="mute">Same take as V1, so it isn't posted the same week</td></tr>
+<tr><td>—</td><td><code>…meetbrea_render_2026-10-29\v3\full\final\MeetBrea_v3_final.mp4</code>; <code>BREA_EXECUTIVE_SITE\site\video\brea-meet-placeholder.mp4</code></td><td>1:16 · 58.1 / 10.9 MB</td><td>The Oct 30 original of V1's script. V1 is its approved social re-render.</td><td class="mute">Replaced by V1</td></tr>
+<tr><td>—</td><td><code>BOSS_CUSTOMER_LANE_demo\_review\demo_moments_2026-11-27b\demo_moments_phone.mp4</code> (+ desktop, older rounds)</td><td>0:59 · 12.2 MB</td><td>A screen recording of the BOSS site's video player (its buttons show, and Brea's head is cropped), with demo screens. A review recording, not a finished film.</td><td class="no">Not a post</td></tr>
+<tr><td>—</td><td><code>C:\BREA_UNREAL\avatar_actions\lasalon_2026-12-02\out\final\la-salon-agreement-brea*.mp4</code></td><td>9:31 · 49 MB</td><td>A private client agreement video. It names the real client and gives her price.</td><td class="no">Never on social</td></tr>
+<tr><td>—</td><td>About 300 other files under <code>C:\BREA_UNREAL</code> (gestures, walk tests, mb_ tests, p1–p3 site parts, expressions, creator_preview, review clips)</td><td></td><td>Tests and review renders, and parts that make up the site videos.</td><td class="mute">Not finished posts</td></tr>
+</table>
+
+<h2>Questions for Dee before Step 2</h2>
+<ol>
+<li><b>Brand for Tuesday: The BOSS?</b> (Recommended: it's live, it matches your Q1 answer, and it has a finished whole video.)</li>
+<li><b>V1 says "Oh, and your marketing? I run that too."</b> If Marketing isn't live in The BOSS yet, that's a claim beyond live features, and I can't trim it out. Options:
+  <ul>
+  <li>(a) post V1 whole, with "Marketing: coming soon" in the caption;</li>
+  <li>(b) leave V1 out, so Monday becomes a placeholder;</li>
+  <li>(c) Marketing counts as live.</li>
+  </ul></li>
+<li><b>The quiet idle loop (V4) as Saturday's Reel</b>, or a template card instead?</li>
+<li><b>The live-features list for The BOSS for Tuesday:</b> I'll draft it from MASTER_LIST "At launch" for you to tick before the demo. OK?</li>
+</ol>
+<p class="mute">Files referenced in place stay where they are. The Factory reads them, records their SHA-256 and serves them read-only on the local demo. Nothing has been built, committed, deployed or changed in any lane.</p>
+</main></body></html>

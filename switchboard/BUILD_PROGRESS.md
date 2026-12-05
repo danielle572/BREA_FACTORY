@@ -49,3 +49,13 @@ On "continue": read this file, then pick up at the first unchecked part.
   Tests: switchboard 158, agent 62, demo-logic 14 + 5 + 14, end-to-end 30/30, panel checks 27/27.
 - 2026-12-02 (Dee): Launcher Room shows only Start / Stop / Restart Brea, three Spare panels and the banned Start_Factory.
   restart_brea3/boss/factory/ngrok are off the wall (launchers.RETIRED, refused). Tests: 159 switchboard.
+- 2026-12-05 (Dee): Marketing wing engine, Tuesday slice (demo for Kirk, Dec 8). Design: MARKETING_WING_DESIGN.html.
+  app/marketing.py + marketing_content.py + migration 0004 + static/marketing.js. Behind MARKETING (OFF) and the new
+  MARKETING_BUFFER (OFF; sending isn't built, so nothing ever leaves). One brand (The BOSS), a fixed week of 7 (no AI, $0),
+  7 PM Toronto. Videos used WHOLE, read in place, pinned by SHA-256 (V1 Meet Brea social, V4 idle loop); 3 labelled
+  placeholders that can never be approved; 4:5 cards from tools/make_marketing_cards.py. Live list drafted from MASTER_LIST
+  "At launch": nothing counts as live until Dee ticks it. The database refuses "scheduled" without a screen approval of the
+  exact fingerprint; versions/decisions frozen; Brea can never approve. Heads-up through alerts.emit (ALERTS_TO_BREA OFF =
+  labelled DEMO message). Signed Brea door /brea/v1/marketing/decisions (Skip / Send changes only).
+  Tests: 184 switchboard (25 new), 62 agent, demo-logic 15 + 5 + 14, end-to-end 39/39, panel 27/27, rooms 41/41,
+  real-user browser run 21/21 (headless Edge, GPU off, so H.264 plays). Pictures: screens\marketing_wing\.

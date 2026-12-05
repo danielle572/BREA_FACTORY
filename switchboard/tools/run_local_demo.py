@@ -191,6 +191,34 @@ def run_checks(httpx, password, intake_secret) -> int:
     check("vault stores an encrypted envelope", c.post("/api/vault", json={"envelope": env}).status_code == 200)
     check("vault refuses plaintext", c.post("/api/vault", json={"envelope": {"secret": "plain"}}).status_code == 400)
     check("Start_Factory.bat refused", c.post("/api/launchers/run", json={"file": "Start_Factory.bat"}).status_code == 403)
+    # Marketing wing (Dee, 2026-12-05): reads Dee's finished videos where they live, never copies or changes them
+    check("Marketing off: no posts", c.get("/api/marketing").json()["on"] is False)
+    c.post("/api/switches/MARKETING", json={"on": True})
+    wk = c.post("/api/marketing/week").json()
+    mk = c.get("/api/marketing").json()
+    posts = mk["batch"]["posts"]
+    check("Marketing: a week of 7 drafted, Buffer OFF",
+          len(posts) == 7 and mk["buffer_on"] is False and wk["label"].startswith("Posts for"))
+    check("Marketing: Brea's heads-up is a labelled DEMO message (alerts OFF)",
+          mk["batch"]["heads_up"]["queued"] is False and "ready" in mk["batch"]["heads_up"]["text"])
+    sat = posts[5]
+    got = c.get("/api/marketing/media/" + sat["media"][0]["sha256"])
+    check("Marketing: the whole idle-loop video is served, byte for byte",
+          got.status_code == 200 and hashlib.sha256(got.content).hexdigest() == sat["media"][0]["sha256"])
+
+    def dec(p, d):
+        return c.post(f"/api/marketing/posts/{p['id']}/decide",
+                      json={"version": p["version"], "fingerprint": p["fingerprint"], "decision": d})
+    check("Marketing: Approve refused before the post is shown", dec(sat, "approve").status_code == 409)
+    c.post(f"/api/marketing/posts/{sat['id']}/shown", json={"version": sat["version"]})
+    check("Marketing: Approve refused while the live list is unticked", "live list" in dec(sat, "approve").json()["message"])
+    c.post("/api/marketing/live/brea_built_in", json={"ticked": True})
+    check("Marketing: ticked + shown = Scheduled in the Factory", dec(sat, "approve").json().get("status") == "scheduled")
+    ph = posts[2]
+    c.post(f"/api/marketing/posts/{ph['id']}/shown", json={"version": ph["version"]})
+    check("Marketing: a placeholder can't be approved", "placeholder" in dec(ph, "approve").json()["message"])
+    check("Marketing: Approve all refused until every post is shown",
+          c.post(f"/api/marketing/batches/{mk['batch']['id']}/approve-all", json={"items": []}).status_code == 409)
     acts = c.get("/api/activity").json()
     check("activity log has the story", any(x["kind"] == "job.verified" for x in acts)
           and any(x["kind"] == "agent.connected" for x in acts))

@@ -201,8 +201,10 @@ var RENDER={
    ov(45.5,41.2,12,8,"paper",'<div class="'+fs(.95,10,"color:#6b4e16;font-family:var(--display)")+'">Hand me a spec</div>',"architect",null,"Architect desk")+
    glass(59.4,66.9,11,3.2,"Cap $"+Number(d.cap_usd||0).toFixed(0)+" · Spent $"+Number(d.spent_usd||0).toFixed(2),"architect",null,"Monthly cap and spending",.66);
  },
- marketing:function(){
-  return ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Marketing</span>',"wing"))+glass(44.4,50.4,11.2,4.2,"Coming soon",null,null,"Coming soon",1,"wide");
+ marketing:function(d){
+  var h=ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Marketing</span>',"wing"));
+  if(!on("MARKETING")||!d||!window.MKT)return h+glass(44.4,50.4,11.2,4.2,"Coming soon",null,null,"Coming soon",1,"wide");
+  return h+window.MKT.room(d,{ov:ov,glass:glass,eng:eng});   // marketing.js: the doors open the posts preview
  }
 };
 
@@ -370,13 +372,14 @@ var ACT={
 };
 
 /* ---------- switches ---------- */
-var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading dock",ALERTS_TO_BREA:"Approvals go to Brea 3; Brea can take voice decisions",NIGHT_BACKUP:"Report on the avatar lane's backup (the one backup to D:)",NIGHT_CLEANUP:"The cleanup REPORT is made (nothing moved)",SUPPORT:"Service bay cases",BENCHES:"Claude Code jobs on up to 3 benches",ARCHITECT:"Planning with the Anthropic API (monthly cap)",FILE_ROOM:"Read-only browsing of allow-listed folders",LAUNCHERS:"Approved launchers can run",VAULT:"Encrypted vault",REVIEW:"Decide finished jobs",MARKETING:"Reserved, empty"};
+var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading dock",ALERTS_TO_BREA:"Approvals go to Brea 3; Brea can take voice decisions",NIGHT_BACKUP:"Report on the avatar lane's backup (the one backup to D:)",NIGHT_CLEANUP:"The cleanup REPORT is made (nothing moved)",SUPPORT:"Service bay cases",BENCHES:"Claude Code jobs on up to 3 benches",ARCHITECT:"Planning with the Anthropic API (monthly cap)",FILE_ROOM:"Read-only browsing of allow-listed folders",LAUNCHERS:"Approved launchers can run",VAULT:"Encrypted vault",REVIEW:"Decide finished jobs",MARKETING:"Marketing wing: a week of posts, your tap on each exact version, queued in the Factory",MARKETING_BUFFER:"Hands approved posts to Buffer (sending isn't built yet: OFF means nothing ever leaves)"};
 function showSwitches(){var sw=(S.state&&S.state.switches)||{};
  sheet('<div class="kicker">'+(MODE==="demo"?"DEMO · pretend switches":"LIVE · every switch starts OFF")+'</div><h2 id="shT">Switches</h2>'+Object.keys(SW_NOTE).map(function(k){var o=sw[k]&&sw[k].on;
   return '<div class="row2"><div class="l"><b>'+k+'</b><span>'+esc(SW_NOTE[k])+'</span></div><button class="sw" role="switch" aria-checked="'+!!o+'" aria-label="'+k+'" data-act="toggle" data-arg="'+k+'"></button></div>'}).join(""))}
 function askToggle(k){var o=on(k);
  if(MODE==="live"&&!o){sheet('<div class="kicker">LIVE</div><h2 id="shT">Turn '+esc(k)+' on?</h2><p>'+esc(SW_NOTE[k]||"")+'.</p><div class="btns"><button class="btn gold" data-act="flip" data-arg="'+k+':1">Turn on</button><button class="btn line" data-act="switches">Not now</button></div>');return}
  flip(k,!o)}
+["studio","liveList","mktDraft","mktInfo"].forEach(function(k){ACT[k]=function(a,b){if(window.MKT)window.MKT[k](a,b)}});
 ACT.flip=function(a){var p=a.split(":");flip(p[0],p[1]==="1")};
 function flip(k,v){POST("/api/switches/"+k,{on:v}).then(function(){toast(k+(v?" on":" off"));return refreshState()}).then(function(){if(sheetOn)showSwitches();paint(cur);load(cur)}).catch(fail)}
 
@@ -619,7 +622,7 @@ function listItems(){
  add("night","Overnight","summary, cleanup report, watch","night");
  add("projects","Every lane","goals + two-tone bars","projects");
  add("architect","Architect desk","plans jobs, never builds","architect");
- add("marketing","Marketing wing","Coming soon",null);
+ var mk=S.cache.marketing,mb=mk&&mk.batch;add("marketing","Marketing wing",mb?mb.label+" · "+mb.decided+" of "+mb.posts.length+" decided":on("MARKETING")?"No week drafted yet":"Coming soon",mb?"studio":null);
  return out}
 function openList(){var items=listItems();
  $("#listMode").textContent=MODE==="demo"?"DEMO":"LIVE";
@@ -639,7 +642,7 @@ function updateMode(){var m=$("#modeBtn");m.textContent=MODE==="demo"?"DEMO":"LI
 /* ---------- the browser back button never leaves the app ---------- */
 try{history.replaceState({sb:0},"",location.href);history.pushState({sb:1},"",location.href)}catch(e){}
 addEventListener("popstate",function(){
- if(sheetOn)closeSheet();else if(listOn)closeList();else if(trail.length)go(trail.pop(),true);
+ if(sheetOn)closeSheet();else if(window.MKT&&window.MKT.isOpen())window.MKT.close();else if(listOn)closeList();else if(trail.length)go(trail.pop(),true);
  try{history.pushState({sb:1},"",location.href)}catch(e){}
 });
 
@@ -653,5 +656,5 @@ size();
 var startRoom=(location.hash||"").slice(1);
 go(R[startRoom]?startRoom:"entrance");
 start();
-window.__switchboard={go:go,rooms:ROOMS,mode:function(){return MODE}};
+window.__switchboard={go:go,rooms:ROOMS,mode:function(){return MODE},GET:GET,POST:POST,toast:toast,fail:fail,sheet:sheet,closeSheet:closeSheet,load:load};
 })();

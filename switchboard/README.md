@@ -8,7 +8,7 @@ Variables (names only): `ENV_VARIABLES.md`. Every switch starts OFF. Nothing is 
 - **LIVE, on this PC:** `.venv\Scripts\python.exe tools\run_local_demo.py` then open http://127.0.0.1:8770 ,
   tap DEMO to switch to LIVE, sign in with the one-run password it prints. Ctrl+C stops everything it started.
   It uses a throwaway Postgres (127.0.0.1:8772), a temp desktop and a fake Claude, so no real lane is touched.
-- **Checks:** `.venv\Scripts\python.exe tools\run_local_demo.py --check` (30 end-to-end checks).
+- **Checks:** `.venv\Scripts\python.exe tools\run_local_demo.py --check` (39 end-to-end checks).
 
 ## Tests
 `.venv\Scripts\python.exe -m pytest` (throwaway Postgres on 127.0.0.1:8771, removed after) and
@@ -18,6 +18,15 @@ Pictures (CPU only, one headless Chromium, DEMO data): `tools\screens.py` makes 
 `screens\` (add `--off --tag _off --out screens\switched_off` for the switched-off look); `tools\panel_checks.py` drives
 the pickers, New project, titles, warnings and Brea's bubble and must end with every check PASS. Both need
 `PLAYWRIGHT_BROWSERS_PATH=.venv\pw-browsers` and `playwright install chromium-headless-shell` once.
+
+## Marketing wing (2026-12-05)
+- Design: `MARKETING_WING_DESIGN.html`. Switches `MARKETING` and `MARKETING_BUFFER`, both OFF. Buffer sending isn't built:
+  "Scheduled" means queued inside the Factory only.
+- Demo: start the local demo, sign in, Switches → MARKETING on, Marketing wing → tap the doors ("Draft next week").
+  Tick the **Live list** (left wall) first; until a line is ticked, posts naming it can't be approved. The local demo's
+  database is thrown away when it stops, so tick and demo in the same run.
+- Cards: `tools\make_marketing_cards.py` remakes `static\marketing\*.jpg`. Videos are read where they live
+  (`app\marketing_content.py` VIDEOS, pinned by SHA-256) and are never copied or changed.
 
 ## Work areas, job names, Brea (2026-12-01)
 - Job names are free text (blank = named from the prompt, `app	itles.py`). Where a job works is picked from the real

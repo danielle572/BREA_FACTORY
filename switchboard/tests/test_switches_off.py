@@ -41,7 +41,6 @@ def test_intake_door_off(client):
 
 
 def test_marketing_and_night_report_off(signed_in):
-    assert signed_in.get("/api/marketing").json() == {"on": False, "reserved": ["post_queue", "approvals", "results"],
-                                                      "items": []}
+    assert signed_in.get("/api/marketing").json()["on"] is False
     n = signed_in.get("/api/night").json()
     assert n["backup_on"] is False and n["cleanup_on"] is False and n["cleanup_report"] is None

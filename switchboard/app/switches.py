@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from app import activity
 
 ALL = ("INTAKE", "ALERTS_TO_BREA", "NIGHT_BACKUP", "NIGHT_CLEANUP", "SUPPORT", "BENCHES", "ARCHITECT",
-       "FILE_ROOM", "LAUNCHERS", "VAULT", "REVIEW", "MARKETING")
+       "FILE_ROOM", "LAUNCHERS", "VAULT", "REVIEW", "MARKETING", "MARKETING_BUFFER")
 
 
 class SwitchOff(Exception):
