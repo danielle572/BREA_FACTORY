@@ -211,7 +211,15 @@ def run_checks(httpx, password, intake_secret) -> int:
                       json={"version": p["version"], "fingerprint": p["fingerprint"], "decision": d})
     check("Marketing: Approve refused before the post is shown", dec(sat, "approve").status_code == 409)
     c.post(f"/api/marketing/posts/{sat['id']}/shown", json={"version": sat["version"]})
-    check("Marketing: Approve refused while the live list is unticked", "live list" in dec(sat, "approve").json()["message"])
+    lv = {x["key"]: x for x in mk["live"]}
+    check("Marketing: every launch line on the live list starts ticked (Dee, Dec 5)",
+          all(x["ticked"] for x in lv.values()))
+    check("Marketing: no post hard-codes coming soon; nothing unticked",
+          not any("coming soon" in p["caption"].lower() or p["coming_soon"] for p in posts))
+    c.post("/api/marketing/live/brea_built_in", json={"ticked": False})
+    check("Marketing: an unticked feature means the post must say Coming soon",
+          "Coming soon" in dec(sat, "approve").json()["message"]
+          and c.get("/api/marketing").json()["batch"]["posts"][5]["coming_soon"] != [])
     c.post("/api/marketing/live/brea_built_in", json={"ticked": True})
     check("Marketing: ticked + shown = Scheduled in the Factory", dec(sat, "approve").json().get("status") == "scheduled")
     ph = posts[2]

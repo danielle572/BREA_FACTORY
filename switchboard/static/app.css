@@ -296,6 +296,7 @@ body.studio-on{overflow:hidden}
 #studio .st-ttl{display:flex;flex-direction:column;margin-right:auto;min-width:0}#studio .st-ttl b{font-family:var(--title);color:var(--gold-hi);letter-spacing:.06em;font-size:17px}#studio .st-ttl span{font-size:13px;color:var(--on-night-soft)}
 #studio .chip{font:500 11.5px/1 var(--mono);letter-spacing:.04em;padding:6px 9px;border-radius:20px;border:1px solid var(--hair);color:var(--gold-hi);white-space:nowrap}
 #studio .chip.off{color:var(--on-night-soft)}
+#studio .btnchip{background:transparent;cursor:pointer}#studio .btnchip:hover,#studio .btnchip:focus-visible{border-color:var(--gold-hi)}
 #studio .st-wrap{max-width:470px;margin:0 auto;padding:16px 14px 110px}
 #studio .headsup{border:1px solid var(--edge);border-radius:12px;padding:12px 14px;background:rgba(13,14,22,.85);margin-bottom:14px}
 #studio .headsup.demo{border-style:dashed}

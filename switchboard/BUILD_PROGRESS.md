@@ -59,3 +59,10 @@ On "continue": read this file, then pick up at the first unchecked part.
   labelled DEMO message). Signed Brea door /brea/v1/marketing/decisions (Skip / Send changes only).
   Tests: 184 switchboard (25 new), 62 agent, demo-logic 15 + 5 + 14, end-to-end 39/39, panel 27/27, rooms 41/41,
   real-user browser run 21/21 (headless Edge, GPU off, so H.264 plays). Pictures: screens\marketing_wing\.
+- 2026-12-05 (Dee, later): the live list alone decides "Coming soon": ticked = live, unticked = a post that mentions it
+  must say "Coming soon" or it can't be approved (checked again at every approval). No feature is named as coming soon in
+  captions, code or tests; versions no longer carry a hand-written coming_soon list. Every launch line starts ticked;
+  Dee expects the morning briefing, contractors and equipment rental at launch, so they're launch lines here (MASTER_LIST
+  not edited; note for BOSS_REBUILD in EMPIRE_COMMAND\handoffs). Monday's caption has no "coming soon" now. The studio
+  top bar has a "Live list · n of n ticked" chip so the list is always reachable. Tests: 186 switchboard, 62 agent,
+  demo-logic 15 + 5 + 14, end-to-end 41/41, panel 27/27, rooms 41/41, real-user browser run 22/22.

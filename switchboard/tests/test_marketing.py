@@ -11,7 +11,7 @@ import pytest
 
 from app import marketing, signing
 from app.approvals import Refused
-from app.marketing_content import VIDEOS, WEEK
+from app.marketing_content import LIVE_LIST, VIDEOS, WEEK
 from tests.conftest import HDR, make_cfg, turn_on
 
 TUESDAY = date(2026, 12, 8)
@@ -89,7 +89,11 @@ def test_videos_are_whole_files_pinned_and_placeholders_labelled(db, week):
     assert mon["media"][0]["kind"] == "video" and mon["media"][0]["sha256"] == VIDEOS["V1"]["sha256"]
     assert sat["media"][0]["sha256"] == VIDEOS["V4"]["sha256"]
     assert wed["media"][0]["kind"] == "placeholder" and wed["media"][0]["label"] == "PLACEHOLDER — real Brea clip coming"
-    assert "Marketing: coming soon" in mon["caption"]          # Dee, Dec 5: V1 whole, labelled in the caption
+    # Dee, Dec 5: the live list alone decides "Coming soon"; every feature Monday mentions is ticked, so no caption in
+    # the week hard-codes "coming soon" and nothing was saved as coming soon
+    assert mon["coming_soon"] == []
+    assert not any("coming soon" in w["caption"].lower() for w in WEEK)
+    assert not any("coming_soon" in w for w in WEEK)
     assert len(mon["caption"]) <= 2200
 
 
@@ -121,23 +125,35 @@ def test_checks_names_soon_limits_claims(db, week):
     with db.connection() as c:
         assert any("demo names" in x for x in marketing.check(c, "Booked by Dee today", [], [], [])["save"])
         assert any("Vagaro" in x for x in marketing.check(c, "Better than Vagaro", [], [], [])["save"])
-        assert any("Coming soon" in x for x in marketing.check(c, "Payroll is on its way", [], [], [])["save"])
-        assert not marketing.check(c, "Payroll: Coming soon", [], [], [])["save"]
-        assert any("2200" in x for x in marketing.check(c, "x" * 2201, [], [], [])["save"])
-        assert any("30" in x for x in marketing.check(c, "ok", ["#a"] * 31, [], [])["save"])
-        assert any("Coming soon" in x for x in marketing.check(c, "We do marketing", [], ["marketing"], ["marketing"])["save"])
-        assert any("isn't on the live list" in x for x in marketing.check(c, "ok", [], ["teleport"], [])["save"])
-        # Dee, Dec 5: until she ticks a line, it is NOT live
-        assert any("Waiting for the live list" in x for x in marketing.check(c, "ok", [], ["calendar"], [])["approve"])
-        marketing.tick(c, "calendar", True, "dee")
-        assert not marketing.check(c, "ok", [], ["calendar"], [])["approve"]
+        assert any("Coming soon" in x for x in marketing.check(c, "Payroll is on its way", [], [])["save"])
+        assert not marketing.check(c, "Payroll: Coming soon", [], [])["save"]
+        assert any("2200" in x for x in marketing.check(c, "x" * 2201, [], [])["save"])
+        assert any("30" in x for x in marketing.check(c, "ok", ["#a"] * 31, [])["save"])
+        assert any("isn't on the live list" in x for x in marketing.check(c, "ok", [], ["teleport"])["save"])
 
 
-def test_every_live_line_starts_unticked(db, week):
+def test_the_live_list_alone_decides_coming_soon(db, week):
+    """Dee, Dec 5: ticked = live, unticked = "Coming soon". Checked for every line, no feature named."""
+    with db.connection() as c:
+        for r in marketing.live_list(c):
+            k = r["key"]
+            assert not marketing.check(c, "ok", [], [k])["approve"], k                 # ticked: live
+            marketing.tick(c, k, False, "dee")                                       # the feature slipped
+            assert any("live list" in x and "Coming soon" in x
+                       for x in marketing.check(c, "ok", [], [k])["approve"]), k     # must say Coming soon
+            assert not marketing.check(c, "Coming soon.", [], [k])["approve"], k       # and then it's fine
+            assert marketing.unticked(c, [k]) == [r["label"]]
+            marketing.tick(c, k, True, "dee")
+            assert marketing.unticked(c, [k]) == []
+
+
+def test_every_launch_line_starts_ticked(db, week):
     with db.connection() as c:
         lv = marketing.live_list(c)
-    assert len(lv) >= 20 and not any(r["ticked"] for r in lv)
-    assert {r["key"] for r in lv if not r["at_launch"]} == {"morning_briefing", "contractors", "equipment_rental"}
+    assert len(lv) >= 20 and len(lv) == len(LIVE_LIST)
+    assert all(r["at_launch"] for r in lv)                                     # Dee, Dec 5: all expected at launch
+    assert all(r["ticked"] == r["at_launch"] for r in lv)
+    assert all(r["ticked_by"] == "MASTER_LIST At launch" for r in lv if r["ticked"])
 
 
 # ── approval rules ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -150,11 +166,18 @@ def test_approve_needs_the_post_shown_first(db, week):
             marketing.decide(c, posts[1]["id"], 1, ver["fingerprint"], "approve", "dee")
 
 
-def test_approve_refused_until_features_are_ticked_live(db, week):
+def test_approve_refused_when_dee_unticks_a_feature(db, week):
     _, posts = week
     with db.connection() as c:
-        with pytest.raises(Refused, match="Waiting for the live list"):
+        marketing.tick(c, "calendar", False, "dee")                       # the feature slipped
+        with pytest.raises(Refused, match="Unticked on the live list"):
             show_and_approve(c, posts[1]["id"])
+
+
+def test_monday_approves_with_the_default_live_list(db, week):
+    _, posts = week
+    with db.connection() as c:
+        assert show_and_approve(c, posts[0]["id"])["status"] == "scheduled"
 
 
 def test_approve_schedules_inside_the_factory_only(db, week):
@@ -324,5 +347,8 @@ def test_overview_shows_blockers_and_hides_file_paths(signed_in, db, week):
     o = signed_in.get("/api/marketing").json()
     assert o["on"] and o["buffer_on"] is False and o["batch"]["label"] == "Posts for Dec 14–20"
     mon = o["batch"]["posts"][0]
-    assert any("live list" in x for x in mon["blockers"]) and "path" not in mon["media"][0]
+    assert not mon["blockers"] and "path" not in mon["media"][0]
+    assert signed_in.post("/api/marketing/live/marketing", json={"ticked": False}, headers=HDR).status_code == 200
+    mon = signed_in.get("/api/marketing").json()["batch"]["posts"][0]
+    assert any("live list" in x for x in mon["blockers"])
     assert "BREA_UNREAL" not in json.dumps(o)

@@ -7,7 +7,8 @@ Rules (each has a test, and the database enforces the first two itself, see 0004
   2. Brea can never approve. She may pass on Skip or Send changes; Approve is Dee's tap in the preview.
   3. Videos are finished Brea videos used whole, read in place, pinned by SHA-256; a changed or missing file can't be
      approved. A placeholder can never be approved.
-  4. Made-up demo names only; no claims beyond Dee's ticked live list; "Coming soon" must be written out.
+  4. Made-up demo names only. The live list alone decides "Coming soon" (Dee, Dec 5): a ticked feature is live; a post
+     that mentions an unticked feature must say "Coming soon" or it can't be approved. No feature is named in the rules.
   5. Approve all only after every post in the batch has been shown.
 """
 import hashlib
@@ -62,9 +63,11 @@ def ensure_brands(conn) -> None:
         conn.execute("INSERT INTO mkt_brands (key, name, handle, voice, active) VALUES (%s, %s, %s, %s, %s)"
                      " ON CONFLICT (key) DO NOTHING", (b["key"], b["name"], b["handle"], b["voice"], b["active"]))
     for i, (k, label, section, line, at_launch) in enumerate(LIVE_LIST):
-        conn.execute("INSERT INTO mkt_live (brand, key, label, section, source, at_launch, sort) VALUES"
-                     " ('the_boss', %s, %s, %s, %s, %s, %s) ON CONFLICT (brand, key) DO NOTHING",
-                     (k, label, section, line, at_launch, i))
+        # Dee, Dec 5: launch lines start ticked (live); Dee unticks a line if a feature slips
+        conn.execute("INSERT INTO mkt_live (brand, key, label, section, source, at_launch, sort, ticked, ticked_at, ticked_by)"
+                     " VALUES ('the_boss', %s, %s, %s, %s, %s, %s, %s, CASE WHEN %s THEN now() END,"
+                     " CASE WHEN %s THEN 'MASTER_LIST At launch' END) ON CONFLICT (brand, key) DO NOTHING",
+                     (k, label, section, line, at_launch, i, at_launch, at_launch, at_launch))
 
 
 def live_list(conn, brand: str = "the_boss") -> list:
@@ -123,8 +126,15 @@ def public_media(media: list) -> list:
 
 
 # ── checks ────────────────────────────────────────────────────────────────────────────────────────────────────────
-def check(conn, caption: str, hashtags: list, claims: list, coming_soon: list, brand: str = "the_boss") -> dict:
-    """save = problems that stop a draft being saved at all; approve = problems that stop an approval."""
+def unticked(conn, claims: list, brand: str = "the_boss") -> list:
+    """The features a post mentions that are unticked on the live list right now (so they're "Coming soon")."""
+    live = {r["key"]: r for r in live_list(conn, brand)}
+    return [live[c]["label"] for c in claims if c in live and not live[c]["ticked"]]
+
+
+def check(conn, caption: str, hashtags: list, claims: list, brand: str = "the_boss") -> dict:
+    """save = problems that stop a draft being saved at all; approve = problems that stop an approval.
+    Ticks can change after a draft is saved, so the live list is checked again at every approval."""
     save, approve = [], []
     text = caption + " " + " ".join(hashtags)
     for n in BLOCKED_NAMES:
@@ -142,13 +152,11 @@ def check(conn, caption: str, hashtags: list, claims: list, coming_soon: list, b
     for c in claims:
         if c not in live:
             save.append(f"It mentions {c}, which isn't on the live list.")
-        elif c in coming_soon:
-            if not labelled:
-                save.append(f'{live[c]["label"]} isn\'t live, so the caption must say "Coming soon".')
-        elif not live[c]["ticked"]:
+        elif not live[c]["ticked"] and not labelled:
             waiting.append(live[c]["label"])
     if waiting:
-        approve.append("Waiting for the live list: " + ", ".join(waiting) + " (not ticked yet, so not live).")
+        approve.append("Unticked on the live list: " + ", ".join(waiting) + '. Tick it if it\'s live, or the caption'
+                       ' must say "Coming soon".')
     return {"save": save, "approve": approve}
 
 
@@ -165,14 +173,14 @@ def week_label(start: date) -> str:
 
 def _new_version(conn, post_id: int, number: int, spec: dict, who: str, what_changed: str = "") -> dict:
     media = [_media(k, r) for k, r in spec["media"]]
-    found = check(conn, spec["caption"], spec["hashtags"], spec["claims"], spec["coming_soon"])
+    found = check(conn, spec["caption"], spec["hashtags"], spec["claims"])
     if found["save"]:
         raise Refused(422, "Not saved: " + " ".join(found["save"]))
     fp = fingerprint(spec["type"], spec["caption"], spec["hashtags"], media)
     conn.execute("INSERT INTO mkt_versions (post_id, number, post_type, caption, hashtags, media, claims, coming_soon,"
                  " what_changed, fingerprint, created_by) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                  (post_id, number, spec["type"], spec["caption"], Jsonb(spec["hashtags"]), Jsonb(media),
-                  Jsonb(spec["claims"]), Jsonb(spec["coming_soon"]), what_changed, fp, who))
+                  Jsonb(spec["claims"]), Jsonb(unticked(conn, spec["claims"])), what_changed, fp, who))
     activity.log(conn, who, "marketing.version_made", f"post:{post_id}", version=number, fingerprint=fp[:12])
     return {"number": number, "fingerprint": fp}
 
@@ -248,7 +256,7 @@ def decide(conn, post_id: int, version: int, fp: str, decision: str, who: str, c
     if decision == "approve":
         if not conn.execute("SELECT 1 FROM mkt_shown WHERE post_id = %s AND version = %s", (post_id, version)).fetchone():
             raise Refused(409, "Look at this post first (it hasn't been shown yet).")
-        problems = media_problems(v["media"]) + check(conn, v["caption"], v["hashtags"], v["claims"], v["coming_soon"],
+        problems = media_problems(v["media"]) + check(conn, v["caption"], v["hashtags"], v["claims"],
                                                       p["brand"])["approve"]
         if fingerprint(v["post_type"], v["caption"], v["hashtags"], v["media"]) != v["fingerprint"]:
             problems.append("The fingerprint doesn't match the files.")
@@ -342,7 +350,7 @@ def overview(conn, brand: str = "the_boss") -> dict:
         v = vs[-1]
         shown = bool(conn.execute("SELECT 1 FROM mkt_shown WHERE post_id = %s AND version = %s",
                                   (p["id"], p["current_version"])).fetchone())
-        found = check(conn, v["caption"], v["hashtags"], v["claims"], v["coming_soon"], brand)
+        found = check(conn, v["caption"], v["hashtags"], v["claims"], brand)
         blockers = media_problems(v["media"]) + found["approve"]
         last = conn.execute("SELECT decision, note, channel, at FROM mkt_decisions WHERE post_id = %s ORDER BY id DESC"
                             " LIMIT 1", (p["id"],)).fetchone()
@@ -350,7 +358,7 @@ def overview(conn, brand: str = "the_boss") -> dict:
                       "planned_at": p["planned_at"].isoformat(), "version": p["current_version"], "shown": shown,
                       "type": v["post_type"], "caption": v["caption"], "hashtags": v["hashtags"],
                       "media": public_media(v["media"]), "fingerprint": v["fingerprint"], "what_changed": v["what_changed"],
-                      "coming_soon": v["coming_soon"], "blockers": blockers, "last_decision": last,
+                      "coming_soon": unticked(conn, v["claims"], brand), "blockers": blockers, "last_decision": last,
                       "versions": [{"number": x["number"], "caption": x["caption"], "media": public_media(x["media"]),
                                     "what_changed": x["what_changed"], "fingerprint": x["fingerprint"]} for x in vs]})
     out["batch"] = {"id": batch["id"], "label": batch["label"], "week_start": batch["week_start"].isoformat(),

@@ -50,10 +50,10 @@ function render(){
  var hu=b.heads_up||{},waitLive=posts.some(function(p){return p.blockers.some(function(x){return /live list/.test(x)})});
  stopWatching();
  s.innerHTML='<div class="st-top"><button class="st-back" id="stBack" data-m="close">← Back to the wing</button><div class="st-ttl"><b id="stT">'+esc(D.brand.name)+'</b><span>'+esc(b.label)+' · 7 PM Toronto</span></div>'+
-  '<span class="chips"><span class="chip off">Buffer OFF · nothing leaves the Factory</span><span class="chip '+(D.alerts_on?"":"off")+'">Brea alerts '+(D.alerts_on?"on":"OFF")+'</span></span></div>'+
+  '<span class="chips"><span class="chip off">Buffer OFF · nothing leaves the Factory</span><button class="chip btnchip" data-m="live" title="Ticked = live. Unticked = Coming soon.">Live list · '+(D.live||[]).filter(function(x){return x.ticked}).length+' of '+(D.live||[]).length+' ticked</button><span class="chip '+(D.alerts_on?"":"off")+'">Brea alerts '+(D.alerts_on?"on":"OFF")+'</span></span></div>'+
   '<div class="st-wrap">'+
   (hu.text?'<div class="headsup'+(hu.queued?'':' demo')+'"><div class="hk">'+(hu.queued?'Sent to Brea':'DEMO — this is the message Brea would receive')+'</div><p>“'+esc(hu.text)+'”</p>'+(hu.why_not?'<p class="why">'+esc(hu.why_not)+'</p>':'')+'<p class="why">Brea can never approve. She can pass on Skip or Send changes; Approve is your tap here.</p></div>':'')+
-  (waitLive?'<div class="nudge">Some features aren\'t ticked on the live list yet, so those posts can\'t be approved. <button class="lnk" data-m="live">Open the live list</button></div>':'')+
+  (waitLive?'<div class="nudge">Some posts mention features that are unticked on the live list and don\'t say “Coming soon”, so they can\'t be approved yet. <button class="lnk" data-m="live">Open the live list</button></div>':'')+
   posts.map(post).join("")+
   '<div class="st-end">Every post has been '+(shown===posts.length?'shown.':'shown? Not yet: '+shown+' of '+posts.length+'.')+'</div></div>'+
   '<div class="st-foot"><button class="btn gold" id="stAll" data-m="all"'+(shown<posts.length||!ready?' disabled':'')+'>'+(ready?'Approve all ('+shown+' of '+posts.length+' shown)':'Nothing left to approve')+'</button></div>';
@@ -79,7 +79,7 @@ function post(p){
    '<div class="cap"><b>'+esc(D.brand.handle)+'</b> '+(cut?'<span class="c-short">'+esc(cut)+'… <button class="more" data-m="more">more</button></span><span class="c-full" hidden>'+esc(cap).replace(/\n/g,"<br>")+' '+tags+'</span>':esc(cap).replace(/\n/g,"<br>")+' '+tags)+'</div>'+
   '</div>'+
   (p.what_changed?'<div class="changed"><b>What changed (v'+p.version+'):</b> '+esc(p.what_changed)+(v1?' <button class="lnk" data-m="cmp">Compare with v'+v1.number+'</button><div class="cmp" hidden><div><b>v'+v1.number+'</b><p>'+esc(v1.caption)+'</p></div><div><b>v'+p.version+'</b><p>'+esc(p.caption)+'</p></div></div>':'')+'</div>':'')+
-  (p.coming_soon.length?'<div class="soon">Labelled “Coming soon” in the caption: '+p.coming_soon.length+' feature'+(p.coming_soon.length>1?'s':'')+' not live yet.</div>':'')+
+  (p.coming_soon.length?'<div class="soon">Unticked on the live list, so “Coming soon”: '+esc(p.coming_soon.join(", "))+'</div>':'')+
   (p.blockers.length&&!decided?'<ul class="block">'+p.blockers.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>':'')+
   (decided?'<div class="done">'+(p.status==="scheduled"?'Approved · <b>Scheduled</b> for '+esc(when(p.planned_at))+' — in the Factory, not sent (Buffer OFF).':p.status==="skipped"?'Skipped. It will never be posted.':'Changes asked'+(p.last_decision&&p.last_decision.note?': “'+esc(p.last_decision.note)+'”':'')+'. Live redrafting is a later step.')+'</div>':
    '<div class="btns"><button class="btn gold" data-m="approve"'+(canApprove?'':' disabled')+' title="'+(isPh?'A placeholder can\'t be approved':!p.shown?'Look at this post first':p.blockers.length?'See what it\'s waiting for':'Approve this exact version')+'">Approve</button><button class="btn line" data-m="skip">Skip</button><button class="btn line" data-m="changes">Send changes</button></div>'+
@@ -146,9 +146,9 @@ function full(sha,sound){var s=$("#studio"),d=document.createElement("div");d.id
 /* ---------- the live list (Dee ticks what's really live; until then nothing counts as live) ---------- */
 function liveList(){if(!live()){info();return}
  SB().GET("/api/marketing").then(function(d){D=d;var lv=d.live||[],last="";
-  SB().sheet('<div class="kicker">Marketing wing · The BOSS</div><h2 id="shT">Live list</h2><p>Drafted from MASTER_LIST “At launch”. Tick only what is really live today. Until a line is ticked, posts that mention it can\'t be approved.</p>'+
+  SB().sheet('<div class="kicker">Marketing wing · The BOSS</div><h2 id="shT">Live list</h2><p>This list alone decides what\'s live. Ticked = live. Unticked = “Coming soon”: a post that mentions it must say “Coming soon”, or it can\'t be approved. Launch features start ticked; untick one if it slips.</p>'+
    lv.map(function(x){var g=x.section!==last?'<h3>'+esc(x.section)+'</h3>':'';last=x.section;
-    return g+'<div class="row2"><div class="l"><b>'+esc(x.label)+'</b><span>'+esc(x.source)+(x.at_launch?'':' · After launch in MASTER_LIST: posts say “Coming soon”')+'</span></div><button class="sw" role="switch" aria-checked="'+!!x.ticked+'" aria-label="'+esc(x.label)+' is live" data-mkt="tick" data-k="'+esc(x.key)+'"></button></div>'}).join(""))}).catch(SB().fail)}
+    return g+'<div class="row2"><div class="l"><b>'+esc(x.label)+'</b><span>'+esc(x.source)+'</span></div><button class="sw" role="switch" aria-checked="'+!!x.ticked+'" aria-label="'+esc(x.label)+' is live" data-mkt="tick" data-k="'+esc(x.key)+'"></button></div>'}).join(""))}).catch(SB().fail)}
 document.addEventListener("click",function(e){var b=e.target.closest('[data-mkt="tick"]');if(!b)return;var on=b.getAttribute("aria-checked")!=="true";
  SB().POST("/api/marketing/live/"+encodeURIComponent(b.getAttribute("data-k")),{ticked:on}).then(function(){b.setAttribute("aria-checked",String(on));SB().load("marketing");if(openNow)refresh(true)}).catch(SB().fail)});
 

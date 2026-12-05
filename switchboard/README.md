@@ -8,7 +8,7 @@ Variables (names only): `ENV_VARIABLES.md`. Every switch starts OFF. Nothing is 
 - **LIVE, on this PC:** `.venv\Scripts\python.exe tools\run_local_demo.py` then open http://127.0.0.1:8770 ,
   tap DEMO to switch to LIVE, sign in with the one-run password it prints. Ctrl+C stops everything it started.
   It uses a throwaway Postgres (127.0.0.1:8772), a temp desktop and a fake Claude, so no real lane is touched.
-- **Checks:** `.venv\Scripts\python.exe tools\run_local_demo.py --check` (39 end-to-end checks).
+- **Checks:** `.venv\Scripts\python.exe tools\run_local_demo.py --check` (41 end-to-end checks).
 
 ## Tests
 `.venv\Scripts\python.exe -m pytest` (throwaway Postgres on 127.0.0.1:8771, removed after) and
@@ -23,8 +23,9 @@ the pickers, New project, titles, warnings and Brea's bubble and must end with e
 - Design: `MARKETING_WING_DESIGN.html`. Switches `MARKETING` and `MARKETING_BUFFER`, both OFF. Buffer sending isn't built:
   "Scheduled" means queued inside the Factory only.
 - Demo: start the local demo, sign in, Switches → MARKETING on, Marketing wing → tap the doors ("Draft next week").
-  Tick the **Live list** (left wall) first; until a line is ticked, posts naming it can't be approved. The local demo's
-  database is thrown away when it stops, so tick and demo in the same run.
+  The **Live list** (left wall) alone decides "Coming soon" (Dee, Dec 5): ticked = live, unticked = a post that mentions
+  it must say "Coming soon" or it can't be approved. Launch features start ticked; untick one if it slips. The local
+  demo's database is thrown away when it stops, so any unticks last only for that run.
 - Cards: `tools\make_marketing_cards.py` remakes `static\marketing\*.jpg`. Videos are read where they live
   (`app\marketing_content.py` VIDEOS, pinned by SHA-256) and are never copied or changed.
 
