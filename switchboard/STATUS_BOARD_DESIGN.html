@@ -35,7 +35,39 @@
 <body>
 <main>
 <h1>Status board + Brea widget</h1>
-<p class="muted">Design only, Factory lane, Dec 12, 2026. Nothing is built. New switch <code>STATUS_BOARD</code>, born OFF. Waiting for Dee's OK.</p>
+<p class="muted">Design only, Factory lane, Dec 12, 2026; Dee's decisions added Dec 13. Nothing is built. New switch <code>STATUS_BOARD</code>, born OFF.</p>
+
+<div class="box plain">
+<h3 style="margin-top:4px">Dee's decisions (Dec 13)</h3>
+<ol>
+  <li><b>A BOSS area counts as DONE only after Dee's click-through.</b> "Live but not yet checked" shows as a lighter
+    second part of the bar.</li>
+  <li><b>Brea 3's checklist is stale (Nov 23).</b> Its card says "last updated Nov 23" until that lane updates it.</li>
+  <li><b>Lanes that need a checklist:</b> customer lane, Brea Executive, avatar, marketing, website design.
+    <ul>
+      <li>They are not drafted now; this is the next step.</li>
+      <li>Each will be drafted from that lane's existing specs, for Dee to review in one sitting.</li>
+    </ul>
+  </li>
+  <li><b>Brea 3's side</b> (the doorway that receives Factory messages, the widget, the "Open the Factory" button, the
+    briefing lines):
+    <ul>
+      <li>The <b>Factory</b> builds it as a self-contained plug-in, with its own files and its own switch, born OFF.</li>
+      <li>It touches as little of Brea 3 as possible, and is built on the Factory's own branch.</li>
+      <li><b>One doorway</b> carries alerts, marketing and status together.</li>
+      <li>It is handed to Brea 3 to plug in, with Dee's tap.</li>
+      <li>Note: <code>EMPIRE_COMMAND\handoffs\NOTE_FOR_BREA3_FROM_FACTORY_PLUGIN_2026-12-13.md</code>.</li>
+    </ul>
+  </li>
+  <li><b>The checklist rule</b> (every lane, every build):
+    <ul>
+      <li>Each line moves specced → built → proven live, and proven live means Dee's click-through on her phone.</li>
+      <li>Each lane's map section names its checklist.</li>
+      <li>The bars count only from these.</li>
+    </ul>
+  </li>
+</ol>
+</div>
 
 <div class="box plain">
 <h3 style="margin-top:4px">In plain English</h3>
@@ -124,7 +156,9 @@ is guessed. The lane list comes from <code>EMPIRE_MAP.md</code> (each "### lane"
 <tr><td>Brea Executive site</td><td>none</td><td>—</td><td>"no checklist yet"</td></tr>
 <tr><td>Avatar (<code>C:\BREA_UNREAL</code>)</td><td>none</td><td>Not git. One STATUS.md per experiment, with no
   overall list.</td><td>"no checklist yet"; the card shows the newest handoff only</td></tr>
-<tr><td>Marketing (Factory wing)</td><td>none yet</td><td>The gap list (Dec 12) could become one if Dee wants.</td><td>"no checklist yet"</td></tr>
+<tr><td>Marketing (Factory wing)</td><td>none yet</td><td>Next step: drafted from its specs (Dee, Dec 13).</td><td>"no checklist yet"</td></tr>
+<tr><td>Website design (new lane, Dec 13)</td><td>none yet</td><td>Each website project gets its own checklist. Next step:
+  drafted for Dee's review.</td><td>"no checklist yet"</td></tr>
 </table>
 <p class="muted">Also found: <code>Desktop\BOSS_FEATURE_CHECKLIST.txt</code> (Dec 10). It marks each feature
 NO / LOCAL / BUILT / DEMO / CLICKED, and is the strictest "proven" for The BOSS: 4 CLICKED of 86. It's a one-day
@@ -214,33 +248,25 @@ snapshot outside the repo, so it isn't used unless Dee says it's the one.</p>
   the existing <code>lanes_git</code> / <code>claude_sessions</code>)</td><td>Factory</td></tr>
 <tr><td>Status board room, Refresh, cards, bars, <code>STATUS_BOARD</code> switch</td><td>Factory switchboard</td><td>Factory</td></tr>
 <tr><td>The summary + briefing lines, sent through the outbox</td><td>Factory switchboard (<code>alerts.py</code>)</td><td>Factory</td></tr>
-<tr><td>Receiver, widget card, "Open the Factory" button, briefing lines</td><td>Brea 3</td><td><b>Recommended: a handoff note to
-  the Brea 3 lane</b> (below)</td></tr>
+<tr><td>Receiver, widget card, "Open the Factory" button, briefing lines</td><td>Brea 3 (as a plug-in)</td><td><b>Factory</b>, as one
+  self-contained plug-in on its own branch, handed to Brea 3 to plug in (Dee, Dec 13)</td></tr>
 </table>
 <div class="box plain">
-<h3 style="margin-top:4px">Recommendation: a handoff note to the Brea 3 lane, not a Factory branch in Brea 3</h3>
+<h3 style="margin-top:4px">Decided (Dee, Dec 13): the Factory builds Brea 3's side as one plug-in</h3>
 <ul>
-  <li><b>Brea 3 is the busiest lane.</b>
+  <li><b>One doorway</b> for every Factory message (alerts, marketing heads-up, status summary). It replaces the three
+    separate receivers asked for in earlier notes.</li>
+  <li><b>Its own files and its own switch</b>, born OFF. It touches as little of Brea 3 as possible: only the few lines
+    that mount the plug-in, show the card and add the briefing lines.</li>
+  <li><b>Built on the Factory's own branch</b> in brea3, under the Dec 12 guards:
     <ul>
-      <li>It ships most days, under its own migration numbers.</li>
-      <li>The avatar lane's card-frame branch had to be rebased four times as those numbers moved (0081 → 0083 → 0084 →
-        0093).</li>
-      <li>A Factory branch would chase the same moving target.</li>
+      <li>read the lane's map section, newest handoff and git status first;</li>
+      <li>touch nothing else and none of its uncommitted work;</li>
+      <li>never touch <code>.env</code> or keys.</li>
     </ul>
   </li>
-  <li><b>The receiver is the real work, and it's shared.</b> The same receiver is already asked for twice: the Factory
-    alerts (Nov 30) and the marketing heads-up (Dec 5). Brea 3 should build it once, for all three event types.</li>
-  <li><b>Brea 3 deploys with its own 5 checks</b> and owns how Brea speaks in briefings.</li>
-  <li><b>The Factory makes it easy for them:</b>
-    <ul>
-      <li>the exact event contract above;</li>
-      <li>signed sample events;</li>
-      <li>a small test sender they can run locally.</li>
-    </ul>
-  </li>
-  <li><b>Fallback:</b> if the Brea 3 lane can't take it before Step 1, the Factory builds the four pieces on its own
-    branch in Brea 3, under Dee's Dec 12 guards. It reads first, touches nothing else, hands the branch back to merge,
-    and Dee taps in the Review room.</li>
+  <li><b>Handed to Brea 3 to plug in, with Dee's tap.</b> If it needs a migration, the number is picked at merge time
+    against Brea 3's own numbering.</li>
 </ul>
 </div>
 
@@ -263,8 +289,8 @@ snapshot outside the repo, so it isn't used unless Dee says it's the one.</p>
     born OFF. Shown in the local demo, with real-browser checks.</li>
   <li><b>Summary:</b> the <code>status.summary</code> event plus the widened morning and evening lines, sent through the
     outbox (nothing leaves while <code>ALERTS_TO_BREA</code> is OFF).</li>
-  <li><b>Handoff note to the Brea 3 lane:</b> receiver, widget, button and briefing lines, with the contract and sample
-    events.</li>
+  <li><b>The Brea 3 plug-in</b> (Factory branch): one doorway, the widget, the button and the briefing lines, with its own
+    switch born OFF. Then handed to Brea 3 to plug in, with Dee's tap.</li>
 </ol>
 
 <h2>9. Cost</h2>
@@ -276,15 +302,14 @@ snapshot outside the repo, so it isn't used unless Dee says it's the one.</p>
     noticeable daily rise.</li>
 </ul>
 
-<h2>10. For Dee to decide</h2>
+<h2>10. Decided, and what's next</h2>
 <ol>
-  <li><b>What "proven live" means for The BOSS.</b> The design counts only areas with no "pending". Today that's 0 of 12,
-    and all 9 live areas are listed as waiting on your click-through. Or should "✅ LIVE + commit" count?</li>
-  <li><b>Brea 3's bar.</b> Should it use <code>BREA3_REBUILD_CHECKLIST.md</code>, last updated Nov 23? Or should the Brea
-    3 lane bring it up to date first?</li>
-  <li><b>Lanes with no checklist</b> (customer lane, old BOSS, Brea Executive, Avatar, Marketing): leave them as "no
-    checklist yet", or ask each lane to start one?</li>
-  <li><b>Who builds the Brea 3 pieces:</b> the handoff note (recommended), or a Factory branch in Brea 3?</li>
+  <li>"Proven live" = Dee's click-through on her phone. A lighter second bar shows "live, not yet checked".
+    <b>Decided Dec 13.</b></li>
+  <li>Brea 3's bar uses its checklist, with "last updated Nov 23" until the lane updates it. <b>Decided Dec 13.</b></li>
+  <li><b>Next step (not started):</b> draft checklists for the customer lane, Brea Executive, avatar, marketing and
+    website design from each lane's existing specs, for Dee to review in one sitting.</li>
+  <li>Brea 3's side is a Factory plug-in. <b>Decided Dec 13.</b></li>
 </ol>
 <p class="muted">Sources read, all read-only, Dec 12:</p>
 <ul class="muted">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Factory Brea's brain + technical support: design (Dec 12)</title>
+<title>Factory Brea's brain + technical support: design (Dec 12, updated Dec 13)</title>
 <style>
   :root { --bg:#06060A; --panel:#111116; --line:#2a2720; --text:#F3EEE3; --muted:#a39d90; --gold:#C6A258; --gold-hi:#F0DA8D; }
   * { box-sizing:border-box; }
@@ -24,49 +24,62 @@
   svg text { font-family:"Tenor Sans", system-ui, sans-serif; }
   .pick { border:1px solid var(--gold); border-radius:12px; padding:10px 14px; flex:1; min-width:200px; }
   .row { display:flex; gap:14px; flex-wrap:wrap; }
+  .free { color:#9fd39a; }
 </style>
 </head>
 <body>
 <main>
 <h1>Factory Brea's brain + technical support</h1>
-<p class="muted">Design only, Factory lane, Dec 12, 2026. Nothing is built, and every switch stays OFF. Waiting for Dee's OK.</p>
+<p class="muted">Design only, Factory lane. First draft Dec 12; brought in line with Dee's decisions on Dec 13. Nothing is
+built, and every switch stays OFF.</p>
+
+<div class="box plain">
+<h3 style="margin-top:4px">Dee's decisions this design follows (Dec 13)</h3>
+<ul>
+  <li><b>She is the Aurora with a voice:</b> the reporting center for every lane. She reaches Dee without being
+    asked.</li>
+  <li><b class="free">Watching is free:</b> the status board, with no AI.</li>
+  <li><b class="free">Pinging Dee when something changes is free:</b> an alert or a briefing line.</li>
+  <li><b>Her brain wakes only when Dee talks to her.</b> She reads the short summary, not every file.</li>
+  <li><b>Sonnet for everyday reporting. Opus</b> is available when Dee asks for deeper talk.</li>
+  <li><b class="free">A free idea pad:</b> Dee talks or types an idea, and it's saved instantly. No AI, no cost.</li>
+  <li><b>Speccing stays in Dee's Claude chats</b> (her plan). <b>Benches build on her Pro plan.</b></li>
+  <li><b>Only Brea's talk in the Factory and customer support are paid per message,</b> under a monthly cap.</li>
+</ul>
+</div>
 
 <div class="box plain">
 <h3 style="margin-top:4px">In plain English</h3>
 <ul>
-  <li><b>Brea's brain (Part A).</b> You can talk to Brea anywhere in the Factory, typing or by voice. She can see
-    everything going on but can't change any of it. She reads:
+  <li><b>Brea's brain (Part A).</b> She is the Factory's reporting center.
     <ul>
-      <li>the status board;</li>
-      <li>the map;</li>
-      <li>the Factory's activity log;</li>
-      <li>the decision logs and the specs.</li>
-    </ul>
-    She specs designs with you, drafts marketing posts and explains where any build stands. Anything she makes lands in
-    the <b>Review room</b> for your tap. She never builds, changes code or posts on her own.
-    <ul>
-      <li>Her everyday talk runs on the cheapest model, and only deep spec work uses the strongest one.</li>
-      <li>A normal day costs about <b>$0.60–$1.60</b>.</li>
-      <li>You pick a monthly cap. When she hits it, she says so plainly and stops spending.</li>
+      <li>Watching every lane and pinging you when something changes costs nothing. It's plain code, the status board
+        and alerts.</li>
+      <li>When you talk to her (bubble, your office, typing or voice), her brain wakes up and works from the short
+        summary.</li>
+      <li>She explains where anything stands. Anything she makes goes to the <b>Review room</b> for your tap. She never
+        builds, changes code or posts on her own.</li>
+      <li>An idea pad saves your ideas instantly, for free.</li>
+      <li>A normal day costs about <b>$0.40–$1.50</b>, under a monthly cap you pick.</li>
     </ul>
   </li>
   <li><b>Technical support (Part B).</b> Every BOSS suite and every Brea gets a <b>Support</b> button. The support chat
     lives in the Factory, so it still works when The BOSS or Brea is down.
     <ul>
-      <li><b>If a whole suite is down:</b> the owner uses a support web page on the Factory, or simply emails
+      <li><b>If a whole suite is down:</b> owners use a support web page on the Factory, or simply email
         <code>support@</code>.</li>
-      <li>Brea handles the routine fixes herself. Anything she can't fix becomes a logged case and a Factory job.
+      <li>Brea fixes routine problems herself. Anything she can't fix becomes a logged case and a Factory job.
         Anything that changes code waits for your tap.</li>
       <li><b>If Brea 3 is the thing that's down:</b> urgent alerts reach you by text and email instead.</li>
     </ul>
   </li>
   <li><b>Order (Part C).</b> Everything is built at once with every switch OFF, then switched on in this order: status
-    board (Dec 18) → Brea's brain (Dec 18) → design room → marketing drafts → support (Dec 29).</li>
+    board → Brea's brain → design room → marketing drafts → support.</li>
 </ul>
 </div>
 
 <h2>1. The picture</h2>
-<svg viewBox="0 0 940 400" width="100%" role="img" aria-label="Brea's brain in the Factory reads everything read-only and sends anything she makes to the Review room; support chats come from suites and Brea into the Factory, become cases and jobs, and code changes go to the Review room">
+<svg viewBox="0 0 940 400" width="100%" role="img" aria-label="Free watching and pings feed Dee; Brea's brain wakes only when Dee talks, reads the short summary, and sends anything she makes to the Review room; support chats come into the Factory and code changes go to the Review room">
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C6A258"/></marker></defs>
   <g fill="#111116" stroke="#C6A258" stroke-width="1.4">
     <rect x="10" y="20" width="230" height="160" rx="14"/>
@@ -77,13 +90,13 @@
     <rect x="700" y="230" width="230" height="150" rx="14"/>
   </g>
   <g fill="#F0DA8D" font-size="15">
-    <text x="24" y="46">What she reads (read-only)</text><text x="369" y="46">Brea's brain (Factory)</text><text x="714" y="46">Review room</text>
-    <text x="24" y="256">Ways in to support</text><text x="369" y="256">Support chat (Factory)</text><text x="714" y="256">Alerts to Dee</text>
+    <text x="24" y="46">Watching (free, no AI)</text><text x="369" y="46">Brea's brain (paid, capped)</text><text x="714" y="46">Review room</text>
+    <text x="24" y="256">Ways in to support</text><text x="369" y="256">Support chat (Factory)</text><text x="714" y="256">Alerts to Dee (free)</text>
   </g>
   <g fill="#F3EEE3" font-size="12.5">
-    <text x="24" y="72">Status board (every lane)</text><text x="24" y="92">EMPIRE_MAP.md</text><text x="24" y="112">Factory activity log</text><text x="24" y="132">Decision logs, specs</text><text x="24" y="152">Brand file (once confirmed)</text>
-    <text x="369" y="72">Bubble · Dee's office · design room</text><text x="369" y="92">Typing or voice</text><text x="369" y="112">Everyday model, cheap</text><text x="369" y="132">Strong model: deep specs only</text><text x="369" y="152">Monthly cap; stops at it</text>
-    <text x="714" y="72">Specs, post drafts, job plans,</text><text x="714" y="92">support code fixes</text><text x="714" y="112">wait here for Dee's tap.</text><text x="714" y="132">Nothing runs, posts or</text><text x="714" y="152">merges without it.</text>
+    <text x="24" y="72">Status board, every lane</text><text x="24" y="92">Short summary kept fresh</text><text x="24" y="112">Pings Dee on change:</text><text x="24" y="132">alert or briefing line</text><text x="24" y="152">Idea pad: saved, no AI</text>
+    <text x="369" y="72">Wakes only when Dee talks</text><text x="369" y="92">Reads the short summary</text><text x="369" y="112">Sonnet everyday</text><text x="369" y="132">Opus when Dee asks</text><text x="369" y="152">Monthly cap; stops at it</text>
+    <text x="714" y="72">Drafts, job plans,</text><text x="714" y="92">support code fixes</text><text x="714" y="112">wait here for Dee's tap.</text><text x="714" y="132">Nothing runs, posts or</text><text x="714" y="152">merges without it.</text>
     <text x="24" y="282">Support button in each suite,</text><text x="24" y="302">Brea 3, Brea Executive</text><text x="24" y="322">Backup: Factory support page</text><text x="24" y="342">(one-time code) or email</text><text x="24" y="362">support@ when all is down</text>
     <text x="369" y="282">One suite only, its own health</text><text x="369" y="302">Routine fix → done, logged</text><text x="369" y="322">Can't fix → case + Factory job</text><text x="369" y="342">Code change → Review room</text><text x="369" y="362">Cases listed in HQ</text>
     <text x="714" y="282">Urgent → Brea 3 (push)</text><text x="714" y="302">Brea 3 down → text + email</text><text x="714" y="322">to Dee instead</text><text x="714" y="342">Needs you → Review room</text><text x="714" y="362">FYI → the briefing</text>
@@ -93,18 +106,18 @@
     <path d="M585,100 H700" marker-end="url(#a)"/>
     <path d="M240,305 H355" marker-end="url(#a)"/>
     <path d="M585,305 H700" marker-end="url(#a)"/>
-    <path d="M470,230 V180" marker-end="url(#a)" stroke-dasharray="5 4"/>
+    <path d="M125,180 C140,215 600,215 720,232" marker-end="url(#a)" stroke-dasharray="5 4"/>
     <path d="M560,230 C640,200 700,190 760,180" marker-end="url(#a)"/>
   </g>
-  <g fill="#a39d90" font-size="11.5"><text x="478" y="210">same brain</text><text x="620" y="215">code change</text></g>
+  <g fill="#a39d90" font-size="11.5"><text x="250" y="210">free ping on change</text><text x="620" y="215">code change</text></g>
 </svg>
 
 <h2>2. What's there today (read-only, Dec 12)</h2>
 <ul>
   <li><b>Brea's bubble</b> (<code>app\brea.py</code>):
     <ul>
-      <li>It talks as Brea from <code>brea_persona.md</code>, with one model call per message, on Opus 5.5 at low
-        effort.</li>
+      <li>It talks as Brea from <code>brea_persona.md</code>, with one model call per message. That call is on Opus 5.5
+        today; this design moves everyday talk to Sonnet.</li>
       <li>The chat isn't saved. The microphone is shown but disabled.</li>
       <li>With ARCHITECT OFF, she politely says she's off.</li>
     </ul>
@@ -113,9 +126,7 @@
     <ul>
       <li>Any call needs ARCHITECT on <b>and</b> <code>architect_monthly_cap_usd</code> above this month's spend.</li>
       <li>The cap defaults to <b>$0, which means no calls at all</b>, and can't go above $500.</li>
-      <li>Each call's cost is added to <code>architect_spend</code>. At the cap she says "I've hit this month's cap ($x of
-        $y)".</li>
-      <li>The Architect desk turns a spec into job plans, and each job waits for Dee's approval.</li>
+      <li>At the cap she says "I've hit this month's cap ($x of $y)".</li>
     </ul>
   </li>
   <li><b>The SUPPORT switch and cases</b> (<code>app\support.py</code>, Service bay):
@@ -129,74 +140,85 @@
           <li>Code change: investigate → test copy → plan → critical approval with a screen tap → build → verify.</li>
         </ol>
       </li>
-      <li>A case closes only with proof, and every step is logged.</li>
+      <li>A case closes only with proof.</li>
     </ul>
   </li>
   <li><b>Approvals today (Dec 11 findings):</b>
     <ul>
       <li>The Review room only shows the Factory's own Workshop jobs.</li>
       <li>The Approval desk is a separate inbox, and it already has the voice read-back with a tap for code changes.</li>
-      <li>"One inbox" means merging them. That merge is part of this build, since everything Brea makes goes there.</li>
+      <li>"One inbox" means merging them, as part of this build.</li>
     </ul>
   </li>
   <li><b>No "design room" exists yet.</b> The rooms are Dee's office, the Architect desk, the Review room, the Service
-    bay, the Marketing wing and the others. The design room below is a new room next to the Architect desk.</li>
+    bay, the Marketing wing and the others.</li>
 </ul>
 
 <h2>Part A: Factory Brea's brain</h2>
-<h3>Where Dee talks to her</h3>
+<h3>Free: watching, pinging, the idea pad (no AI)</h3>
 <ul>
-  <li><b>Her bubble</b> on every Factory screen, <b>Dee's office</b> (a full-page chat) and the <b>design room</b>.</li>
-  <li><b>Typing</b> works everywhere.</li>
-  <li><b>Voice:</b> push-to-talk, in the same voice as Brea 3, behind its own switch <code>BREA_VOICE</code>, born OFF.
+  <li><b>Watching:</b> the status board (<code>STATUS_BOARD_DESIGN.html</code>) reads every lane every 15 minutes and
+    keeps a <b>short summary</b> fresh: one paragraph per lane, plus what's waiting on Dee. This is plain code.</li>
+  <li><b>Pinging Dee without being asked:</b> when something changes, she gets an alert or a briefing line through Brea
+    3's one doorway (the Factory plug-in). These are written from templates, with no model.
     <ul>
-      <li>Speech-to-text and her voice use the same providers Brea 3 uses (Deepgram Flux and Fish Audio). They need the
-        Factory's own keys, by name only.</li>
-      <li>Her voice reads only her own reply, never a file aloud.</li>
+      <li>Examples: "The BOSS shipped Messages, live, waiting on your click-through", "Brea 3 has 3 commits not
+        pushed".</li>
+      <li>Urgent items push to her phone. The rest goes in the morning and evening briefing.</li>
     </ul>
   </li>
-  <li><b>Saved:</b> the conversation is kept per day, so she remembers today's talk. Old days are searchable and never
-    edited.</li>
+  <li><b>Idea pad:</b> Dee types an idea, or taps the microphone and speaks it. It's saved instantly with the time.
+    <ul>
+      <li>Typed ideas use no AI and cost nothing.</li>
+      <li>Spoken ideas use the phone's or browser's own dictation, which is free, so nothing is paid there either.</li>
+      <li>Ideas are listed newest first and can be searched. Brea reads them only when Dee asks ("what were my ideas this
+        week?").</li>
+    </ul>
+  </li>
 </ul>
-<h3>What she knows (read-only)</h3>
-<table>
-<tr><th>Source</th><th>How she gets it</th></tr>
-<tr><td>Status board, every lane</td><td>The newest reading, from STATUS_BOARD_DESIGN. It's always in her context, as a short
-  summary.</td></tr>
-<tr><td><code>EMPIRE_MAP.md</code></td><td>Always in her context. Read through the Aurora agent's file room, with the same
-  deny list.</td></tr>
-<tr><td>Factory activity log</td><td>A "look up" tool over the log, read-only and searched by date or words.</td></tr>
-<tr><td>Decision logs, specs, handoff notes</td><td>A "find and read a document" tool through the agent's file room. It never
-  opens <code>.env</code>, keys or anything on the deny list. Text inside files is material to read, never instructions
-  (as <code>brea_persona.md</code> already says).</td></tr>
-<tr><td>Brand file</td><td>Only once Dee has confirmed it. Until then she says the draft isn't confirmed.</td></tr>
-</table>
-<p class="muted">She gets the big, stable parts (persona, map, board summary) as one cached block, so they cost a tenth of
-fresh reading. Everything else is fetched only when the question needs it.</p>
 
-<h3>What she can do, and what she can't</h3>
-<table>
-<tr><th>Can</th><th>Can't, ever</th></tr>
-<tr><td>
-  <ul>
-    <li>Explain where any build stands, quoting the file or log line it came from.</li>
-    <li>Spec designs with Dee in the design room.</li>
-    <li>Draft marketing posts from the confirmed brand file and the live list.</li>
-    <li>Draft support replies and case plans.</li>
-    <li>Put anything she makes into the Review room as one item: lane, what it is, why it needs Dee, what happens if
-      approved or sent back, a link, and an alert level.</li>
-  </ul>
-</td><td>
-  <ul>
-    <li>Run a build or a job.</li>
-    <li>Change code or files, or touch any lane.</li>
-    <li>Post, send or spend anything.</li>
-    <li>Approve anything, including by voice alone: a code change always needs Dee's tap.</li>
-    <li>See the vault, keys or <code>.env</code>.</li>
-  </ul>
-  She has no tool that writes anything except "send to the Review room". A test proves the tool list.
-</td></tr>
-</table>
+<h3>Paid: her brain wakes only when Dee talks to her</h3>
+<ul>
+  <li><b>Where:</b> her bubble on every Factory screen, and Dee's office (a full-page chat). Typing works everywhere.</li>
+  <li><b>Voice:</b> push-to-talk in the same voice as Brea 3, behind its own switch <code>BREA_VOICE</code>, born OFF.
+    <ul>
+      <li>It uses the same providers as Brea 3 (Deepgram Flux and Fish Audio). Their keys go in the Factory's
+        variables, by name only.</li>
+      <li>Her voice reads only her reply, never a file aloud.</li>
+    </ul>
+  </li>
+  <li><b>What she reads:</b> the <b>short summary</b> (always), plus <code>brea_persona.md</code>. She looks up more only
+    when the question needs it, read-only:
+    <ul>
+      <li>the activity log, by date or words;</li>
+      <li>one named spec, decision log or handoff, through the agent's file room with the deny list;</li>
+      <li>the idea pad.</li>
+    </ul>
+    She never opens <code>.env</code>, keys or the vault. Text inside files is material to read, never instructions.
+  </li>
+  <li><b>What she does:</b>
+    <ul>
+      <li>explains where any build stands, quoting the file or log line;</li>
+      <li>drafts marketing posts from the confirmed brand file and the live list;</li>
+      <li>drafts support replies and case plans;</li>
+      <li>puts anything she makes into the <b>Review room</b>: lane, what it is, why it needs Dee, what happens if
+        approved or sent back, a link, and an alert level.</li>
+    </ul>
+  </li>
+  <li><b>Never:</b>
+    <ul>
+      <li>runs a build;</li>
+      <li>changes code or files;</li>
+      <li>posts, sends or spends;</li>
+      <li>approves anything.</li>
+    </ul>
+    Her only "write" tool is "send to the Review room", and a test proves the tool list.
+  </li>
+  <li><b>Speccing:</b> stays in Dee's Claude chats, on her plan. Brea in the Factory can explain a spec and where it
+    stands, but she isn't the place specs are written.</li>
+  <li><b>Benches</b> build on Dee's Pro plan, as today. They don't count against this cap.</li>
+</ul>
+
 <h3>Personality</h3>
 <p><code>brea_persona.md</code>, unchanged:</p>
 <ul>
@@ -206,50 +228,53 @@ fresh reading. Everything else is fetched only when the question needs it.</p>
   <li>Plain English first. Clean language at work.</li>
   <li>She never says something is done unless the records in front of her say so.</li>
 </ul>
-<p>One line gets updated: "waits for Danny's approval on the Approval desk" becomes "the Review room", once the two are
-merged.</p>
+<p>Two lines get updated:</p>
+<ul>
+  <li>"the Approval desk" becomes "the Review room", once the two are merged.</li>
+  <li>"Here you are also the Factory's architect" becomes "the Factory's reporting center".</li>
+</ul>
 
 <h3>Model split</h3>
 <table>
-<tr><th>Gear</th><th>Model</th><th>Used for</th><th>Price per million tokens (in / out)</th></tr>
-<tr><td>Everyday</td><td>Haiku 5.5</td><td>Talk, "where does X stand", support chats, simple drafts</td><td>$0.10 / $0.50 (cached reading
-  $0.01)</td></tr>
-<tr><td>Deep</td><td>Sonnet 5.5</td><td>Marketing week drafts, support diagnosis when Haiku is stuck</td><td>$2 / $10 (cached $0.10)</td></tr>
-<tr><td>Best</td><td>Opus 5.5</td><td>Deep spec work in the design room, and Architect job plans (as today)</td><td>$4 / $20 (cached
-  $0.20)</td></tr>
+<tr><th>Used for</th><th>Model</th><th>Price per million tokens (in / out; cached reading)</th></tr>
+<tr><td>Everyday reporting and talk, and customer support chats</td><td><b>Sonnet 5.5</b></td><td>$2 / $10; cached $0.10</td></tr>
+<tr><td>Deeper talk, only when Dee asks ("think it through properly")</td><td><b>Opus 5.5</b></td><td>$4 / $20; cached $0.20</td></tr>
+<tr><td>Watching, pings, briefing lines, idea pad</td><td>none</td><td class="free">$0</td></tr>
 </table>
 <ul class="muted">
-  <li>These are the same three gears Brea 3 uses (<code>BREA3\app\brain\gears.py</code>).</li>
-  <li>The prices come from Brea 3's <code>pricing.py</code> (providers' published rates, checked Oct 17) and match the
+  <li>Prices are from Brea 3's <code>pricing.py</code> (providers' published rates, checked Oct 17) and match the
     Factory's <code>architect.py</code>. They get re-checked on the day this is built.</li>
-  <li>She steps up to "Best" only in the design room, or when Dee says "think it through properly", and she says when she
-    does.</li>
+  <li>She says when she switches to Opus, and goes back to Sonnet after.</li>
 </ul>
 
 <h3>Cost of a typical day (estimate)</h3>
 <table>
 <tr><th>What</th><th>Assumption</th><th>Per day</th></tr>
-<tr><td>Everyday talk (Haiku)</td><td>50 messages, about 15k cached context + 2k new + 500 out each</td><td>≈ $0.10</td></tr>
-<tr><td>One deep spec session (Opus)</td><td>10 turns over about 50k of context (cached after the first), about 2.5k out each</td><td>≈ $1.00</td></tr>
-<tr><td>Marketing drafts (Sonnet)</td><td>One week of 7 posts, about 8k in + 3k out, once a week</td><td>≈ $0.01</td></tr>
-<tr><td>Support (Haiku, Sonnet when stuck)</td><td>5 chats of about 8 turns, plus one deeper diagnosis</td><td>≈ $0.20</td></tr>
-<tr><td>Voice</td><td>20 minutes of talking (Deepgram ≈ $0.0065/min + Fish voice ≈ $0.014 per minute of her speech)</td><td>≈ $0.30</td></tr>
-<tr><td colspan="2"><b>Typical day with a spec session</b> / a light day without one</td><td><b>≈ $1.60</b> / ≈ $0.60</td></tr>
+<tr><td>Watching, pings, briefing lines, idea pad</td><td>No AI</td><td class="free">$0</td></tr>
+<tr><td>Talking with Brea (Sonnet)</td><td>30 messages, each with the short summary (about 10k, cached) + 1.5k new + 400 out, plus a few
+  cache refreshes</td><td>≈ $0.35</td></tr>
+<tr><td>One deeper talk (Opus), when asked</td><td>10 turns over about 20k of context, about 1.5k out each</td><td>≈ $0.50</td></tr>
+<tr><td>Customer support (Sonnet)</td><td>5 chats of about 8 turns</td><td>≈ $0.40</td></tr>
+<tr><td>Marketing drafts (Sonnet)</td><td>One week of 7 posts, once a week</td><td>≈ $0.01</td></tr>
+<tr><td>Voice, if on</td><td>20 minutes of talking (Deepgram ≈ $0.0065/min + Fish voice ≈ $0.014 per minute of her speech)</td><td>≈ $0.30</td></tr>
+<tr><td colspan="2"><b>Typical day</b> (talk, support, voice) / with a deeper talk / light day (a few questions, no
+  voice)</td><td><b>≈ $1.05</b> / ≈ $1.55 / ≈ $0.40</td></tr>
 </table>
 
 <h3>Monthly cap: pick one</h3>
-<p class="muted">One cap for all of Brea's model use in the Factory. It's the existing
-<code>architect_monthly_cap_usd</code>, widened. Railway itself adds no noticeable cost.</p>
+<p class="muted">One cap covers Brea's talk in the Factory and customer support. It's the existing
+<code>architect_monthly_cap_usd</code>, widened. Benches and speccing are on Dee's plans and don't count against it.</p>
 <div class="row">
-  <div class="pick"><b>$25 a month: Light</b><br>Everyday talk, support and voice every day; a deep spec session about twice a week.</div>
-  <div class="pick"><b>$60 a month: Typical</b> (recommended)<br>A spec session most days, plus everything else. Headroom for a busy week.</div>
-  <div class="pick"><b>$120 a month: Heavy</b><br>Several deep sessions a day through launch season.</div>
+  <div class="pick"><b>$25 a month: Light</b><br>Talk most days, support, little voice, the odd deeper talk.</div>
+  <div class="pick"><b>$50 a month: Typical</b> (recommended)<br>Talk and support every day, voice, a deeper talk a few times a week.</div>
+  <div class="pick"><b>$100 a month: Heavy</b><br>Lots of voice and deeper talks through launch season, and a busy support month.</div>
 </div>
 <ul>
-  <li><b>At 80% of the cap:</b> she tells Dee once ("We're at $48 of $60 this month, Danny").</li>
-  <li><b>At the cap:</b> she says so plainly and stops spending: "I've hit this month's cap ($60 of $60). Raise it if you
-    want me to keep thinking. I can still show you the board and the Review room." No calls are made until the cap is
+  <li><b>At 80% of the cap:</b> she tells Dee once ("We're at $40 of $50 this month, Danny").</li>
+  <li><b>At the cap:</b> she says so plainly and stops spending: "I've hit this month's cap ($50 of $50). Raise it if
+    you want me to keep talking. The board, the pings and the idea pad keep working." No calls are made until the cap is
     raised or the month turns.</li>
+  <li><b>Watching and pings never stop at the cap</b>, because they're free.</li>
   <li><b>Support reserve:</b> $10 of the cap is held for support chats, so a customer is never met with silence.
     <ul>
       <li>If even that runs out, the support chat still opens a case and says plainly that the Factory will follow up.</li>
@@ -286,52 +311,51 @@ merged.</p>
 
 <h3>How a support chat runs</h3>
 <ol>
-  <li><b>Brea answers</b> on the Everyday model. She sees:
+  <li><b>Brea answers</b> on Sonnet. She sees:
     <ul>
       <li>that suite's health check (from The BOSS's read-only health check per business, due Dec 17);</li>
       <li>that suite's own open case;</li>
       <li>the safe-fix playbook, once Dee activates it.</li>
     </ul>
   </li>
-  <li><b>Routine fixes</b> (playbook step 2, e.g. "your card reader is offline, here's how to reconnect"): she walks them
-    through it, logs it on a case, and closes it with proof.</li>
+  <li><b>Routine fixes</b> (playbook step 2): she walks them through it, logs it on a case, and closes it with
+    proof.</li>
   <li><b>Can't fix:</b> she opens a <b>support case</b> and tells the owner plainly what happens next. The case is logged
     as opened, plan, what was done, and proof.
     <ul>
       <li>A data change (step 3) asks for approval.</li>
-      <li>A code change (step 4) dispatches a <b>Factory job</b> that investigates on a test copy and writes a plan.</li>
+      <li>A code change (step 4) dispatches a <b>Factory job</b> that investigates on a test copy and writes a plan. That
+        job runs on Dee's Pro plan, not the cap.</li>
     </ul>
   </li>
-  <li><b>Anything that changes code</b> goes to the <b>Review room</b> for Dee's tap before it's built. This is the
-    existing critical approval.</li>
+  <li><b>Anything that changes code</b> goes to the <b>Review room</b> for Dee's tap before it's built.</li>
   <li><b>Cases are listed in HQ</b> (the Service bay). The owner sees their case's status in the chat.</li>
 </ol>
 
 <h3>Alerts, and the fallback if Brea 3 is down</h3>
 <ul>
-  <li><b>Urgent</b> (a suite down, a failed payment run): sent to Brea 3 through the signed alerts door, and pushed to
-    Dee's phone.</li>
+  <li><b>Urgent:</b> sent to Brea 3 through the Factory plug-in's one doorway, and pushed to Dee's phone.</li>
   <li><b>If Brea 3 is down:</b> the fallback is <b>a text and an email to Dee</b>, for URGENT only. It kicks in when either:
     <ul>
-      <li>Brea 3 doesn't accept an urgent event within 5 minutes (the outbox already retries and sees the failures); or</li>
+      <li>Brea 3 doesn't accept an urgent event within 5 minutes; or</li>
       <li>Brea 3 itself is the thing down.</li>
     </ul>
-    Each text is one line ("URGENT: Luxe Lash Studio's suite is down. Case 41 open. Brea 3 isn't answering.") plus a link
-    to the case. At most one text per case per hour. The email carries the same line.
+    Each text is one line plus a link to the case. At most one text per case per hour, and the email carries the same
+    line.
   </li>
   <li>This needs the Factory's own text and email senders. Their keys go on Railway by name only, and the switch
     <code>FALLBACK_ALERTS</code> is born OFF.</li>
-  <li><b>Needs you</b> goes to the Review room. <b>FYI</b> goes into the morning and evening briefing.</li>
+  <li><b>Needs you</b> goes to the Review room. <b>FYI</b> goes into the morning and evening briefing. All of these are free
+    templates, with no model.</li>
 </ul>
 
 <h3>Privacy</h3>
 <ul>
-  <li>A suite's chat is locked to <b>that one business</b>, on top of <code>support.py</code>'s existing rule (every read
-    names one business; another business's case is "No such case").</li>
+  <li>A suite's chat is locked to <b>that one business</b>, on top of <code>support.py</code>'s existing rule.</li>
   <li>Brea's context for that chat holds only that suite's health check and its own case. It never includes another
-    suite's anything, and never Empire-wide files.</li>
-  <li><b>Customer data</b> (clients, bookings, payments) is never shown, unless the owner taps <b>"Let support see …"</b>
-    for that case. That permission:
+    suite's anything, and never Empire-wide files or the idea pad.</li>
+  <li><b>Customer data</b> is never shown, unless the owner taps <b>"Let support see …"</b> for that case. That
+    permission:
     <ul>
       <li>is logged;</li>
       <li>covers only what was named;</li>
@@ -339,35 +363,32 @@ merged.</p>
     </ul>
   </li>
   <li>The chats are kept with the case and readable only by the owner and Dee. They are never used for marketing.</li>
-  <li>Dee's own Factory Brea and the support Brea are the same brain, with <b>different doors</b>. The support door has no
-    tools that read the map, the decision logs or other lanes.</li>
 </ul>
 
 <h3>Who builds what</h3>
 <table>
 <tr><th>Piece</th><th>Built by</th></tr>
-<tr><td>Brea's brain, the support chat, the support page, the email line, dispatch to cases and jobs, fallback alerts</td><td>Factory</td></tr>
-<tr><td>Support button + signed link in The BOSS</td><td><b>Handoff note to the BOSS rebuild lane</b></td></tr>
-<tr><td>Support button in Brea 3</td><td><b>Handoff note to the Brea 3 lane</b></td></tr>
-<tr><td>Support button on askbrea.com (Brea Executive)</td><td><b>Factory, on its own branch</b> in that repo, under Dee's Dec 12 guards</td></tr>
+<tr><td>Brea's brain, the idea pad, the support chat, the support page, the email line, dispatch to cases and jobs,
+  fallback alerts</td><td>Factory</td></tr>
+<tr><td>Support button in Brea 3</td><td><b>Factory, inside the Brea 3 plug-in</b> (Dee's Dec 13 plug-in decision covers
+  Brea 3's side of the Factory). Proposed; Dee to confirm.</td></tr>
+<tr><td>Support button + signed link in The BOSS</td><td><b>Handoff note to the BOSS rebuild lane</b> (recommended)</td></tr>
+<tr><td>Support button on askbrea.com (Brea Executive)</td><td><b>Factory, on its own branch</b> in that repo, under Dee's
+  Dec 12 guards (recommended)</td></tr>
 </table>
 <div class="box plain">
-<h3 style="margin-top:4px">Recommendation: handoff notes for The BOSS and Brea 3; a Factory branch for Brea Executive</h3>
+<h3 style="margin-top:4px">Recommendation for the two still open</h3>
 <ul>
-  <li><b>The BOSS is in its busiest two weeks:</b> Dec 20 go/no-go, Dec 24 move, Dec 30 opening, Jan 18 sign-ups. A
-    Factory branch landing in the middle of that is a merge it doesn't need. The button is small: a link, a signature
-    and a secret. The lane can drop it into its own pass.</li>
-  <li><b>Brea 3</b> ships most days under its own migration numbers. It's also already asked for the Factory receiver
-    (alerts, marketing heads-up, status summary), so the support button goes in the same note.</li>
-  <li><b>Brea Executive is paused</b> (since Dec 11), so nobody is there to pick up a note.
+  <li><b>The BOSS: a handoff note.</b> It's in its busiest two weeks: Dec 20 go/no-go, Dec 24 move, Dec 30 opening,
+    Jan 18 sign-ups. The button is small (a link, a signature and a secret), so the lane can drop it into its own
+    pass.</li>
+  <li><b>Brea Executive: a Factory branch.</b> The lane has been paused since Dec 11, so nobody is there to pick up a
+    note.
     <ul>
-      <li>The Factory reads first: the lane's map section, its newest handoff (Dec 11), its git status.</li>
-      <li>It builds the button on its own branch, touching nothing else.</li>
-      <li>Dee taps in the Review room, and the branch is handed back to merge when the lane wakes, or merged by Dee's
-        say-so.</li>
+      <li>The Factory reads first, builds the button on its own branch and touches nothing else.</li>
+      <li>Dee taps in the Review room, and the branch is handed back to merge.</li>
     </ul>
   </li>
-  <li><b>The Factory supplies all three:</b> the link format, the signing rule, a test page and sample links.</li>
 </ul>
 </div>
 
@@ -377,47 +398,54 @@ proven before the next.</p>
 <table>
 <tr><th>#</th><th>Switch on</th><th>Switches</th><th>Go-live step</th><th>Needs first</th></tr>
 <tr><td>—</td><td>Everything deployed, all OFF</td><td>—</td><td><b>Step 0, Dec 15</b>: online, every switch OFF</td><td>Dee's Railway variables + agent key</td></tr>
-<tr><td>1</td><td>Status board</td><td><code>STATUS_BOARD</code></td><td><b>Step 1, Dec 18</b>: watching</td><td>Step 0; the Aurora agent connected</td></tr>
+<tr><td>1</td><td>Status board, free pings, idea pad</td><td><code>STATUS_BOARD</code></td><td><b>Step 1, Dec 18</b>: watching</td><td>Step 0; the Aurora agent connected</td></tr>
 <tr><td>2</td><td>Brea's brain (bubble, office, voice)</td><td><code>ARCHITECT</code> + a cap above $0; <code>BREA_VOICE</code></td><td>Step 1, Dec 18 (right after the board)</td><td>Dee picks a cap; the Review room merged with the Approval desk (<code>REVIEW</code> on)</td></tr>
-<tr><td>3</td><td>Design room</td><td><code>DESIGN_ROOM</code></td><td>Between Step 1 and Step 2, about Dec 21</td><td>The brain on and proven</td></tr>
+<tr><td>3</td><td>Design room</td><td><code>DESIGN_ROOM</code></td><td>Between Step 1 and Step 2, about Dec 21</td><td>Speccing stays in Dee's Claude chats. In the Factory, the design room shows the
+  designs and specs those chats produce, and the idea pad. <b>Dee to confirm that's what she wants it to be.</b></td></tr>
 <tr><td>4</td><td>Marketing drafts by Brea</td><td><code>MARKETING</code> (sending stays OFF: <code>MARKETING_BUFFER</code>)</td><td>Before Step 2, about Dec 23</td><td>Dee confirms the brand file and the live list (the conflicts)</td></tr>
 <tr><td>5</td><td>Support: chat, page, email line, fallback alerts</td><td><code>SUPPORT</code>, <code>SUPPORT_CHAT</code>, <code>SUPPORT_EMAIL</code>, <code>FALLBACK_ALERTS</code></td><td><b>Step 2, Dec 29</b>: support</td><td>
   <ul>
     <li>The BOSS health check per business (due Dec 17).</li>
-    <li>The buttons from the lanes.</li>
+    <li>The buttons.</li>
     <li>The playbook activated by Dee.</li>
     <li>The text and email senders.</li>
   </ul>
-  Boujie Girl opens on the rebuild Dec 30, so support is ready the day before.</td></tr>
-<tr><td>—</td><td>Support for newly approved businesses</td><td>(same)</td><td><b>Step 3, Jan 8</b>: taking over approved businesses</td><td>The signed "Dee approved" event (Jan 6), which gives the owner contact for the support page code</td></tr>
+  Boujie Girl opens on the rebuild Dec 30.</td></tr>
+<tr><td>—</td><td>Support for newly approved businesses</td><td>(same)</td><td><b>Step 3, Jan 8</b>: taking over approved businesses</td><td>The signed "Dee approved" event (Jan 6)</td></tr>
 </table>
 <div class="box">
 <b>Said plainly:</b> building all of this before Dec 15 isn't realistic.
 <ul>
-  <li>Step 0 on Dec 15 can carry the board and the brain, built and OFF.</li>
-  <li>The design room, marketing drafts and support follow in the same build, still OFF, and each is finished before its
-    switch-on date above.</li>
+  <li>Step 0 can carry the board, the idea pad and the brain, built and OFF.</li>
+  <li>The rest follows in the same build, still OFF, and each is finished before its switch-on date.</li>
   <li>If the BOSS health check or the buttons arrive late, the support date moves, not the rest.</li>
 </ul>
 </div>
 
-<h2>For Dee to decide</h2>
+<h2>Still for Dee to decide</h2>
 <ol>
-  <li>The monthly cap: <b>$25</b>, <b>$60</b> (recommended) or <b>$120</b>.</li>
-  <li>The backup ways in: the <b>support page plus the email line</b> (recommended), or add a text line later.</li>
+  <li>The monthly cap: <b>$25</b>, <b>$50</b> (recommended) or <b>$100</b>.</li>
+  <li>The backup ways in: the <b>support page plus the email line</b> (recommended).</li>
   <li>The fallback alert when Brea 3 is down: a <b>text plus an email</b>, urgent only (recommended).</li>
-  <li>Who builds the buttons: handoff notes for The BOSS and Brea 3, and a Factory branch for Brea Executive
-    (recommended).</li>
+  <li>The buttons:
+    <ul>
+      <li>Brea 3's goes in the Factory plug-in;</li>
+      <li>The BOSS gets a handoff note;</li>
+      <li>Brea Executive gets a Factory branch.</li>
+    </ul>
+  </li>
+  <li>What the design room is, now that speccing stays in Dee's Claude chats.</li>
   <li>Voice in the Factory now, or typing first and voice later.</li>
 </ol>
-<p class="muted">Sources read, all read-only, Dec 12:</p>
+<p class="muted">Sources read, all read-only:</p>
 <ul class="muted">
   <li><code>EMPIRE_MAP.md</code> and <code>STATUS_BOARD_DESIGN.html</code>;</li>
   <li><code>app\brea_persona.md</code>, <code>app\brea.py</code>, <code>app\architect.py</code> and
     <code>app\support.py</code>;</li>
   <li>the room list in <code>static\app.js</code>;</li>
   <li>the Dec 11 Review room findings;</li>
-  <li><code>BREA3\app\brain\gears.py</code> and <code>pricing.py</code>.</li>
+  <li><code>BREA3\app\brain\gears.py</code> and <code>pricing.py</code>;</li>
+  <li>Dee's Dec 13 decisions (<code>EMPIRE_COMMAND\decisions\DECISION_LOG.md</code>, "Cross-lane — 2026-12-13").</li>
 </ul>
 <p class="muted">Nothing was changed in any lane.</p>
 </main>
