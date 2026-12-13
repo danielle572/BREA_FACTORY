@@ -36,141 +36,95 @@
 <body>
 <main>
 <h1>Step 0: put the Factory online</h1>
-<p class="muted">For Dee · made Dec 13, 2026 · one tap at a time. Tick each box as you go; the ticks stay on this device only.</p>
+<p class="muted">For Dee · made Dec 13, 2026, updated after Claude Code set up Railway · one tap at a time. Tick each box as you go; the ticks stay on this device only.</p>
 
 <div class="box">
-<b>In plain English:</b> you make a home for the Factory on Railway and give it six settings. When the six are in, tell
-Claude Code "safe to go". Claude Code then connects the code and turns it on, with <b>every switch OFF</b>.
-<ul>
-  <li><b>Part A</b> works on your phone.</li>
-  <li><b>Parts B and C</b> happen <b>at the Aurora</b>. The secret lines are made there, so they go straight from its screen
-    into Railway and never pass through your phone.</li>
-</ul>
+<b>In plain English:</b> Claude Code has built the Factory's home on Railway and put in its own secrets (Dec 13). You
+have <b>three small things</b> left, then you say "safe to go". Nothing is deployed yet, and <b>every switch is OFF</b>.
 </div>
 
+<h2>Done by Claude Code (Dec 13)</h2>
 <div class="box">
-<b>Checked Dec 13 (read-only):</b> there's no Railway project for the Factory yet. You have four:
 <ul>
-  <li>Brea Executive;</li>
-  <li>boss-rebuild;</li>
-  <li>Brea 3;</li>
-  <li>"beautiful-adventure", an older project from June with one "web" service. It is <b>not</b> the Factory, so
-    leave it alone.</li>
+  <li>✅ <b>Project:</b> the empty project you made on your phone. Its name is still Railway's random one,
+    <b>resourceful-creation</b>: Railway's command-line tool can't rename a project, so that tap is yours (step 1).</li>
+  <li>✅ <b>Postgres</b> added, and online.</li>
+  <li>✅ <b>Service "switchboard"</b> made <b>empty</b>: no code connected, nothing deployed.</li>
+  <li>✅ <b>Web address:</b> <code>https://switchboard-production-e46d05fc.up.railway.app</code>. It shows nothing until
+    the code is deployed.</li>
+  <li>✅ <b>Settings already set on the switchboard</b> (names only; the values were made by a script and piped straight
+    into Railway, never shown, logged or saved):
+    <ul>
+      <li><code>DATABASE_URL</code>, pointing at the Postgres reference (<code>${{Postgres.DATABASE_URL}}</code>);</li>
+      <li><code>ENVIRONMENT</code> = <code>production</code>;</li>
+      <li><code>PUBLIC_URL</code> = the web address above;</li>
+      <li><code>SESSION_SECRET</code>;</li>
+      <li><code>INTAKE_SECRET_BOSS_HQ</code> and <code>INTAKE_SECRET_BREA_HQ</code> (used once <code>INTAKE</code> is on);</li>
+      <li><code>FACTORY_TO_BREA3_SECRET</code> and <code>BREA3_TO_FACTORY_SECRET</code> (used once
+        <code>ALERTS_TO_BREA</code> is on).</li>
+    </ul>
+  </li>
 </ul>
-The Aurora's agent key hasn't been made yet either. So everything below is new.
+<p class="muted">The signing secrets are shared with other lanes. When their switch goes on, Claude Code copies each one from
+the Factory's service into the other lane's service the same way, Railway to Railway, so it's never shown.</p>
 </div>
 
+<h2>Your to-do (day one): three things</h2>
 <div class="box warn">
-<b>Safety, every step:</b>
-<ul>
-  <li>Never paste a secret into a chat (not even Claude Code), a note or a message. It goes only into Railway's box.</li>
-  <li>Claude Code never sees these values and never asks for them.</li>
-  <li>After pasting, close the PowerShell window.</li>
-</ul>
+<b>Safety:</b> do steps 2 and 3 <b>at the Aurora</b>, in its browser. Never paste these lines into a chat (not even Claude
+Code), a note or a message, and close PowerShell after each one.
 </div>
-
-<h2>Part A: the Factory's home on Railway (phone is fine)</h2>
+<p>Everything you type goes in the same place: railway.com → the Factory project → <b>switchboard</b> →
+<span class="btn">Variables</span> → <span class="btn">+ New Variable</span>. Type the name exactly as shown, paste the value,
+then save.</p>
 <ol class="steps">
-  <li><label><input type="checkbox"><span>Open <b>railway.com</b> and sign in. On your dashboard, tap <span class="btn">+ New</span>, then
-    <span class="btn">Empty Project</span>.</span></label></li>
-  <li><label><input type="checkbox"><span>Inside the new project, open <span class="btn">Settings</span> and rename it
-    <b>Brea Factory</b>.</span></label></li>
-  <li><label><input type="checkbox"><span>Back on the project, tap <span class="btn">+ Create</span> → <span class="btn">Database</span>
-    → <span class="btn">PostgreSQL</span>. Wait until the Postgres box shows a green dot.</span></label></li>
-  <li><label><input type="checkbox"><span>Tap <span class="btn">+ Create</span> again → <span class="btn">Empty Service</span>.
-    Open it → <span class="btn">Settings</span> and rename the service <b>switchboard</b>.</span></label></li>
-  <li><label><input type="checkbox"><span>Still in the switchboard's <span class="btn">Settings</span>, go to <b>Networking</b> →
-    <span class="btn">Generate Domain</span>. If it asks for a port, keep the one it suggests (Claude Code checks it when it
-    deploys). Write down the address it gives you, something like <code>switchboard-production-….up.railway.app</code>. It's
-    not a secret.</span></label></li>
-</ol>
-<p class="muted">Don't connect any code to the service. Claude Code does that after "safe to go", so nothing starts half set up.
-Button names on Railway can shift a little; look for the closest match.</p>
-
-<h2>Part B: the day-one settings (at the Aurora)</h2>
-<p>Open railway.com <b>in the Aurora's browser</b> → <b>Brea Factory</b> → <b>switchboard</b> → <span class="btn">Variables</span>.
-Add each one with <span class="btn">+ New Variable</span>. You type the name exactly as shown; the value comes from where the
-step says.</p>
-<ol class="steps">
-  <li><label><input type="checkbox"><span><code>DATABASE_URL</code> <span class="tag">Railway fills it in</span><br>
-    <b>What it's for:</b> the address of the Factory's own Postgres.<br>
-    <b>Where it comes from:</b> tap <span class="btn">Add Reference</span> (or <span class="btn">Add Variable Reference</span>)
-    → <b>Postgres</b> → <b>DATABASE_URL</b>. It shows as <code>${{Postgres.DATABASE_URL}}</code>, which is a pointer, not the
-    password. You never type the real value.</span></label></li>
-  <li><label><input type="checkbox"><span><code>ENVIRONMENT</code> <span class="tag">type one word</span><br>
-    <b>What it's for:</b> tells the Factory it's live, so your sign-in cookie only travels over https.<br>
-    <b>Value:</b> type <code>production</code>.</span></label></li>
-  <li><label><input type="checkbox"><span><code>PUBLIC_URL</code> <span class="tag">from Part A, step 5</span><br>
-    <b>What it's for:</b> the Factory's own address, used in links it sends you.<br>
-    <b>Value:</b> <code>https://</code> followed by the address you wrote down in Part A (no slash at the end).</span></label></li>
-  <li><label><input type="checkbox"><span><code>SESSION_SECRET</code> <span class="tag">random secret, made on the Aurora</span><br>
-    <b>What it's for:</b> signs your sign-in, so nobody can fake being you.<br>
-    <b>Where it comes from:</b> open <b>PowerShell</b> on the Aurora and run this one line. It prints one random line, only on
-    your screen, and saves it nowhere:
-    <pre><code>C:\Users\Danielle\Desktop\BREA_FACTORY\switchboard\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"</code></pre>
-    Copy that line into the value box, save, then close PowerShell.</span></label></li>
-  <li><label><input type="checkbox"><span><code>OWNER_PASSWORD_HASH</code> <span class="tag">made on the Aurora</span><br>
-    <b>What it's for:</b> your Factory sign-in password, stored only as a scrambled fingerprint. Railway never holds the
-    password itself.<br>
-    <b>Where it comes from:</b> in PowerShell on the Aurora, run:
+  <li><label><input type="checkbox"><span><b>Rename the project</b> (phone is fine).<br>
+    Open <b>resourceful-creation</b> → <span class="btn">Settings</span> → name → type <b>Brea Factory</b> → save.</span></label></li>
+  <li><label><input type="checkbox"><span><code>OWNER_PASSWORD_HASH</code>: your Factory sign-in password, stored only as a
+    scrambled fingerprint.<br>
+    In PowerShell on the Aurora, run:
     <pre><code>cd C:\Users\Danielle\Desktop\BREA_FACTORY\switchboard
 .venv\Scripts\python.exe tools\make_owner_hash.py</code></pre>
     <ul>
-      <li>It asks for a new password twice: at least 12 characters, and nothing shows as you type.</li>
-      <li>This is the password you'll sign into the Factory with, so keep it in your password manager.</li>
-      <li>It then prints <b>one line</b> under <code>OWNER_PASSWORD_HASH =</code>. Copy that line (not the password) into the
-        value box, save, and close PowerShell.</li>
+      <li>Type your new Factory password twice: at least 12 characters, and nothing shows as you type. Keep it in your
+        password manager.</li>
+      <li>It prints <b>one line</b> under <code>OWNER_PASSWORD_HASH =</code>. That line (not the password) is the
+        value.</li>
+      <li>Variables → <span class="btn">+ New Variable</span> → name <code>OWNER_PASSWORD_HASH</code> → paste the line →
+        save. Close PowerShell.</li>
     </ul></span></label></li>
-  <li><label><input type="checkbox"><span><code>AGENT_KEY_SHA256</code> <span class="tag">made on the Aurora, Part C</span><br>
-    <b>What it's for:</b> lets the Factory recognise your Aurora (and only your Aurora) when it connects. If it's empty,
-    every agent is refused.<br>
-    <b>Where it comes from:</b> Part C below.</span></label></li>
-</ol>
-
-<h2>Part C: the Aurora's agent key (you run it yourself)</h2>
-<ol class="steps">
-  <li><label><input type="checkbox"><span>In PowerShell on the Aurora, run:
+  <li><label><input type="checkbox"><span><code>AGENT_KEY_SHA256</code>: lets the Factory recognise your Aurora, and only your
+    Aurora.<br>
+    In PowerShell on the Aurora, run:
     <pre><code>cd C:\Users\Danielle\Desktop\BREA_FACTORY\aurora_agent
-.venv\Scripts\python.exe -I agent.py --make-key</code></pre></span></label></li>
-  <li><label><input type="checkbox"><span><b>What it does:</b>
+.venv\Scripts\python.exe -I agent.py --make-key</code></pre>
     <ul>
-      <li>It makes a brand-new random key and saves it in <code>aurora_agent\agent.key</code>, locked so only your Windows
-        account (and Windows itself) can open it.</li>
-      <li>The key is never shown, never sent, and never goes into git.</li>
-      <li>It prints only the key's <b>fingerprint</b> (SHA-256), under <code>Railway variable AGENT_KEY_SHA256 for the
-        switchboard =</code>. The fingerprint can't be turned back into the key.</li>
+      <li><b>What it does:</b> it makes a new random key and saves it in <code>aurora_agent\agent.key</code>, locked so only
+        your Windows account (and Windows itself) can open it. The key itself is never shown and never leaves the
+        Aurora.</li>
+      <li>It prints only the key's <b>fingerprint</b>, under <code>Railway variable AGENT_KEY_SHA256 for the switchboard
+        =</code>. The fingerprint can't be turned back into the key.</li>
+      <li>Variables → <span class="btn">+ New Variable</span> → name <code>AGENT_KEY_SHA256</code> → paste the fingerprint →
+        save. Close PowerShell.</li>
+      <li>If it says "A key already exists… Nothing changed", stop and tell Claude Code. Don't use
+        <code>--replace-key</code> on your own.</li>
     </ul></span></label></li>
-  <li><label><input type="checkbox"><span><b>Where the output goes:</b>
-    <ul>
-      <li><b>Railway:</b> copy the fingerprint line into the switchboard's <code>AGENT_KEY_SHA256</code> variable (Part B,
-        step 6), then save and close PowerShell.</li>
-      <li><b>The Aurora:</b> the key itself stays in <code>agent.key</code>. You don't copy it anywhere.</li>
-    </ul>
-    If it says "A key already exists… Nothing changed", stop and tell Claude Code. Don't use <code>--replace-key</code>
-    on your own.</span></label></li>
-  <li><label><input type="checkbox"><span>If Railway shows a bar like <span class="btn">Apply changes</span> or
-    <span class="btn">Deploy</span>, tap it. With no code connected yet, nothing starts. It only saves the six settings.</span></label></li>
 </ol>
-<p class="muted">Claude Code does the rest after "safe to go": it connects the code (the <code>switchboard</code> folder of BREA_FACTORY),
-writes the Aurora's agent address file (<code>agent_config.json</code>, which holds only the Factory's address, no secret),
-deploys, and checks that every switch is OFF. It asks you before starting the agent.</p>
+<p class="muted">If Railway shows a bar like <span class="btn">Apply changes</span> or <span class="btn">Deploy</span>, tap it. No
+code is connected yet, so nothing starts; it only saves the settings.</p>
+<p class="muted">After "safe to go", Claude Code connects the code (the <code>switchboard</code> folder of BREA_FACTORY), writes the
+Aurora's agent address file (<code>agent_config.json</code>, which holds the Factory's address only, no secret), deploys, and
+checks that every switch is OFF. It asks you before starting the agent.</p>
 
 <h2>Can wait (only when a switch goes on later)</h2>
-<p class="muted">Don't add these now. Each one is needed only when its switch is turned on, and it'll get its own checklist then.</p>
+<p class="muted">Don't add these now. Each one is needed only when its switch is turned on. The keys among them are <b>outside keys</b>, so
+they're yours to type in when that day comes, and each will get its own short checklist.</p>
 <table>
 <tr><th>Setting</th><th>Needed when</th><th>What it's for</th></tr>
 <tr><td><code>ANTHROPIC_API_KEY</code></td><td><code>ARCHITECT</code> on (Brea's brain and the Architect, Step 1, Dec 18)</td><td>Her
   thinking (Sonnet, Opus when you ask), under the $40 cap. It's copied from your Anthropic console.</td></tr>
-<tr><td><code>INTAKE_SECRET_BOSS_HQ</code></td><td><code>INTAKE</code> on</td><td>Checks lead copies from The BOSS. The same random
-  value goes into The BOSS's <code>FACTORY_INTAKE_SECRET</code>.</td></tr>
-<tr><td><code>INTAKE_SECRET_BREA_HQ</code></td><td><code>INTAKE</code> on</td><td>Checks lead copies from askbrea.com. The same value
-  goes into its <code>FACTORY_INTAKE_SECRET</code>.</td></tr>
-<tr><td><code>BREA3_ALERT_URL</code></td><td><code>ALERTS_TO_BREA</code> on</td><td>Brea 3's Factory doorway address (from the Brea 3
-  plug-in).</td></tr>
-<tr><td><code>FACTORY_TO_BREA3_SECRET</code></td><td><code>ALERTS_TO_BREA</code> on</td><td>Signs alerts to Brea 3. The same value goes
-  into Brea 3's <code>FACTORY_DOOR_SECRET</code>.</td></tr>
-<tr><td><code>BREA3_TO_FACTORY_SECRET</code></td><td><code>ALERTS_TO_BREA</code> on</td><td>Checks your decisions coming back from
-  Brea 3. The same value goes into Brea 3's <code>FACTORY_DECISION_SECRET</code>.</td></tr>
+<tr><td><code>BREA3_ALERT_URL</code></td><td><code>ALERTS_TO_BREA</code> on</td><td>Brea 3's Factory doorway address (from the
+  Brea 3 plug-in). It isn't a secret, so Claude Code sets it then.</td></tr>
 <tr><td>Any name ending <code>_PREVIOUS</code></td><td>Only during a key change</td><td>Holds the old value for a short while, so
   nothing breaks while both sides switch.</td></tr>
 <tr><td><code>DEEPGRAM_API_KEY</code>, <code>FISH_API_KEY</code>, <code>FISH_REFERENCE_ID</code></td><td><code>BREA_VOICE</code> on
@@ -180,11 +134,12 @@ deploys, and checks that every switch is OFF. It asks you before starting the ag
 </table>
 
 <div class="final">When all day-one settings are filled in, tell Claude Code: <b>safe to go</b>.</div>
-<p class="muted" style="text-align:center">The day-one settings are <code>DATABASE_URL</code>, <code>ENVIRONMENT</code>,
-<code>PUBLIC_URL</code>, <code>SESSION_SECRET</code>, <code>OWNER_PASSWORD_HASH</code> and <code>AGENT_KEY_SHA256</code>.</p>
+<p class="muted" style="text-align:center">Day one = the settings already set by Claude Code, plus your <code>OWNER_PASSWORD_HASH</code>
+and <code>AGENT_KEY_SHA256</code>.</p>
 <p class="muted">Read for this checklist (read-only, names only): <code>ENV_VARIABLES.md</code>, <code>app\config.py</code>,
 <code>app\main.py</code>, <code>railway.toml</code>, <code>tools\make_owner_hash.py</code>, <code>aurora_agent\agent.py</code> and
-<code>README.md</code>, plus <code>railway list</code> / <code>status</code>. No .env or key file was opened.</p>
+<code>README.md</code>, plus <code>railway list</code> / <code>status</code>. No .env or key file was opened. Railway set-up (Dec 13): <code>railway link</code>,
+<code>add</code>, <code>domain</code> and <code>variable set --stdin</code>; no deploy.</p>
 </main>
 <script>
   // Ticks are remembered on this device only (no network, no secrets).
