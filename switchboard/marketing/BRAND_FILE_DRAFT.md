@@ -1,72 +1,46 @@
-# BRAND FILE: DRAFT for Dee to confirm
+# BRAND FILE
 
-**Status: DRAFT (Factory Marketing wing, 2026-12-12).** No code reads this file. It stays a draft until Dee confirms each
-line. Then the confirmed lines move into the wing's own data.
+**Status (Factory Marketing wing, updated 2026-12-13 with Dee's answers):**
+- **The BOSS: CONFIRMED by Dee (Dec 13)**, except the lines still marked **CONFIRM**.
+- **Brea Executive: still a DRAFT.** It now follows the same look rules as The BOSS (Dee's points 2–5).
+- No code reads this file yet. The confirmed lines move into the wing's own data when the wing is built.
 
 How to read it:
-- **FOUND (source)** means read from that file or page on Dec 12. It still needs Dee's OK before the wing uses it.
-- **CONFIRM** means nobody has settled it yet. Dee decides.
+- **CONFIRMED** means Dee settled it on Dec 13.
+- **FOUND (source)** means read from that file or page. In The BOSS section, it's confirmed too unless the line says CONFIRM.
+- **CONFIRM** means it's still open. Dee decides.
 
 Order: The BOSS first, then Brea Executive.
 
 ---
 
-## CONFLICTS (Dee decides each one)
+## STILL OPEN (Dee decides each one)
 
-1. **What's live: the Factory's live list against the live sales site and MASTER_LIST.**
-   - The Factory's live list (`app\marketing_content.py`, LIVE_LIST) has every launch line ticked, so they count as live.
-   - The live sales site (www.theboss-app.com, read Dec 12) marks these **"Coming soon"**:
-     - Payroll prep;
-     - Marketing assistant;
-     - A morning briefing of your day;
-     - Contracting businesses: jobs, crews and site visits;
-     - Equipment rental;
-     - Brea books right in the conversation;
-     - Brea interviews for the job and sets up your BOSS.
-   - `BOSS_REBUILD\specs\MASTER_LIST.md` still has these as **After launch**:
-     - the morning briefing (line 72);
-     - contractors (line 344);
-     - equipment rental (line 346).
-   - MASTER_LIST is still marked "DRAFT for Dee to review". The Dec 5 note asking the BOSS rebuild lane to move those three
-     is still open.
-   - The Monday "Meet Brea" caption mentions all of them.
-   - **Dee:** which is right for posts today, the ticked list or the site's "Coming soon"?
-2. **Grid 1 (@thebossapp) captions that say it's out now.** These go against "Launching January 18":
-   - Post 1: "The BOSS is launching now."
-   - Post 5: "The BOSS is here."
-   - The tile artwork itself says "Launching now."
-   - `MARKETING_DOOR_SPEC.md` §6 says post 1 is already on Instagram, and that editing it is Dee's call.
-3. **The colour codes differ.**
-   - "Jet black":
-     - `#06060A` in `MARKETING_DOOR_SPEC.md` §3b;
-     - `#000000` on askbrea.com.
-   - The darker gold:
-     - `#90682B` in the door spec;
-     - `#A07A26` on askbrea.com.
-   - The other golds match: `#C6A258`, `#DFC274`, `#F0DA8D`.
-   - The old `BREA_BRANDING_KIT\Brea_Branding_Instructions.md` is a light theme (`#f8f7f7` background, charcoal text). That goes
-     against black and gold.
-   - **Dee:** pick one black and one dark gold, and say whether the old light-theme kit is retired.
-4. **Brea Executive's talk time and add-on are still marked "Draft" on the live askbrea.com.** All three are price lines:
-   - Essential, 5 hours a month;
-   - Executive, 12 hours a month;
-   - Extra talk time, 5 more hours for $19 USD / $27 CAD.
-   - Posts can't quote any of them until Dee confirms.
-5. **Brea Executive's launch wording.** There are three versions:
-   - askbrea.com says "Launching soon", with a countdown to Feb 15, 2027 at 9 AM Eastern (`BREA_EXECUTIVE_SITE\config.json`).
-   - Grid 2 says "Coming February 15".
-   - The Factory's brand voice says "Everything says Coming soon until it opens".
-6. **Prices.** No price differs between the sources found:
-   - The BOSS: `boss_settings.py` (customer lane HEAD `248a69f`, GitHub main `36933fc`), the live sales site and
-     `MARKETING_DOOR_SPEC.md` §3d all agree.
-   - Brea Executive: the only source is askbrea.com.
-   - **Still open:** the currency of The BOSS prices. The site shows "$195/mo" with no currency, while askbrea.com is USD by
-     default with a CAD switch.
-   - Also watch for mix-ups: $39 is The BOSS's Keep Your Business **and** Brea Executive's Essential.
+1. **The BOSS's USD prices.** The BOSS bills in **CAD** today. The Factory proposes fixed USD prices; see "Prices" below.
+2. **The "Now open" call to action** for posts from Jan 18; see "Launch wording" below.
+3. **The exact accent colour codes.** Dee named the colours. The codes below are the Factory's proposal.
+4. **Heading font in posts.** The live theboss-app.com uses **Tenor Sans** for headings and DM Sans for text, with no Cinzel.
+   The launch grids and the door spec use **Cinzel** for headings. Dee says "same fonts everywhere": which heading font?
+5. **Other accounts** (Facebook, TikTok and so on), and the **final hashtag set**.
+6. **Brea Executive** stays a draft. Its open items are in its own section:
+   - the handle;
+   - the launch words;
+   - the "Draft" talk time and add-on prices;
+   - where its feature list comes from;
+   - its mood tags and posting slot.
+
+Settled on Dec 13, and no longer open:
+- what's live (all seven are launch features);
+- the colours (each brand's own live site);
+- the old light kit (it's the light look);
+- reels against 4:5;
+- the mood tags;
+- what posts say after launch;
+- The BOSS's billing currency.
 
 ---
 
-## THE BOSS
+## THE BOSS (CONFIRMED, Dec 13)
 
 ### Name, handle, website
 - Name: **The BOSS** (Business Operations & Service Suite). FOUND (live site header; Grid 1).
@@ -75,99 +49,182 @@ Order: The BOSS first, then Brea Executive.
 - Website: **theboss-app.com** (`https://www.theboss-app.com`). FOUND (`boss_settings.py` SITE_URL; live site).
 - Other accounts (Facebook, TikTok and so on): CONFIRM.
 
-### Look
-- The BOSS logo: `Desktop\BREA_BRANDING_KIT\The_Boss_Logo_OFFICIAL.png`. Shrink only; never redraw; no glow. FOUND
-  (`MARKETING_DOOR_SPEC.md` §3b; `SOCIAL_LAUNCH\README.md`).
-- Brea's gold signature: `Desktop\BREA_BRANDING_KIT\Brea_Logo_Gold_OFFICIAL.png`, also `brand\brea-logo-gold.png` / `.webp`.
-  FOUND (same sources).
-- Jet black: `#06060A` (door spec) or `#000000` (askbrea.com). CONFIRM (Conflict 3).
-- Metallic gold, the one gold, never a new gold: `#C6A258` core, `#DFC274`, `#F0DA8D` highlight, plus a dark gold
-  (`#90682B` or `#A07A26`), as a metal gradient. FOUND (door spec §3b; askbrea.com). The dark gold is CONFIRM.
-- Cream: `#FAF7F1`. FOUND (door spec §3b).
-- Never brown. FOUND (Dee's design rule, Nov 4; door spec §3b).
-- Fonts: **Cinzel** for headings, **Tenor Sans** for body, **DM Sans** for small interface text. FOUND (door spec §3b;
-  `SOCIAL_ROOM_SPEC.md` §6; the Grid fonts).
-- Feed size: **4:5 (1080×1350)** for new posts. FOUND (`SOCIAL_ROOM_SPEC.md` Q7).
-- Reels: **9:16**. FOUND (door spec §3b; the avatar clips note). Whether reels stay 9:16 under the "4:5" rule: CONFIRM.
-- The 3:4 launch grid stays as posted. FOUND (Q7).
-- Brea's look: the final approved look (black stage, ponytail, gold earrings). No AI-made pictures of Brea or of people.
-  Minimal text on pictures. FOUND (door spec §3b).
+### Look (CONFIRMED, Dee's points 2–5)
+- **Logo:** `Desktop\BREA_BRANDING_KIT\The_Boss_Logo_OFFICIAL.png`. Shrink only; never redraw; no glow. Same logo everywhere.
+- **Brea's gold signature:** `Desktop\BREA_BRANDING_KIT\Brea_Logo_Gold_OFFICIAL.png`, also `brand\brea-logo-gold.png` / `.webp`.
+- **Colours: the exact colours from The BOSS's own live site.** These were read from the `:root` of www.theboss-app.com on
+  Dec 13:
+
+  | Use | Colour | Site variable |
+  |---|---|---|
+  | Night (the black) | `#06060A` | `--night` |
+  | Night, second shade | `#0D0E16` | `--night-2` |
+  | Gold core | `#C6A258` | `--gold` |
+  | Gold mid | `#DFC274` | `--gold-mid` |
+  | Gold highlight | `#F0DA8D` | `--gold-hi` |
+  | Gold spark | `#FDFCDB` | `--gold-spark` |
+  | Deep gold | `#90682B` | `--gold-deep` |
+  | Paper (white) | `#FFFFFF` | `--paper` |
+  | Ink (text on light) | `#1B1A17` | `--ink` |
+  | Muted text | `#6D685F` | `--muted` |
+  | Hairline | `#ECE6DA` | `--line` |
+  | Cream | `#FAF7F1` | `--cream` |
+
+  - Gold is always the site's metal gradient: `#90682B → #C6A258 → #F0DA8D → #DFC274 → #C6A258 → #90682B`.
+  - Never a new gold, and never brown.
+- **Two looks:**
+  - **LIGHT:** clean white (`#FFFFFF`, or cream `#FAF7F1`), ink text, with black and gold accents.
+  - **DARK:** night `#06060A` or night-2 `#0D0E16`, with gold.
+  - The older light kit (`BREA_BRANDING_KIT\Brea_Branding_Instructions.md`) is **not retired**: it becomes the light look.
+    Where its colour codes differ from the live site, the live site wins (point 2).
+- **Feed mix:**
+  - Most posts use the light look.
+  - About **one dark post a week**, as a splash of contrast.
+  - The look also fits the business type the post is talking to.
+- **Accent colour per business type,** on top of the base look. The logo and fonts don't change.
+
+  | Business type | Accent | Proposed code (CONFIRM) |
+  |---|---|---|
+  | Spas and wellness | Soft sage green | `#A3B18A` |
+  | Lash, nails and beauty | Blush pink | `#C48B84` (the blush the live site already uses in its two-business demo) |
+  | Contractors, rentals and barbershops | Steel grey / slate | `#5E6B78` |
+  | Medical clinics and med spas | Clean white | `#FFFFFF` (with more white space and thin gold lines) |
+
+- **Fonts:** the same everywhere. Body **Tenor Sans**, small interface text **DM Sans**. Headings: **Cinzel** (grids, door spec)
+  or **Tenor Sans** (live site): CONFIRM (Still open 4).
+- **Formats:**
+  - **Brea videos go out as tall reels (9:16).**
+  - **Photo and card posts stay 4:5 (1080×1350).**
+  - Words on a video stay **in the centre**, so they still look right cropped in the grid.
+  - The 3:4 launch grid stays as posted.
+- **Brea's look:** the final approved look (black stage, ponytail, gold earrings). No AI-made pictures of Brea or of
+  people. Minimal text on pictures. FOUND (door spec §3b).
 
 ### Brea's voice
-- Personality and jokes first, features second. Many posts are built around a joke or a real moment. FOUND (Dee's rule;
-  `NOTE_FOR_AVATAR_MARKETING_CLIPS.md`).
+- **Personality first, features second.** Many posts are built around a joke or a real moment.
+- **Mood tags (CONFIRMED):** one per post, mixed across the week:
+  - **Funny**
+  - **Hype**
+  - **Real talk**
+  - **How-to**
+  - **Calm**
+  - **Behind the scenes**
+
+  These replace the earlier proposal (`playful`, `bubbly`, `cheeky`, `warm`, `confident`).
 - Example tone: *"Your phone's buzzing at midnight? Relax, that's my job."* FOUND (the avatar clips note).
 - The voice: "Warm and confident, for owners of service businesses. Your whole business, beautifully run." FOUND
   (`marketing_content.py`; door spec §3b).
-- Never name a competitor; compare with "most systems" only. FOUND (door spec §3b; the live site's "Most systems" note).
-- Proposed mood tags: `playful`, `bubbly`, `cheeky`, `warm`, `confident`, one per post or video. FOUND (the avatar clips
-  note). Using them for The BOSS: CONFIRM.
-- Every video is its own short original Brea take (about 8–30 s), used whole and never chopped. FOUND (the avatar clips
-  note; the wing's video rule).
+- Never name a competitor; compare with "most systems" only. FOUND.
+- Every video is its own short original Brea take (about 8–30 s), used whole and never chopped. FOUND.
 
-### Launch facts (exact wording)
-- Before launch: **"Launching January 18"**. FOUND (Dee, Dec 12 correction; matches `boss_settings.py` LAUNCH_LABEL
-  "January 18, 2027" and the live site "Launching January 18, 2027 — be first in line").
-- Never say before then: "now live", "available now", "launching now", "is here", "sign up today and start". FOUND
+### Launch features (CONFIRMED)
+- **All seven features the live site marks "Coming soon" are launch features for Jan 18.** Posts may talk about them freely:
+  1. payroll prep;
+  2. the marketing assistant;
+  3. the morning briefing;
+  4. contractor businesses (jobs, crews and site visits);
+  5. equipment rental;
+  6. booking right in the chat;
+  7. Brea's set-up interview.
+- Describe the **full BOSS at launch** as one product, not feature-by-feature releases.
+- The Factory's live list (`app\marketing_content.py` LIVE_LIST) already ticks all of them, so it matches Dee's answer.
+- The live site's "Coming soon" labels and MASTER_LIST's "After launch" lines belong to the BOSS rebuild lane. A note asks
+  that lane to change them (`EMPIRE_COMMAND\handoffs\NOTE_FOR_BOSS_REBUILD_FROM_FACTORY_MARKETING_2026-12-13.md`). The
+  Factory doesn't edit BOSS files.
+
+### Launch wording (CONFIRMED: it follows the calendar)
+
+| Dates | Posts say |
+|---|---|
+| Until **Jan 11** | **"Launching January 18"** |
+| **Jan 12–16** | A countdown, **"N days to go"**, counted to Jan 18 (Jan 12 = 6 days, Jan 13 = 5 days … Jan 16 = 2 days) |
+| **Jan 17** | **"Tomorrow"** |
+| From **Jan 18** | **"Now open"**, plus a call to action |
+
+- **The call to action: CONFIRM.** The Factory proposes **"Now open. Your first 30 days are free at theboss-app.com."**
+  - A free start does exist. The live site says "your first 30 days free, then $50 a month for 60 days", and "A card on
+    file starts the trial". `boss_settings.py` LAUNCH_OFFER says the same.
+  - If Dee prefers not to name the offer, the fallback is **"Now open at theboss-app.com."**
+- **Every post checks today's date twice:** when it's written, and again right before it posts. If the wording no longer
+  fits the date, the post is held and rewritten.
+- Never say before Jan 18: "now live", "available now", "launching now", "is here", "sign up today and start". FOUND
   (door spec §3d).
-- Trials: "A card on file starts the trial. Trials open January 18, 2027." FOUND (live site).
-- Launch offer: "your first 30 days free, then $50 a month for 60 days." FOUND (live site; `boss_settings.py`
-  LAUNCH_OFFER).
-- Describe the **full BOSS at launch** as one product, not feature-by-feature releases. FOUND (Dee's rule; door spec
-  §3a).
-- From launch: the site and Brea flip to "Now live" automatically at `LAUNCH_AT` (customer lane `248a69f`). FOUND. What
-  posts say after launch: CONFIRM.
+- The site and Brea flip to "Now live" automatically at `LAUNCH_AT` (customer lane `248a69f`). FOUND.
 
-### Prices (as found)
+### Prices (CONFIRMED rule: always show the currency)
+- **Every price shows its currency.**
+- Prices are given in **both CAD and USD, as fixed prices** (like Brea Executive), never live-converted.
+- **The BOSS bills in CAD today.** Read-only on Dec 13: `boss_settings.py` `BILLING_CURRENCY = "cad"`, in the customer
+  lane (`248a69f`) and on GitHub main (`36933fc`).
+- The USD column is the Factory's **proposal (CONFIRM)**:
+  - It uses about the same CAD-to-USD step as Brea Executive's own fixed prices ($55 CAD ↔ $39 USD, $99 ↔ $69,
+    $199 ↔ $139).
+  - Each price is rounded to a clean "…9" or "…5".
+- **Until Dee confirms the USD prices, posts show the CAD price only**, labelled CAD.
 
-| Line | Price | Source |
+| Line | CAD (bills today) | USD (proposed, CONFIRM) |
 |---|---|---|
-| Solo (just you) | $195/mo | FOUND: `boss_settings.py` TIERS; live site |
-| Team (up to 3 people) | $249/mo | FOUND: same |
-| Studio (up to 6 people) | $315/mo | FOUND: same |
-| Empire (7 or more) | $315/mo + $15 per person from the 7th | FOUND: same |
-| Launch offer | 30 days free, then $50/mo for 60 days | FOUND: `boss_settings.py` LAUNCH_OFFER; live site |
-| Keep Your Business | $39/mo | FOUND: `boss_settings.py` KEEP_YOUR_BUSINESS; live site |
-| Add-ons (rentals, shipping) | "priced separately" | FOUND: live site |
+| Solo (just you) | $195 CAD / month | **$139 USD / month** |
+| Team (up to 3 people) | $249 CAD / month | $179 USD / month |
+| Studio (up to 6 people) | $315 CAD / month | $219 USD / month |
+| Empire (7 or more), each person from the 7th | + $15 CAD | + $11 USD |
+| Launch offer | 30 days free, then $50 CAD / month for 60 days | 30 days free, then $35 USD / month for 60 days |
+| Keep Your Business | $39 CAD / month | $29 USD / month |
+| Add-ons (rentals, shipping) | "priced separately" | "priced separately" |
 
-- Tier names are placeholders in `boss_settings.py`. FOUND.
-- Currency: CONFIRM (Conflict 6).
-- Whether posts may quote prices at all: CONFIRM.
+- The CAD prices are FOUND in `boss_settings.py` TIERS / LAUNCH_OFFER / KEEP_YOUR_BUSINESS and on the live site.
+- Tier names are still placeholders in `boss_settings.py`. FOUND.
+- Watch for mix-ups. $39 is The BOSS's Keep Your Business (**CAD**) **and** Brea Executive's Essential (**USD**). Showing
+  the currency every time settles that.
 
 ### Feature list
-- **Pointer, not a copy:** the Factory's live list, `BREA_FACTORY\switchboard\app\marketing_content.py` LIVE_LIST. In the
-  running wing, the Live list wall decides: ticked = live, unticked = the post must say "Coming soon". FOUND (Dee, Dec 5).
-- It was drafted from `BOSS_REBUILD\specs\MASTER_LIST.md` "At launch" lines. Later it comes from the BOSS supply door
-  (`MARKETING_DOOR_SPEC.md`, deferred). FOUND.
-- See Conflict 1 before trusting the ticks.
+- **Pointer, not a copy:** the Factory's live list, `BREA_FACTORY\switchboard\app\marketing_content.py` LIVE_LIST.
+  - In the running wing, the Live list wall decides: ticked = live, unticked = the post must say "Coming soon". FOUND
+    (Dee, Dec 5).
+  - All seven launch features above are ticked.
 
-### Never say
-- Real client, staff or business names: posts use made-up demo names only.
+### Never say (CONFIRMED)
+- **No fake reviews and no made-up customer quotes.**
+- **No real client names.** Posts use made-up demo names only.
   - Blocked: the list in `marketing_content.py` BLOCKED_NAMES, plus Vali and Modern Touch (door spec §3c, not yet in the
     Factory list).
-  - Screens: only from the Demo and Demo Rentals businesses.
-  - FOUND.
-- Competitor names. FOUND.
-- Anything not on the live list, unless the post says "Coming soon". FOUND.
-- Anything unconfirmed:
-  - every CONFIRM line in this file;
-  - the "Draft" items;
-  - prices that aren't settled.
-  - FOUND (Dee's rule).
+  - Screens come only from the Demo and Demo Rentals businesses.
+- Competitor names.
+- Launch words that don't match today's date (see "Launch wording").
+- A price without its currency, or a USD price before Dee confirms it.
 - Any phone number or email that isn't on the made-up list. FOUND (door spec §3c).
 
 ### Posting
 - One post a day at **7 PM Toronto**. FOUND (`SOCIAL_ROOM_SPEC.md` Q3; `app\marketing.py` POST_HOUR = 19).
-- **Buffer** first, for our own account. Official Instagram later, for clients. FOUND (Q4). In the Factory, Buffer
-  sending is not built and `MARKETING_BUFFER` is OFF.
+- **Buffer** first, for our own account. Official Instagram later, for clients. FOUND (Q4). In the Factory, Buffer sending
+  is not built and `MARKETING_BUFFER` is OFF.
 - No approval, no post: Dee taps Approve on the exact version she saw. FOUND (spec §5; `app\marketing.py`).
 - Limits: 2,200 characters and 30 hashtags. FOUND (spec §6).
-- Hashtags today: #TheBOSS #SalonOwner #LashBusiness #SpaOwner #SmallBusiness #BeautyBusiness. FOUND
-  (`marketing_content.py` TAGS). Final set: CONFIRM.
+- Hashtags today: #TheBOSS #SalonOwner #LashBusiness #SpaOwner #SmallBusiness #BeautyBusiness. FOUND. Final set: CONFIRM.
+
+### Launch grid (Grid 1, @thebossapp): wording to change
+These say the BOSS is out now. Each changes to **"Launching January 18"**. The images are **not edited yet**.
+
+| Where | Says now | Changes to |
+|---|---|---|
+| Post 1 caption (`GRID_1_THE_BOSS\post1_bottom-right.jpg`) | "The BOSS is launching now." | "The BOSS is launching January 18." |
+| **Post 1 tile artwork** (bottom-right tile, line under theboss-app.com) | "Launching now." | "Launching January 18." |
+| Post 5 caption (`post5_top-middle.jpg`) | "The BOSS is here." | "The BOSS is launching January 18." |
+
+- The same words also sit in the grid's files:
+  - `captions_and_order.txt` (and the old `v1`–`v4` copies);
+  - `README.md` (lines 9, 13 and 17);
+  - `REVIEW.html`;
+  - `_build\captions.py`, `make_docs.py`, `fix_readme.py` and `build.py` (two "Launching now." lines);
+  - `_build\GRID_1_THE_BOSS.html`.
+- **Worth a look, not on the list:** Post 2 says "She's ready to help run your business." It doesn't say it's out now, but
+  it reads close to it.
+- `MARKETING_DOOR_SPEC.md` §6 says Post 1 is already on Instagram. Changing the posted caption or tile is Dee's call.
+- Grid 2 (Brea Executive) says "Coming February 15" throughout. No change.
 
 ---
 
-## BREA EXECUTIVE
+## BREA EXECUTIVE (still a DRAFT)
 
 ### Name, handle, website
 - Name: **Brea Executive** (Brea, "your personal executive assistant"). FOUND (askbrea.com; Grid 2).
@@ -176,54 +233,67 @@ Order: The BOSS first, then Brea Executive.
   - `SOCIAL_LAUNCH` has no handle for Grid 2.
 - Posts after @thebossapp. FOUND (Dee's rule). The brand is set up but not active in the Factory. FOUND
   (`marketing_content.py`).
-- Website: **askbrea.com**. FOUND (askbrea.com; Grid 2). Public since Nov 27. FOUND (EMPIRE_MAP, Brea Executive section).
+- Website: **askbrea.com**, public since Nov 27. FOUND.
 
-### Look
-- Logo: Brea's gold signature, `Desktop\BREA_BRANDING_KIT\Brea_Logo_Gold_OFFICIAL.png`, shrink only. FOUND
-  (`SOCIAL_LAUNCH\README.md`). Its split across two tiles in Grid 2 was approved by Dee. FOUND.
+### Look (Dee's points 2–5 apply here too)
+- **Logo:** Brea's gold signature, `Desktop\BREA_BRANDING_KIT\Brea_Logo_Gold_OFFICIAL.png`, shrink only. FOUND. Its split
+  across two tiles in Grid 2 was approved by Dee. FOUND.
 - Older logos `_ASK BREA Logo.png` / `_ASK BREA Logo2.png`: still in use or retired? CONFIRM.
-- Jet black: `#000000` (askbrea.com) or `#06060A`. CONFIRM (Conflict 3).
-- Metallic gold: `#C6A258` core, `#DFC274`, `#F0DA8D` highlight, `#A07A26` dark. FOUND (askbrea.com style variables).
-- Fonts:
-  - Cinzel and Tenor Sans: FOUND (`SOCIAL_LAUNCH\README.md`: "from the Brea Executive site").
-  - Blesta Script, only as the signature, never for text: FOUND (old branding kit instructions).
-- Feed size 4:5 for new posts, the same rule as The BOSS. CONFIRM for this brand.
-- Brea's look: "she wears her white dress and gold hoops". FOUND (askbrea.com "More looks coming").
-  - The Brea Executive video look against The BOSS's final approved look (black stage, ponytail, gold earrings): CONFIRM.
+- **Colours: the exact colours from askbrea.com.** These were read from `css/site.css` on Dec 13:
+
+  | Use | Dark look (`:root`) | Light look (`.light`) |
+  |---|---|---|
+  | Background | `#000000` | `#FFFFFF` (cream sections `#F8F7F4`) |
+  | Text | `#FFFFFF` | `#1B1A17` |
+  | Muted text | white at 60% | `#6D685F` |
+  | Hairline | gold at 28% | `#E6DFD1` |
+  | Gold | `#DFC274`, highlight `#F0DA8D`, core `#C6A258` | `#A07A26` (a deeper gold for small text; never brown) |
+  | Gold gradient | `#DFC274 → #C6A258 → #F0DA8D → #C6A258 → #DFC274` | `#B08A38 → #C6A258 → #A9842F → #CDA853 → #B08A38` |
+
+- **Two looks:**
+  - **LIGHT:** clean white with black and gold accents. The older light Ask Brea kit becomes this look; the live site's codes
+    win where they differ.
+  - **DARK:** black with gold.
+- **Feed mix:** mostly light, about one dark post a week, and the look fits the business type the post talks to.
+- **Accent per business type:** the same table as The BOSS (sage, blush, slate, clean white). Codes: CONFIRM.
+- **Fonts:**
+  - **Cinzel** for titles (askbrea.com `--title`) and **Tenor Sans** for text. FOUND.
+  - **Blesta Script** only as the signature, never for text. FOUND (old branding kit instructions).
+- **Formats:** the same as The BOSS. Tall reels (9:16) with the words centred, and photo/card posts at 4:5.
+- Brea's look: "she wears her white dress and gold hoops". FOUND (askbrea.com "More looks coming"). Against The BOSS's final
+  approved look (black stage, ponytail, gold earrings): CONFIRM.
 
 ### Brea's voice
-- "Your executive best friend. Playful but polished." FOUND (`marketing_content.py`; Grid 2 "Meet Brea. Your executive
-  best friend.").
+- "Your executive best friend. Playful but polished." FOUND (`marketing_content.py`; Grid 2).
 - Straight talk by default: the verdict first, no fluff. Her personality is yours to shape. FOUND (askbrea.com).
-- She always says she's an AI executive assistant. She is not a therapist ("a great listener, not a therapist"). FOUND
-  (askbrea.com FAQ).
+- She always says she's an AI executive assistant. She is not a therapist. FOUND (askbrea.com FAQ).
 - Personality and jokes first, features second. FOUND (Dee's rule).
-- Proposed mood tags: `playful`, `bubbly`, `cheeky`, `warm`, `confident`. CONFIRM (proposed; possibly add `polished`).
+- Mood tags: use The BOSS's six (Funny, Hype, Real talk, How-to, Calm, Behind the scenes)? CONFIRM.
 
 ### Launch facts (exact wording)
 - The date: **Monday, February 15, 2027 at 9 AM Eastern**. FOUND (`BREA_EXECUTIVE_SITE\config.json` launch_words).
-- The words posts use before launch ("Launching soon", "Coming February 15" or "Launching February 15"): **CONFIRM**
-  (Conflict 5).
+- The words posts use before launch: **CONFIRM**. There are three versions today:
+  - askbrea.com says "Launching soon", with a countdown;
+  - Grid 2 says "Coming February 15";
+  - the Factory's brand voice says "Coming soon until it opens".
 - Founding offer: "Reserve free now: just your name and email, no card. At launch, activate within 14 days to get the
   founding price, and keep it as long as your subscription stays active." FOUND (askbrea.com FAQ).
-- "Free. Name and email, no card. Limited time." FOUND (askbrea.com).
-- The Elite plan and Brea's MetaHuman face on her own Brea device: "Coming soon". FOUND (askbrea.com).
+- The Elite plan and Brea's MetaHuman face on her own Brea device: "Coming soon". FOUND.
 
-### Prices (as found)
+### Prices (as found; fixed CAD and USD already)
 
 | Line | USD | CAD | Source |
 |---|---|---|---|
-| Essential | $39 / month | $55 | FOUND: askbrea.com (`BREA_EXECUTIVE_SITE\site\index.html`) |
+| Essential | $39 / month | $55 | FOUND: askbrea.com |
 | Essential talk time | 5 hours a month | | FOUND, marked **Draft** on the site: CONFIRM |
-| Executive (founding price) | $69 / month | $99 | FOUND: same |
-| Executive (regular, after the founding offer) | $139 / month | $199 | FOUND: same |
+| Executive (founding price) | $69 / month | $99 | FOUND |
+| Executive (regular, after the founding offer) | $139 / month | $199 | FOUND |
 | Executive talk time | 12 hours a month | | FOUND, marked **Draft**: CONFIRM |
-| Elite | Coming soon | | FOUND: same |
+| Elite | Coming soon | | FOUND |
 | Extra talk time, 5 more hours | $19 USD | $27 CAD | FOUND, marked **Draft**: CONFIRM |
 
 - "Plus applicable tax. Typing never uses talk time." FOUND.
-- Visitors on the site get 10 minutes of talk time, refilling every 3 hours. FOUND (`config.json` talk). That is a site
-  demo allowance, not a plan.
+- Visitors on the site get 10 minutes of talk time, refilling every 3 hours. That is a site demo allowance, not a plan.
 
 ### Feature list
 - **No live-features list exists for Brea Executive yet.** CONFIRM:
@@ -232,26 +302,31 @@ Order: The BOSS first, then Brea Executive.
 - Until then, Brea Executive posts can't make feature claims. The brand stays inactive in the Factory.
 
 ### Never say
-- Real names: the same blocked list and made-up names only as The BOSS. FOUND.
+- No fake reviews, made-up customer quotes or real names. Made-up demo names only (the same rule as The BOSS).
 - That she's human, a therapist or a counsellor. FOUND (askbrea.com FAQ).
-- The talk-time hours or the $19 add-on while they're marked Draft. FOUND (Conflict 4).
-- Anything unconfirmed in this file. FOUND (Dee's rule).
+- The talk-time hours or the $19 add-on while they're marked Draft.
+- A price without its currency.
+- Anything unconfirmed in this file.
 
 ### Posting
 - One a day at 7 PM Toronto, through Buffer, after @thebossapp. CONFIRM:
   - whether Brea Executive gets its own daily slot;
   - whether the rule covers both accounts.
-- No approval, no post, as for The BOSS. FOUND.
+- No approval, no post, as for The BOSS.
 
 ---
 
-*Sources read Dec 12, all read-only:*
-- the customer lane's `SOCIAL_ROOM_SPEC.md`, `MARKETING_DOOR_SPEC.md`, `NOTE_FOR_BREA3_MARKETING_REVIEW.md` and
-  `NOTE_FOR_AVATAR_MARKETING_CLIPS.md`;
-- `boss_settings.py`;
-- `BOSS_REBUILD\specs\MASTER_LIST.md`;
-- www.theboss-app.com;
-- askbrea.com and `BREA_EXECUTIVE_SITE\config.json` / `site\index.html`;
-- `SOCIAL_LAUNCH\README.md`;
-- `BREA_BRANDING_KIT`;
-- the Factory's `marketing_content.py` / `marketing.py` (d4bff47).
+*Sources, all read-only:*
+- Dec 12:
+  - the customer lane's `SOCIAL_ROOM_SPEC.md`, `MARKETING_DOOR_SPEC.md`, `NOTE_FOR_BREA3_MARKETING_REVIEW.md` and
+    `NOTE_FOR_AVATAR_MARKETING_CLIPS.md`;
+  - `BOSS_REBUILD\specs\MASTER_LIST.md`;
+  - `BREA_EXECUTIVE_SITE\config.json` / `site\index.html`;
+  - `BREA_BRANDING_KIT`;
+  - the Factory's `marketing_content.py` / `marketing.py`.
+- Dec 13:
+  - www.theboss-app.com (`:root` colours);
+  - askbrea.com `css/site.css` (`:root` and `.light`);
+  - `boss_settings.py` (`BILLING_CURRENCY`, customer lane `248a69f` and GitHub `36933fc`);
+  - `SOCIAL_LAUNCH` (captions, README, REVIEW.html, `_build`).
+- Dee's answers: Dec 13 (`EMPIRE_COMMAND\decisions\DECISION_LOG.md`, "Cross-lane — 2026-12-13", item 11).
