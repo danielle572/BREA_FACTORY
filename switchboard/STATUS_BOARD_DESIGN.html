@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status board + Brea widget: design (Factory, Dec 12)</title>
+<style>
+  :root { --bg:#06060A; --panel:#111116; --line:#2a2720; --text:#F3EEE3; --muted:#a39d90; --gold:#C6A258; --gold-hi:#F0DA8D; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 "Tenor Sans", "DM Sans", system-ui, sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 60px; }
+  h1, h2 { font-family:Cinzel, Georgia, serif; color:var(--gold-hi); font-weight:600; letter-spacing:.02em; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  h2 { font-size:20px; margin:36px 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:16px; color:var(--gold); margin:20px 0 6px; }
+  p, li { color:var(--text); }
+  .muted { color:var(--muted); }
+  .tag { display:inline-block; border:1px solid var(--gold); color:var(--gold); border-radius:999px; padding:1px 10px; font-size:13px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin:12px 0; }
+  .plain { border-color:var(--gold); }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--gold); font-weight:600; }
+  code { font-family:ui-monospace, Consolas, monospace; font-size:13px; color:var(--gold-hi); }
+  .bar { height:10px; border-radius:6px; background:#26231c; overflow:hidden; margin:6px 0 2px; }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,#90682B,#C6A258,#F0DA8D); }
+  .phone { width:300px; border:1px solid var(--line); border-radius:26px; padding:16px; background:#0c0c10; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0; font-size:13.5px; }
+  .card b { color:var(--gold-hi); }
+  .row { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  svg text { font-family:"Tenor Sans", system-ui, sans-serif; }
+  ol li, ul li { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Status board + Brea widget</h1>
+<p class="muted">Design only, Factory lane, Dec 12, 2026. Nothing is built. New switch <code>STATUS_BOARD</code>, born OFF. Waiting for Dee's OK.</p>
+
+<div class="box plain">
+<h3 style="margin-top:4px">In plain English</h3>
+<ul>
+  <li>Every 15 minutes, and whenever you tap <b>Refresh</b>, the Factory's helper on the Aurora looks at each lane on the
+    map. It only reads; it changes nothing. It looks at:
+    <ul>
+      <li>the newest commits;</li>
+      <li>the newest handoff note;</li>
+      <li>what isn't committed or pushed;</li>
+      <li>which Claude Code chats are open, and what each one last said.</li>
+    </ul>
+  </li>
+  <li>It never opens <code>.env</code> or key files. It hides anything that looks like a key, token or password before
+    anything leaves the Aurora.</li>
+  <li>On your phone you get <b>one card per lane</b>:
+    <ul>
+      <li>what it's working on;</li>
+      <li>what's done;</li>
+      <li>what's waiting on you;</li>
+      <li>when it was last checked.</li>
+    </ul>
+  </li>
+  <li>The progress bar counts only from the lane's <b>own real checklist</b>, and only items proven live count. A lane with
+    no checklist says "no checklist yet".</li>
+  <li><b>Brea's card:</b> your Brea app gets a small card with a bar per lane. Tapping it opens this board, and a separate
+    button opens the Factory. Morning and evening, Brea tells you where everything stands and what's waiting on you.</li>
+  <li><b>Limit:</b> it only sees what's on the Aurora. A decision made in a chat shows up once that lane writes it down.</li>
+</ul>
+</div>
+
+<h2>1. The picture</h2>
+<svg viewBox="0 0 940 330" width="100%" role="img" aria-label="Aurora agent reads lanes, sends status to the Factory; the Factory shows the board and sends a summary to Brea 3; Brea's card links back to the Factory">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C6A258"/></marker></defs>
+  <g fill="#111116" stroke="#C6A258" stroke-width="1.4">
+    <rect x="10" y="20" width="250" height="140" rx="14"/>
+    <rect x="345" y="20" width="250" height="140" rx="14"/>
+    <rect x="680" y="20" width="250" height="140" rx="14"/>
+    <rect x="345" y="220" width="250" height="90" rx="14"/>
+    <rect x="680" y="220" width="250" height="90" rx="14"/>
+  </g>
+  <g fill="#F0DA8D" font-size="16"><text x="24" y="46">Aurora (your PC)</text><text x="359" y="46">Factory (Railway)</text><text x="694" y="46">Brea 3 (your Brea app)</text>
+    <text x="359" y="246">Your phone: Status board</text><text x="694" y="246">Morning + evening briefing</text></g>
+  <g fill="#F3EEE3" font-size="13">
+    <text x="24" y="70">Factory agent, read-only:</text><text x="24" y="90">each lane's git, handoffs,</text><text x="24" y="110">checklist, open chats.</text><text x="24" y="130">Hides keys before sending.</text><text x="24" y="150">Every 15 min + Refresh.</text>
+    <text x="359" y="70">Status board room</text><text x="359" y="90">(switch STATUS_BOARD, OFF).</text><text x="359" y="110">Keeps the last reading.</text><text x="359" y="130">Makes the short summary.</text><text x="359" y="150">Needs Step 0 (online).</text>
+    <text x="694" y="70">Receiver (not built yet)</text><text x="694" y="90">Card: a bar per lane</text><text x="694" y="110">Tap card → Status board</text><text x="694" y="130">"Open the Factory" button</text><text x="694" y="150">Briefing lines</text>
+    <text x="359" y="272">One card per lane, the bars,</text><text x="359" y="292">and what's waiting on you.</text>
+    <text x="694" y="272">"BOSS 9 of 12 live, 3 waiting</text><text x="694" y="292">on you…"</text>
+  </g>
+  <g stroke="#C6A258" stroke-width="1.6" fill="none">
+    <path d="M260,90 H345" marker-end="url(#a)"/>
+    <path d="M595,90 H680" marker-end="url(#a)"/>
+    <path d="M470,160 V220" marker-end="url(#a)"/>
+    <path d="M805,160 V220" marker-end="url(#a)"/>
+    <path d="M700,150 C620,200 600,200 595,250" marker-end="url(#a)" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#a39d90" font-size="12"><text x="268" y="80">agent link (exists)</text><text x="603" y="80">signed summary</text><text x="603" y="190">tap = link back</text></g>
+</svg>
+
+<h2>2. Where each progress bar counts from (found read-only, Dec 12)</h2>
+<p class="muted">The rule: done = proven live. Every bar comes from one named file, with one named counting rule, and nothing
+is guessed. The lane list comes from <code>EMPIRE_MAP.md</code> (each "### lane" heading and its <b>Folder</b> line).</p>
+<table>
+<tr><th>Lane</th><th>File the bar counts from</th><th>Counting rule (as the file itself marks it)</th><th>Today</th></tr>
+<tr><td>BOSS rebuild</td><td><code>BOSS_REBUILD\specs\GAP_BUILD_PROGRESS.md</code>, table "The order" (areas 0–11). Second bar:
+  <code>specs\GAP_LIST.md</code> §18 "Missing for Jan 18" (J1–J12).</td>
+  <td>An area is proven when its state is "✅ LIVE &lt;commit&gt;" <b>with no "pending"</b> after it. "LIVE … click-through
+  pending (Dee)" shows as a lighter bar and goes on <b>waiting on Dee</b>. A J item counts when it is marked ✅.</td>
+  <td>Areas: 9 of 12 live, <b>0 of 12 proven</b>, so all 9 are waiting on your click-through. Jan 18 list: 0 of 12.
+  <div class="bar"><i style="width:0%"></i></div></td></tr>
+<tr><td>Brea 3</td><td><code>EMPIRE_COMMAND\BREA3_REBUILD_CHECKLIST.md</code></td>
+  <td>Its own rule: "[x] only with proof (commit SHA, Dee approved, phone-proven)". Counts [x] out of [x] + [ ]; [-]
+  (dropped) is left out.</td>
+  <td><b>65 of 189</b>. <span class="tag">last updated Nov 23</span>: the lane now tracks day to day in
+  <code>BREA3_OPEN_ITEMS.md</code>, which is a log, not a checklist, so it can't make a bar.
+  <div class="bar"><i style="width:34%"></i></div></td></tr>
+<tr><td>Factory</td><td><code>BREA_FACTORY\switchboard\BUILD_PROGRESS.md</code> (8 parts), plus the go-live steps 0–3 in
+  <code>EMPIRE_MAP.md</code>.</td>
+  <td>A part is done when it is [x] <b>and</b> live. Today all 8 are built on this PC only, and no step is live.</td>
+  <td>8 built, <b>0 live</b>. Go-live: 0 of 4.<div class="bar"><i style="width:0%"></i></div></td></tr>
+<tr><td>Customer / sales</td><td>none of its own</td><td>Its <code>specs\GAP_*.md</code> are copies of the BOSS rebuild's files
+  (identical), so they would double-count.</td><td>"no checklist yet"</td></tr>
+<tr><td>Old BOSS (BEOS_PLATFORM)</td><td>none</td><td><code>brea_boss_progress.md</code> is a finished June 18 report
+  ("COMPLETE"), not a running checklist.</td><td>"no checklist yet"</td></tr>
+<tr><td>Brea Executive site</td><td>none</td><td>—</td><td>"no checklist yet"</td></tr>
+<tr><td>Avatar (<code>C:\BREA_UNREAL</code>)</td><td>none</td><td>Not git. One STATUS.md per experiment, with no
+  overall list.</td><td>"no checklist yet"; the card shows the newest handoff only</td></tr>
+<tr><td>Marketing (Factory wing)</td><td>none yet</td><td>The gap list (Dec 12) could become one if Dee wants.</td><td>"no checklist yet"</td></tr>
+</table>
+<p class="muted">Also found: <code>Desktop\BOSS_FEATURE_CHECKLIST.txt</code> (Dec 10). It marks each feature
+NO / LOCAL / BUILT / DEMO / CLICKED, and is the strictest "proven" for The BOSS: 4 CLICKED of 86. It's a one-day
+snapshot outside the repo, so it isn't used unless Dee says it's the one.</p>
+
+<h2>3. One card per lane (phone)</h2>
+<div class="row">
+<div class="phone">
+  <div class="muted" style="font-size:12px">Status board · checked 9:15 PM · <u>Refresh</u></div>
+  <div class="card"><b>BOSS rebuild</b><div class="bar"><i style="width:0%"></i></div>
+    0 of 12 proven · 9 live, waiting on your click-through<br>
+    <span class="muted">Working on:</span> newest handoff title + the open chat's last line<br>
+    <span class="muted">Done today:</span> 3 commits, 1 pushed<br>
+    <span class="muted">Waiting on you:</span> 9 click-throughs · 1 Review room item<br>
+    <span class="muted">Not pushed: 2 · not committed: 6 files</span></div>
+  <div class="card"><b>Brea 3</b><div class="bar"><i style="width:34%"></i></div>65 of 189 · checklist last updated Nov 23</div>
+  <div class="card"><b>Brea Executive site</b><br><span class="muted">no checklist yet</span> · paused since Dec 11</div>
+</div>
+<div style="flex:1;min-width:280px">
+<h3>Each card holds</h3>
+<ul>
+  <li><b>Working on:</b> the newest handoff note's title, and for each open Claude Code chat in that lane, its
+    <b>last 3 lines</b> (Claude's own words only, never tool output or pasted text, cut to 200 characters, with secrets
+    hidden).</li>
+  <li><b>Done:</b> commits in the last 24 hours, and checklist items that flipped to done since the last reading.</li>
+  <li><b>Waiting on Dee:</b>
+    <ul>
+      <li>lines the lane itself wrote as waiting on Dee ("waits on Dee", "Dee to", "pending (Dee)"), quoted word for
+        word with the file name;</li>
+      <li>plus Review room items, from Dec 18.</li>
+    </ul>
+    Nothing is guessed.</li>
+  <li><b>Git:</b> the branch, how far ahead or behind GitHub it is, and how many files are uncommitted or untracked. This
+    already exists in the agent as <code>collect.git_status</code>.</li>
+  <li><b>Last checked:</b> the time of the reading. A reading older than 30 minutes is greyed out, with "the Aurora
+    hasn't reported since …".</li>
+</ul>
+</div>
+</div>
+
+<h2>4. Keys stay on the Aurora</h2>
+<ul>
+  <li><b>Hard rule 1, never opened:</b> anything on the Factory's existing deny list (<code>aurora_agent\denylist.py</code>).
+    That covers <code>.env</code>, <code>*.key</code>, <code>*secret*</code>, <code>*token*</code>,
+    <code>*credential*</code>, <code>*_logins*</code>, <code>*sign_in*</code> and Claude's own
+    <code>sessions\*.key</code>.</li>
+  <li><b>Hard rule 2, cleaned on the Aurora</b> before sending (every terminal line, commit message and handoff line):
+    <ul>
+      <li>known key shapes (<code>sk-…</code>, <code>ghp_…</code>, <code>xox…</code>, <code>AKIA…</code>,
+        <code>Bearer …</code>, Stripe <code>sk_/rk_/whsec_</code>);</li>
+      <li><code>name=value</code> where the name has key, secret, token, password or passcode in it;</li>
+      <li>any unbroken run of 32 or more letters and digits.</li>
+    </ul>
+    Each becomes <code>[hidden]</code>. The switchboard runs the same cleaning again on arrival (belt and braces). A test
+    feeds in fake keys of every shape and checks none survive.</li>
+  <li><b>What is read:</b> git status and logs, filenames, handoff notes, and the checklist files above. It never reads
+    database rows or client records.</li>
+  <li><b>Privacy:</b> a chat's last lines can mention a client. The board sits behind your Factory sign-in, and Brea's
+    summary carries <b>counts and lane names only</b>, never chat lines.</li>
+</ul>
+
+<h2>5. What the Factory sends to Brea 3, and through which door</h2>
+<p>It uses <b>the same door the Factory already has</b>: the signed alerts outbox (<code>app\alerts.py</code>).</p>
+<ul>
+  <li>It goes to <code>BREA3_ALERT_URL</code>, signed with <code>FACTORY_TO_BREA3_SECRET</code>, and is retried.</li>
+  <li>The switches <code>ALERTS_TO_BREA</code> and <code>STATUS_BOARD</code> both have to be on.</li>
+  <li>There is no new secret and no new door.</li>
+</ul>
+<div class="box"><code>{"id":"fsb-status-2026-12-13T21:15","type":"status.summary","level":"fyi","occurred_at":"…",<br>
+&nbsp;"board_link":"https://&lt;factory&gt;/#status","factory_link":"https://&lt;factory&gt;/",<br>
+&nbsp;"lanes":[{"lane":"BOSS rebuild","bar":{"done":0,"total":12,"live_waiting":9} | null,"no_checklist":false,<br>
+&nbsp;&nbsp;&nbsp;"waiting_on_dee":9,"checked_at":"…","stale":false}, …],<br>
+&nbsp;"briefing_lines":["The BOSS: 9 of 12 areas live, 0 proven; 9 wait on your click-through.", …]}</code></div>
+<ul>
+  <li><b>When:</b> only when something changed, at most every 15 minutes. The morning and evening runs always send, and
+    fold in today's <code>daily_summary</code>, so the planned daily Factory summary widens to every lane.</li>
+  <li><b>What's in it:</b> numbers, lane names and short plain lines only. No chat text, no file contents, no names of
+    people.</li>
+  <li><b>Today Brea 3 has no receiver for this door.</b> Checked read-only, Dec 12: nothing in <code>BREA3</code> reads
+    the Factory's events, which matches the Dec 5 finding.</li>
+</ul>
+
+<h2>6. Who builds what</h2>
+<table>
+<tr><th>Piece</th><th>Lives in</th><th>Built by</th></tr>
+<tr><td>Reading the lanes, hiding keys, the 15-minute timer</td><td>Factory agent (<code>aurora_agent\collect.py</code>, extends
+  the existing <code>lanes_git</code> / <code>claude_sessions</code>)</td><td>Factory</td></tr>
+<tr><td>Status board room, Refresh, cards, bars, <code>STATUS_BOARD</code> switch</td><td>Factory switchboard</td><td>Factory</td></tr>
+<tr><td>The summary + briefing lines, sent through the outbox</td><td>Factory switchboard (<code>alerts.py</code>)</td><td>Factory</td></tr>
+<tr><td>Receiver, widget card, "Open the Factory" button, briefing lines</td><td>Brea 3</td><td><b>Recommended: a handoff note to
+  the Brea 3 lane</b> (below)</td></tr>
+</table>
+<div class="box plain">
+<h3 style="margin-top:4px">Recommendation: a handoff note to the Brea 3 lane, not a Factory branch in Brea 3</h3>
+<ul>
+  <li><b>Brea 3 is the busiest lane.</b>
+    <ul>
+      <li>It ships most days, under its own migration numbers.</li>
+      <li>The avatar lane's card-frame branch had to be rebased four times as those numbers moved (0081 → 0083 → 0084 →
+        0093).</li>
+      <li>A Factory branch would chase the same moving target.</li>
+    </ul>
+  </li>
+  <li><b>The receiver is the real work, and it's shared.</b> The same receiver is already asked for twice: the Factory
+    alerts (Nov 30) and the marketing heads-up (Dec 5). Brea 3 should build it once, for all three event types.</li>
+  <li><b>Brea 3 deploys with its own 5 checks</b> and owns how Brea speaks in briefings.</li>
+  <li><b>The Factory makes it easy for them:</b>
+    <ul>
+      <li>the exact event contract above;</li>
+      <li>signed sample events;</li>
+      <li>a small test sender they can run locally.</li>
+    </ul>
+  </li>
+  <li><b>Fallback:</b> if the Brea 3 lane can't take it before Step 1, the Factory builds the four pieces on its own
+    branch in Brea 3, under Dee's Dec 12 guards. It reads first, touches nothing else, hands the branch back to merge,
+    and Dee taps in the Review room.</li>
+</ul>
+</div>
+
+<h2>7. Step 0 comes first (the Factory online)</h2>
+<ul>
+  <li>The widget's tap and the "Open the Factory" button are links to the Factory's address. Today the Factory runs only
+    on this PC (<code>127.0.0.1:8770</code>), so from your phone or Brea those links would go nowhere.</li>
+  <li><b>Step 0, "Online, every switch OFF"</b> (proposed Dec 15) gives it a Railway address. It needs your Railway
+    variables and the agent key (names in <code>ENV_VARIABLES.md</code>).</li>
+  <li><b>Until Step 0:</b> the board can be shown on this PC only, in the local demo. Brea 3 gets nothing.</li>
+  <li><b>After Step 0:</b> turn <code>STATUS_BOARD</code> on, and the board works on your phone.</li>
+  <li><b>Then:</b> <code>ALERTS_TO_BREA</code> plus Brea 3's receiver light up the widget and the briefing lines.</li>
+</ul>
+
+<h2>8. Build order (after Dee's OK), one at a time</h2>
+<ol>
+  <li><b>Agent:</b> lane reading from <code>EMPIRE_MAP.md</code>, the checklist counters in section 2, key hiding with
+    its fake-key test, and the 15-minute timer plus Refresh. All read-only, tested on copies.</li>
+  <li><b>Switchboard:</b> the Status board room and cards (phone and desktop), and the <code>STATUS_BOARD</code> switch,
+    born OFF. Shown in the local demo, with real-browser checks.</li>
+  <li><b>Summary:</b> the <code>status.summary</code> event plus the widened morning and evening lines, sent through the
+    outbox (nothing leaves while <code>ALERTS_TO_BREA</code> is OFF).</li>
+  <li><b>Handoff note to the Brea 3 lane:</b> receiver, widget, button and briefing lines, with the contract and sample
+    events.</li>
+</ol>
+
+<h2>9. Cost</h2>
+<ul>
+  <li><b>No AI calls:</b> counting and the summary lines are plain code. <b>$0 per reading.</b></li>
+  <li><b>Aurora:</b> about 10 quick git commands and a few small file reads every 15 minutes. A few seconds of CPU, no
+    graphics card.</li>
+  <li><b>Railway:</b> one small status message every 15 minutes, plus an outbox event only when something changed. No
+    noticeable daily rise.</li>
+</ul>
+
+<h2>10. For Dee to decide</h2>
+<ol>
+  <li><b>What "proven live" means for The BOSS.</b> The design counts only areas with no "pending". Today that's 0 of 12,
+    and all 9 live areas are listed as waiting on your click-through. Or should "✅ LIVE + commit" count?</li>
+  <li><b>Brea 3's bar.</b> Should it use <code>BREA3_REBUILD_CHECKLIST.md</code>, last updated Nov 23? Or should the Brea
+    3 lane bring it up to date first?</li>
+  <li><b>Lanes with no checklist</b> (customer lane, old BOSS, Brea Executive, Avatar, Marketing): leave them as "no
+    checklist yet", or ask each lane to start one?</li>
+  <li><b>Who builds the Brea 3 pieces:</b> the handoff note (recommended), or a Factory branch in Brea 3?</li>
+</ol>
+<p class="muted">Sources read, all read-only, Dec 12:</p>
+<ul class="muted">
+  <li><code>EMPIRE_MAP.md</code>;</li>
+  <li>each lane's checklist files above;</li>
+  <li><code>BOSS_FEATURE_CHECKLIST.txt</code>;</li>
+  <li><code>aurora_agent\collect.py</code>, <code>denylist.py</code> and <code>agent.py</code>;</li>
+  <li><code>switchboard\app\alerts.py</code>;</li>
+  <li>a search of <code>BREA3</code> for a Factory receiver.</li>
+</ul>
+<p class="muted">Nothing was changed in any lane.</p>
+</main>
+</body>
+</html>
