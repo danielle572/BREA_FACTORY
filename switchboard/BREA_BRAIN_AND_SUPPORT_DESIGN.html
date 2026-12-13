@@ -118,6 +118,10 @@ is built, and every switch stays OFF.</p>
       <li>If an app is down, the website's "Support" link opens the Factory's own support page, and email is the last
         resort.</li>
       <li>If Brea 3 is down, urgent alerts come to you by text and email.</li>
+      <li><b>Catch it early, handle it once (Dee, Dec 13):</b> the plug-in quietly reports errors, failed buttons and slow
+        pages, with no customer data. The Factory turns matching reports into one case and counts how many businesses are
+        hit. Brea answers how-to questions straight from a help library, tells customers when a problem is already being
+        fixed, and messages them when it's done. You only see cases that need a code change, in the Review room.</li>
     </ul>
   </li>
   <li><b>Nothing left for you to decide.</b> You chose the $40 cap on Dec 13.</li>
@@ -328,7 +332,10 @@ promotion, so it could go back up to $0.0077.</p>
 <tr><td>A deeper talk (Opus), when Dee asks</td><td>About 10 turns over about 20k of context, about 800 out each</td><td>≈ $0.40 each</td></tr>
 <tr><td><b>A typical support chat</b> (Sonnet, typed)</td><td>About 10 turns over the support persona, the suite's health and its case
   (about 6k, cached), and the case written at the end</td><td><b>≈ $0.07 a chat</b></td></tr>
+<tr><td>An instant how-to answer (Sonnet, from the help library)</td><td>One short turn: the support persona (cached)
+  plus about 2k of matching guide text, about 300 out</td><td>≈ $0.01–0.02 each</td></tr>
 <tr><td>Watching, pings, briefings, idea pad</td><td>No AI</td><td class="free">$0</td></tr>
+<tr><td>Watchdog reports, grouping into one case, counting businesses, the "it's fixed" message</td><td>Plain code, no AI</td><td class="free">$0</td></tr>
 <tr><td>The real fixes</td><td>Benches in Claude Code, on Dee's Pro plan</td><td>Not on the cap (see Part B)</td></tr>
 </table>
 
@@ -481,6 +488,75 @@ other 15 rooms). It's made from Dee's painting; the original in Downloads is unc
   <li><b>Anything that changes code waits for Dee's tap in the Review room</b> before it's built.</li>
 </ul>
 
+<h3>Catch it early, handle it once (Dee, Dec 13)</h3>
+<div class="box plain">
+<b>In plain English:</b> the support plug-in notices problems before anyone writes in. Matching reports become one
+case, so one fix reaches every business. Brea answers the easy questions herself, and only real problems reach Dee.
+</div>
+<ol>
+  <li><b>Watchdog in the plug-in.</b> The one support plug-in (every BOSS suite, Brea 3, Brea Executive and every website)
+    quietly reports to the Factory:
+    <ul>
+      <li>errors;</li>
+      <li>failed buttons and requests;</li>
+      <li>slow pages (over a set time, e.g. 5 seconds).</li>
+    </ul>
+    <ul>
+      <li><b>No customer data.</b> A report holds only:
+        <ul>
+          <li>the app;</li>
+          <li>the suite;</li>
+          <li>the page (its route, with no query string or IDs);</li>
+          <li>the error (its type and where in the code; message text has numbers, emails and names stripped);</li>
+          <li>the app's version;</li>
+          <li>the time.</li>
+        </ul>
+      </li>
+      <li><b>Quiet:</b> the same error from the same suite is sent at most once a minute, with a count. If the Factory
+        can't be reached, reports are dropped, never retried in a loop, and the app never slows down for it.</li>
+      <li>Reports are signed with the plug-in's own support secret (names only), like the Support button.</li>
+      <li><b>Switch</b> <code>SUPPORT_WATCHDOG</code>, born OFF.</li>
+    </ul>
+  </li>
+  <li><b>One problem, one case.</b>
+    <ul>
+      <li>The Factory groups matching reports into <b>ONE case</b>: the same error, the same page and the same version.</li>
+      <li>The case counts <b>how many businesses are hit</b>, and when it was first and last seen.</li>
+      <li>Every suite runs the same code, so <b>one fix reaches all of them</b>.</li>
+      <li>A customer's support chat about the same problem joins that case, not a new one.</li>
+      <li>The case closes when the fixed version is out and no new reports come in on it.</li>
+    </ul>
+  </li>
+  <li><b>Instant answers.</b>
+    <ul>
+      <li>Brea answers how-to questions <b>right away</b> from a <b>help library</b>, built from each app's own guides
+        (e.g. The BOSS's Help guides and tours). Only the parts that match the question are sent to her.</li>
+      <li><b>For a known problem</b> (an open case), she tells the customer it's already being fixed. The customer gets
+        a message when it's done. That message is a free template, sent when the case closes.</li>
+    </ul>
+  </li>
+  <li><b>Only real problems reach Dee.</b>
+    <ul>
+      <li>Brea handles questions and routine fixes herself (the playbook, once Dee activates it).</li>
+      <li><b>Dee sees only cases that need a code change</b>, in the Review room, with how many businesses are hit.</li>
+      <li><b>Urgent outages still alert her through Brea 3</b>, and by text and email if Brea 3 is down (see below).
+        Many businesses hit at once counts as urgent.</li>
+    </ul>
+  </li>
+  <li><b>When it switches on:</b> with support, <b>Step 2, Dec 29</b> (Part C, row 5).
+    <ul>
+      <li>The watchdog comes in the same support plug-in each lane plugs in with Dee's tap.</li>
+      <li>The help library needs each app's guides, read-only.</li>
+    </ul>
+  </li>
+  <li><b>Cost:</b>
+    <ul>
+      <li>reporting, grouping, counting and the "it's fixed" message are plain code: <b>$0</b>;</li>
+      <li>an instant how-to answer is a short Sonnet turn, about <b>$0.01–0.02</b> (estimate), inside the $40 cap.</li>
+    </ul>
+    See the cost table.</li>
+</ol>
+
 <h3>Alerts, and when Brea 3 is down</h3>
 <ul>
   <li><b>Normally:</b> urgent alerts go to Brea 3 through the Factory plug-in's one doorway, and are pushed to Dee's
@@ -520,8 +596,8 @@ other 15 rooms). It's made from Dee's painting; the original in Downloads is unc
 <table>
 <tr><th>Piece</th><th>Built by</th></tr>
 <tr><td>Brea's brain, voice, the idea pad, the design room, the support chat and page, the email line, dispatch to cases
-  and bench jobs, fallback alerts</td><td>Factory</td></tr>
-<tr><td><b>The support plug-in</b> (button, signed link and website "Support" link) for every BOSS suite, Brea 3, Brea
+  and bench jobs, fallback alerts, grouping reports into one case, the help library</td><td>Factory</td></tr>
+<tr><td><b>The support plug-in</b> (button, signed link, website "Support" link and the watchdog) for every BOSS suite, Brea 3, Brea
   Executive and every website Dee builds</td><td><b>Factory</b>: one plug-in, on its own branch in each repo, handed to each
   lane to plug in with Dee's tap</td></tr>
 <tr><td>Brea 3's side of the Factory (doorway, widget, "Open the Factory", briefing lines)</td><td><b>Factory</b>: the Brea 3
@@ -537,14 +613,17 @@ proven before the next.</p>
 <tr><td>1</td><td>Status board, free pings, idea pad</td><td><code>STATUS_BOARD</code></td><td><b>Step 1, Dec 18</b>: watching</td><td>Step 0; the Aurora agent connected</td></tr>
 <tr><td>2</td><td>Brea's brain (bubble, office, voice)</td><td><code>ARCHITECT</code> + a cap above $0; <code>BREA_VOICE</code></td><td>Step 1, Dec 18 (right after the board)</td><td>The $40 cap set (Dee chose it Dec 13); the Review room merged with the Approval desk (<code>REVIEW</code> on)</td></tr>
 <tr><td>3</td><td>Design room</td><td><code>DESIGN_ROOM</code></td><td>Between Step 1 and Step 2, about Dec 21</td><td>Brea's brain and the status board (it shows their checklists and the idea pad). Built
-  together with the brain and support (Dee, Dec 13). The painted picture is still to come (Part A2).</td></tr>
+  together with the brain and support (Dee, Dec 13). The painted picture is in place (Part A2).</td></tr>
 <tr><td>4</td><td>Marketing drafts by Brea</td><td><code>MARKETING</code> (sending stays OFF: <code>MARKETING_BUFFER</code>)</td><td>Before Step 2, about Dec 23</td><td>Dee confirms the brand file and the live list (the conflicts)</td></tr>
-<tr><td>5</td><td>Support: chat, page, email line, fallback alerts</td><td><code>SUPPORT</code>, <code>SUPPORT_CHAT</code>, <code>SUPPORT_EMAIL</code>, <code>FALLBACK_ALERTS</code></td><td><b>Step 2, Dec 29</b>: support</td><td>
+<tr><td>5</td><td>Support: chat, page, email line, fallback alerts, and "catch it early" (the watchdog, one case per problem,
+  instant answers)</td><td><code>SUPPORT</code>, <code>SUPPORT_CHAT</code>, <code>SUPPORT_EMAIL</code>, <code>FALLBACK_ALERTS</code>,
+  <code>SUPPORT_WATCHDOG</code></td><td><b>Step 2, Dec 29</b>: support</td><td>
   <ul>
     <li>The BOSS health check per business (due Dec 17).</li>
     <li>The support plug-in, plugged in by each lane with Dee's tap.</li>
     <li>The playbook activated by Dee.</li>
     <li>The text and email senders.</li>
+    <li>Each app's guides, for the help library (read-only).</li>
   </ul>
   Boujie Girl opens on the rebuild Dec 30.</td></tr>
 <tr><td>—</td><td>Support for newly approved businesses</td><td>(same)</td><td><b>Step 3, Jan 8</b>: taking over approved businesses</td><td>The signed "Dee approved" event (Jan 6)</td></tr>
