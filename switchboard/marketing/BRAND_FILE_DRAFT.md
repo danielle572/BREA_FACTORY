@@ -16,12 +16,8 @@ Order: The BOSS first, then Brea Executive.
 
 ## STILL OPEN (Dee decides each one)
 
-1. **The "Now open" call to action** for posts from Jan 18; see "Launch wording" below.
-2. **The exact accent colour codes.** Dee named the colours. The codes below are the Factory's proposal.
-3. **Heading font in posts.** The live theboss-app.com uses **Tenor Sans** for headings and DM Sans for text, with no Cinzel.
-   The launch grids and the door spec use **Cinzel** for headings. Dee says "same fonts everywhere": which heading font?
-4. **Other accounts** (Facebook, TikTok and so on), and the **final hashtag set**.
-5. **Brea Executive** stays a draft. Its open items are in its own section:
+1. **Other accounts** (Facebook, TikTok and so on), and the **final hashtag set**.
+2. **Brea Executive** stays a draft. Its open items are in its own section:
    - the handle;
    - the launch words;
    - the "Draft" talk time and add-on prices;
@@ -36,7 +32,11 @@ Settled on Dec 13, and no longer open:
 - the mood tags;
 - what posts say after launch;
 - The BOSS's billing currency (CAD);
-- The BOSS's USD prices (CONFIRMED by Dee, Dec 13).
+- The BOSS's USD prices (CONFIRMED by Dee, Dec 13);
+- the "Now open" line, tied to the live launch offer;
+- the fonts (Tenor Sans, Blesta Script accent, DM Sans);
+- the accent colours (six, for both brands);
+- dark posts (true black `#000000` with the full metal gold).
 
 ---
 
@@ -57,8 +57,8 @@ Settled on Dec 13, and no longer open:
 
   | Use | Colour | Site variable |
   |---|---|---|
-  | Night (the black) | `#06060A` | `--night` |
-  | Night, second shade | `#0D0E16` | `--night-2` |
+  | Night (the site's black) | `#06060A` | `--night` |
+  | Night, second shade (**not used in posts**) | `#0D0E16` | `--night-2` |
   | Gold core | `#C6A258` | `--gold` |
   | Gold mid | `#DFC274` | `--gold-mid` |
   | Gold highlight | `#F0DA8D` | `--gold-hi` |
@@ -74,24 +74,31 @@ Settled on Dec 13, and no longer open:
   - Never a new gold, and never brown.
 - **Two looks:**
   - **LIGHT:** clean white (`#FFFFFF`, or cream `#FAF7F1`), ink text, with black and gold accents.
-  - **DARK:** night `#06060A` or night-2 `#0D0E16`, with gold.
+  - **DARK (CONFIRMED by Dee, Dec 13), both brands:** the deepest true black **`#000000`**, never charcoal or grey-black
+    (`#0D0E16` and `#06060A` are not used in posts), with the shiniest gold: the full metal gradient
+    **`#90682B → #C6A258 → #F0DA8D → #DFC274 → #C6A258 → #90682B`**.
   - The older light kit (`BREA_BRANDING_KIT\Brea_Branding_Instructions.md`) is **not retired**: it becomes the light look.
     Where its colour codes differ from the live site, the live site wins (point 2).
 - **Feed mix:**
   - Most posts use the light look.
   - About **one dark post a week**, as a splash of contrast.
   - The look also fits the business type the post is talking to.
-- **Accent colour per business type,** on top of the base look. The logo and fonts don't change.
+- **Accent colour per business type (CONFIRMED by Dee, Dec 13), both brands,** on top of the base look. The logo and fonts
+  don't change. This replaces the earlier proposal.
 
-  | Business type | Accent | Proposed code (CONFIRM) |
+  | Business type | Accent | Code |
   |---|---|---|
-  | Spas and wellness | Soft sage green | `#A3B18A` |
-  | Lash, nails and beauty | Blush pink | `#C48B84` (the blush the live site already uses in its two-business demo) |
-  | Contractors, rentals and barbershops | Steel grey / slate | `#5E6B78` |
-  | Medical clinics and med spas | Clean white | `#FFFFFF` (with more white space and thin gold lines) |
+  | Lash, nails and beauty | Blush | `#C48B84` |
+  | Spas | Sand | `#BDB4AA` |
+  | Wellness | Sage | `#A3B18A` |
+  | Contractors, rentals and barbershops | Stone | `#9C9792` (the script word on it in pale gold `#FDFCDB`) |
+  | Medical clinics and med spas | Soft off-white | `#EAE7E3`, with fine gold lines |
+  | General posts | Linen | `#D9D4CC` |
 
-- **Fonts:** the same everywhere. Body **Tenor Sans**, small interface text **DM Sans**. Headings: **Cinzel** (grids, door spec)
-  or **Tenor Sans** (live site): CONFIRM (Still open 3).
+- **Fonts (CONFIRMED by Dee, Dec 13), both brands' posts:**
+  - **Tenor Sans** for headings and text. **No Cinzel in posts.**
+  - **Blesta Script** as an accent only: one or two words per post (e.g. "Meet Brea"), always in gold.
+  - **DM Sans** for small print.
 - **Formats:**
   - **Brea videos go out as tall reels (9:16).**
   - **Photo and card posts stay 4:5 (1080×1350).**
@@ -139,12 +146,13 @@ Settled on Dec 13, and no longer open:
 | Until **Jan 11** | **"Launching January 18"** |
 | **Jan 12–16** | A countdown, **"N days to go"**, counted to Jan 18 (Jan 12 = 6 days, Jan 13 = 5 days … Jan 16 = 2 days) |
 | **Jan 17** | **"Tomorrow"** |
-| From **Jan 18** | **"Now open"**, plus a call to action |
+| From **Jan 18** | **"Now open. Your first 30 days are free at theboss-app.com."** (while the offer lasts) |
 
-- **The call to action: CONFIRM.** The Factory proposes **"Now open. Your first 30 days are free at theboss-app.com."**
-  - A free start does exist. The live site says "your first 30 days free, then $50 a month for 60 days", and "A card on
-    file starts the trial". `boss_settings.py` LAUNCH_OFFER says the same.
-  - If Dee prefers not to name the offer, the fallback is **"Now open at theboss-app.com."**
+- **The "Now open" line (CONFIRMED by Dee, Dec 13):** **"Now open. Your first 30 days are free at theboss-app.com."**
+  - It is tied to the live launch offer (`boss_settings.py` LAUNCH_OFFER: 30 days free, then $50 CAD / $35 USD a month for
+    60 days).
+  - **If the offer ends or changes, posts switch to "Now open at theboss-app.com" automatically.** The post checks the
+    offer at the same two moments it checks the date (when written and right before it posts).
 - **Every post checks today's date twice:** when it's written, and again right before it posts. If the wording no longer
   fits the date, the post is held and rewritten.
 - Never say before Jan 18: "now live", "available now", "launching now", "is here", "sign up today and start". FOUND
@@ -248,15 +256,19 @@ These say the BOSS is out now. Each changes to **"Launching January 18"**. The i
   | Gold | `#DFC274`, highlight `#F0DA8D`, core `#C6A258` | `#A07A26` (a deeper gold for small text; never brown) |
   | Gold gradient | `#DFC274 → #C6A258 → #F0DA8D → #C6A258 → #DFC274` | `#B08A38 → #C6A258 → #A9842F → #CDA853 → #B08A38` |
 
+  - **In posts (Dee, Dec 13):** dark posts use true black `#000000` with The BOSS's full metal gradient
+    `#90682B → #C6A258 → #F0DA8D → #DFC274 → #C6A258 → #90682B`, the shiniest gold, never charcoal.
+
 - **Two looks:**
   - **LIGHT:** clean white with black and gold accents. The older light Ask Brea kit becomes this look; the live site's codes
     win where they differ.
-  - **DARK:** black with gold.
+  - **DARK:** true black `#000000` with the full metal gold (CONFIRMED, Dec 13, as for The BOSS).
 - **Feed mix:** mostly light, about one dark post a week, and the look fits the business type the post talks to.
-- **Accent per business type:** the same table as The BOSS (sage, blush, slate, clean white). Codes: CONFIRM.
-- **Fonts:**
-  - **Cinzel** for titles (askbrea.com `--title`) and **Tenor Sans** for text. FOUND.
-  - **Blesta Script** only as the signature, never for text. FOUND (old branding kit instructions).
+- **Accent per business type (CONFIRMED by Dee, Dec 13):** the same six as The BOSS (blush, sand, sage, stone, soft
+  off-white, linen).
+- **Fonts in posts (CONFIRMED by Dee, Dec 13):** the same as The BOSS. Tenor Sans for headings and text, no Cinzel;
+  Blesta Script as a gold accent of one or two words; DM Sans for small print. (The askbrea.com site itself still uses
+  Cinzel for titles. This rule is for posts.)
 - **Formats:** the same as The BOSS. Tall reels (9:16) with the words centred, and photo/card posts at 4:5.
 - Brea's look: "she wears her white dress and gold hoops". FOUND (askbrea.com "More looks coming"). Against The BOSS's final
   approved look (black stage, ponytail, gold earrings): CONFIRM.
