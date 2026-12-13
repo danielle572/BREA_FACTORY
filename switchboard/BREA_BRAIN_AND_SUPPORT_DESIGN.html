@@ -321,17 +321,42 @@ Danny</b>, and uses the owner's own name, as it's on file for that suite.</p>
 <ul>
   <li><b>Switch:</b> <code>DESIGN_ROOM</code>, born OFF.</li>
   <li><b>When:</b> built together with Brea's brain and support, not on its own.</li>
-  <li><b>Picture:</b> the painted room goes in <code>static\rooms\design.webp</code>, the same place and format as the
-    other 15. The original stays untouched.</li>
+  <li><b>Picture:</b> <code>static\rooms\design.webp</code>, the same place and format as the other 15. The original
+    stays untouched.</li>
 </ul>
 <h3>Preview with the tap spots marked</h3>
-<div class="box" style="text-align:center">
-  <p style="margin:6px 0"><b>Waiting for the picture.</b></p>
-  <p class="muted" style="margin:6px 0">I looked on Dec 13 and couldn't find <code>Downloads\brea_factory_images\Design_room.jpg</code>
-    on this PC. That folder holds only the 15 pictures from Nov 30. Once the file is there, it's copied to
-    <code>design.webp</code> and this box becomes the picture, with the five spots marked on the drafting table, the
-    five wall screens, the checklist panel, the lectern and the door plate.</p>
+<style>
+  .dr { position:relative; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:12px 0; }
+  .dr img { display:block; width:100%; height:auto; }
+  .dr .spot { position:absolute; border:1.5px solid rgba(240,218,141,.9); border-radius:8px;
+    box-shadow:0 0 0 1px rgba(6,6,10,.55), inset 0 0 0 1px rgba(6,6,10,.35); }
+  .dr .spot b { position:absolute; left:6px; top:6px; background:rgba(6,6,10,.78); color:var(--gold-hi);
+    border:1px solid rgba(198,162,88,.6); border-radius:6px; padding:1px 7px; font:600 12px/1.5 "Tenor Sans", system-ui, sans-serif;
+    white-space:nowrap; letter-spacing:.03em; }
+  .dr .spot.up b { top:auto; bottom:calc(100% + 4px); left:0; }
+  .dr .spot b i { font-style:normal; }
+  @media (max-width:600px) { .dr .spot b i { display:none; } .dr .spot b { padding:0 6px; } }
+</style>
+<div class="dr" role="img" aria-label="The painted design room with five tap spots marked: the doorway plate, the five wall screens, the checklist panel, the drafting table and the marble lectern">
+  <img src="static/rooms/design.webp" alt="" width="1376" height="768">
+  <div class="spot up" style="left:37%;top:23.6%;width:5.8%;height:5.2%"><b>1<i> · Door plate</i></b></div>
+  <div class="spot up" style="left:46.4%;top:23.6%;width:35%;height:20.4%"><b>2<i> · Five wall screens</i></b></div>
+  <div class="spot" style="left:86%;top:20.8%;width:12%;height:30.2%"><b>3<i> · Checklist panel</i></b></div>
+  <div class="spot" style="left:40.3%;top:46.5%;width:35.6%;height:16.5%"><b>4<i> · Drafting table</i></b></div>
+  <div class="spot" style="left:9%;top:50.5%;width:16.6%;height:42%"><b>5<i> · Lectern + notebook</i></b></div>
 </div>
+<ol class="muted" style="font-size:14px">
+  <li><b>Door plate</b>: the room's name, engraved ("Design room"). Not a button.</li>
+  <li><b>Five wall screens</b>: website designs and mock-ups, per project.</li>
+  <li><b>Checklist panel</b>: each build's checklist and bars (specced → built → proven live), from the status board.</li>
+  <li><b>Drafting table</b>: specs for every build, read-only from each lane's spec files.</li>
+  <li><b>Lectern + notebook</b>: the free idea pad.</li>
+</ol>
+<p class="muted" style="font-size:13.5px">The outlines show <b>where</b> each spot sits, for this design only. In the
+built room, each spot is quiet engraved lettering or a dark-glass plate on the object itself, with no solid gold
+slabs.</p>
+<p class="muted" style="font-size:13.5px">Picture: <code>static\rooms\design.webp</code> (1376×768, the same size as the
+other 15 rooms). It's made from Dee's painting; the original in Downloads is unchanged.</p>
 
 <h2>Part B: Technical support, from anywhere, anytime</h2>
 <h3>The ways in</h3>
