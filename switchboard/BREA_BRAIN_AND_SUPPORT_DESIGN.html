@@ -151,7 +151,8 @@ built, and every switch stays OFF.</p>
     </ul>
   </li>
   <li><b>No "design room" exists yet.</b> The rooms are Dee's office, the Architect desk, the Review room, the Service
-    bay, the Marketing wing and the others.</li>
+    bay, the Marketing wing and the others (15 painted rooms in <code>static\rooms\*.webp</code>). Dee's design room
+    is described below.</li>
 </ul>
 
 <h2>Part A: Factory Brea's brain</h2>
@@ -295,6 +296,43 @@ Danny</b>, and uses the owner's own name, as it's on file for that suite.</p>
   </li>
 </ul>
 
+<h2>Part A2: The design room (Dee, Dec 13)</h2>
+<div class="box plain">
+<ul style="margin:0">
+  <li><b>What it is:</b> the design room <b>shows everything Dee's Claude chats produce</b>.</li>
+  <li><b>What stays elsewhere:</b> speccing itself stays in her chats, and marketing posts stay in the Marketing
+    wing.</li>
+  <li><b>It only shows.</b> Nothing in the room writes to a lane, and Brea doesn't spec here.</li>
+</ul>
+</div>
+<h3>Tap spots on the real painted objects</h3>
+<p class="muted">Each spot uses quiet engraved lettering or a dark-glass plate. No solid gold slabs.</p>
+<table>
+<tr><th>Painted object</th><th>Tap opens</th><th>Where it reads from (read-only)</th></tr>
+<tr><td>Drafting table</td><td>Specs for every build</td><td>Each lane's spec files (the lane's <code>specs\</code> folders and the specs its map
+  section names), through the agent's file room with the deny list</td></tr>
+<tr><td>The five wall screens</td><td>Website designs and mock-ups, per project</td><td>Each website project in
+  <code>Desktop\FACTORY_PROJECTS\&lt;name&gt;</code> (the Website design lane), plus each lane's design and mock-up files</td></tr>
+<tr><td>Checklist panel (right wall)</td><td>Each build's checklist and progress bars (specced → built → proven live)</td><td>The
+  status board's checklist readings (<code>STATUS_BOARD_DESIGN.html</code>)</td></tr>
+<tr><td>Marble lectern with the notebook</td><td>The free idea pad</td><td>The idea pad (Part A): saved instantly, no AI, no cost</td></tr>
+<tr><td>Plate above the doorway</td><td>Nothing. It's the room's name, engraved: "Design room"</td><td>—</td></tr>
+</table>
+<ul>
+  <li><b>Switch:</b> <code>DESIGN_ROOM</code>, born OFF.</li>
+  <li><b>When:</b> built together with Brea's brain and support, not on its own.</li>
+  <li><b>Picture:</b> the painted room goes in <code>static\rooms\design.webp</code>, the same place and format as the
+    other 15. The original stays untouched.</li>
+</ul>
+<h3>Preview with the tap spots marked</h3>
+<div class="box" style="text-align:center">
+  <p style="margin:6px 0"><b>Waiting for the picture.</b></p>
+  <p class="muted" style="margin:6px 0">I looked on Dec 13 and couldn't find <code>Downloads\brea_factory_images\Design_room.jpg</code>
+    on this PC. That folder holds only the 15 pictures from Nov 30. Once the file is there, it's copied to
+    <code>design.webp</code> and this box becomes the picture, with the five spots marked on the drafting table, the
+    five wall screens, the checklist panel, the lectern and the door plate.</p>
+</div>
+
 <h2>Part B: Technical support, from anywhere, anytime</h2>
 <h3>The ways in</h3>
 <table>
@@ -380,8 +418,8 @@ Danny</b>, and uses the owner's own name, as it's on file for that suite.</p>
 <h3>Who builds what</h3>
 <table>
 <tr><th>Piece</th><th>Built by</th></tr>
-<tr><td>Brea's brain, the idea pad, the support chat, the support page, the email line, dispatch to cases and jobs,
-  fallback alerts</td><td>Factory</td></tr>
+<tr><td>Brea's brain, the idea pad, the design room, the support chat, the support page, the email line, dispatch to
+  cases and jobs, fallback alerts</td><td>Factory</td></tr>
 <tr><td>Support button in Brea 3</td><td><b>Factory, inside the Brea 3 plug-in</b> (Dee's Dec 13 plug-in decision covers
   Brea 3's side of the Factory). Proposed; Dee to confirm.</td></tr>
 <tr><td>Support button + signed link in The BOSS</td><td><b>Handoff note to the BOSS rebuild lane</b> (recommended)</td></tr>
@@ -412,8 +450,8 @@ proven before the next.</p>
 <tr><td>—</td><td>Everything deployed, all OFF</td><td>—</td><td><b>Step 0, Dec 15</b>: online, every switch OFF</td><td>Dee's Railway variables + agent key</td></tr>
 <tr><td>1</td><td>Status board, free pings, idea pad</td><td><code>STATUS_BOARD</code></td><td><b>Step 1, Dec 18</b>: watching</td><td>Step 0; the Aurora agent connected</td></tr>
 <tr><td>2</td><td>Brea's brain (bubble, office, voice)</td><td><code>ARCHITECT</code> + a cap above $0; <code>BREA_VOICE</code></td><td>Step 1, Dec 18 (right after the board)</td><td>Dee picks a cap; the Review room merged with the Approval desk (<code>REVIEW</code> on)</td></tr>
-<tr><td>3</td><td>Design room</td><td><code>DESIGN_ROOM</code></td><td>Between Step 1 and Step 2, about Dec 21</td><td>Speccing stays in Dee's Claude chats. In the Factory, the design room shows the
-  designs and specs those chats produce, and the idea pad. <b>Dee to confirm that's what she wants it to be.</b></td></tr>
+<tr><td>3</td><td>Design room</td><td><code>DESIGN_ROOM</code></td><td>Between Step 1 and Step 2, about Dec 21</td><td>Brea's brain and the status board (it shows their checklists and the idea pad). Built
+  together with the brain and support (Dee, Dec 13). The painted picture is still to come (Part A2).</td></tr>
 <tr><td>4</td><td>Marketing drafts by Brea</td><td><code>MARKETING</code> (sending stays OFF: <code>MARKETING_BUFFER</code>)</td><td>Before Step 2, about Dec 23</td><td>Dee confirms the brand file and the live list (the conflicts)</td></tr>
 <tr><td>5</td><td>Support: chat, page, email line, fallback alerts</td><td><code>SUPPORT</code>, <code>SUPPORT_CHAT</code>, <code>SUPPORT_EMAIL</code>, <code>FALLBACK_ALERTS</code></td><td><b>Step 2, Dec 29</b>: support</td><td>
   <ul>
@@ -446,7 +484,6 @@ proven before the next.</p>
       <li>Brea Executive gets a Factory branch.</li>
     </ul>
   </li>
-  <li>What the design room is, now that speccing stays in Dee's Claude chats.</li>
   <li>Voice in the Factory now, or typing first and voice later.</li>
 </ol>
 <p class="muted">Sources read, all read-only:</p>
