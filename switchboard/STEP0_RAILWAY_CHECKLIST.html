@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 0: Railway setup checklist</title>
+<style>
+  :root { --bg:#000; --card:#0d0d10; --line:rgba(198,162,88,.35); --gold:#C6A258; --gold-hi:#F0DA8D; --text:#f3efe6; --muted:#a49d90; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 "Tenor Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:24px; margin:4px 0 6px; color:var(--gold-hi); letter-spacing:.02em; }
+  h2 { font-size:19px; margin:30px 0 10px; color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:6px; }
+  p { margin:8px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:12px 0; }
+  .warn { border-color:rgba(240,218,141,.7); }
+  code { font-family:ui-monospace, Consolas, monospace; font-size:13.5px; color:var(--gold-hi); background:#17151a; padding:1px 5px; border-radius:5px; word-break:break-all; }
+  pre { background:#17151a; border:1px solid var(--line); border-radius:10px; padding:10px 12px; overflow-x:auto; margin:8px 0; }
+  pre code { background:none; padding:0; white-space:pre-wrap; }
+  ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  ol.steps > li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px 12px 14px; margin:10px 0; }
+  ol.steps > li > label { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  ol.steps > li > label::before { content:counter(s); min-width:26px; height:26px; border-radius:50%; border:1px solid var(--gold); color:var(--gold); display:inline-flex; align-items:center; justify-content:center; font-size:14px; flex:none; margin-top:1px; }
+  input[type=checkbox] { width:22px; height:22px; accent-color:var(--gold); flex:none; margin-top:3px; }
+  li.done { opacity:.55; }
+  .btn { display:inline-block; border:1px solid var(--gold); color:var(--gold-hi); border-radius:8px; padding:0 7px; font-size:14px; white-space:nowrap; }
+  .tag { display:inline-block; font-size:12px; border-radius:6px; padding:1px 7px; margin-left:4px; border:1px solid var(--line); color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; margin:10px 0; }
+  th, td { text-align:left; vertical-align:top; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--gold); font-weight:600; }
+  .final { text-align:center; font-size:18px; color:var(--gold-hi); border:1px solid var(--gold); border-radius:14px; padding:16px; margin-top:30px; }
+  ul { padding-left:20px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Step 0: put the Factory online</h1>
+<p class="muted">For Dee · made Dec 13, 2026 · one tap at a time. Tick each box as you go; the ticks stay on this device only.</p>
+
+<div class="box">
+<b>In plain English:</b> you make a home for the Factory on Railway and give it six settings. When the six are in, tell
+Claude Code "safe to go". Claude Code then connects the code and turns it on, with <b>every switch OFF</b>.
+<ul>
+  <li><b>Part A</b> works on your phone.</li>
+  <li><b>Parts B and C</b> happen <b>at the Aurora</b>. The secret lines are made there, so they go straight from its screen
+    into Railway and never pass through your phone.</li>
+</ul>
+</div>
+
+<div class="box">
+<b>Checked Dec 13 (read-only):</b> there's no Railway project for the Factory yet. You have four:
+<ul>
+  <li>Brea Executive;</li>
+  <li>boss-rebuild;</li>
+  <li>Brea 3;</li>
+  <li>"beautiful-adventure", an older project from June with one "web" service. It is <b>not</b> the Factory, so
+    leave it alone.</li>
+</ul>
+The Aurora's agent key hasn't been made yet either. So everything below is new.
+</div>
+
+<div class="box warn">
+<b>Safety, every step:</b>
+<ul>
+  <li>Never paste a secret into a chat (not even Claude Code), a note or a message. It goes only into Railway's box.</li>
+  <li>Claude Code never sees these values and never asks for them.</li>
+  <li>After pasting, close the PowerShell window.</li>
+</ul>
+</div>
+
+<h2>Part A: the Factory's home on Railway (phone is fine)</h2>
+<ol class="steps">
+  <li><label><input type="checkbox"><span>Open <b>railway.com</b> and sign in. On your dashboard, tap <span class="btn">+ New</span>, then
+    <span class="btn">Empty Project</span>.</span></label></li>
+  <li><label><input type="checkbox"><span>Inside the new project, open <span class="btn">Settings</span> and rename it
+    <b>Brea Factory</b>.</span></label></li>
+  <li><label><input type="checkbox"><span>Back on the project, tap <span class="btn">+ Create</span> → <span class="btn">Database</span>
+    → <span class="btn">PostgreSQL</span>. Wait until the Postgres box shows a green dot.</span></label></li>
+  <li><label><input type="checkbox"><span>Tap <span class="btn">+ Create</span> again → <span class="btn">Empty Service</span>.
+    Open it → <span class="btn">Settings</span> and rename the service <b>switchboard</b>.</span></label></li>
+  <li><label><input type="checkbox"><span>Still in the switchboard's <span class="btn">Settings</span>, go to <b>Networking</b> →
+    <span class="btn">Generate Domain</span>. If it asks for a port, keep the one it suggests (Claude Code checks it when it
+    deploys). Write down the address it gives you, something like <code>switchboard-production-….up.railway.app</code>. It's
+    not a secret.</span></label></li>
+</ol>
+<p class="muted">Don't connect any code to the service. Claude Code does that after "safe to go", so nothing starts half set up.
+Button names on Railway can shift a little; look for the closest match.</p>
+
+<h2>Part B: the day-one settings (at the Aurora)</h2>
+<p>Open railway.com <b>in the Aurora's browser</b> → <b>Brea Factory</b> → <b>switchboard</b> → <span class="btn">Variables</span>.
+Add each one with <span class="btn">+ New Variable</span>. You type the name exactly as shown; the value comes from where the
+step says.</p>
+<ol class="steps">
+  <li><label><input type="checkbox"><span><code>DATABASE_URL</code> <span class="tag">Railway fills it in</span><br>
+    <b>What it's for:</b> the address of the Factory's own Postgres.<br>
+    <b>Where it comes from:</b> tap <span class="btn">Add Reference</span> (or <span class="btn">Add Variable Reference</span>)
+    → <b>Postgres</b> → <b>DATABASE_URL</b>. It shows as <code>${{Postgres.DATABASE_URL}}</code>, which is a pointer, not the
+    password. You never type the real value.</span></label></li>
+  <li><label><input type="checkbox"><span><code>ENVIRONMENT</code> <span class="tag">type one word</span><br>
+    <b>What it's for:</b> tells the Factory it's live, so your sign-in cookie only travels over https.<br>
+    <b>Value:</b> type <code>production</code>.</span></label></li>
+  <li><label><input type="checkbox"><span><code>PUBLIC_URL</code> <span class="tag">from Part A, step 5</span><br>
+    <b>What it's for:</b> the Factory's own address, used in links it sends you.<br>
+    <b>Value:</b> <code>https://</code> followed by the address you wrote down in Part A (no slash at the end).</span></label></li>
+  <li><label><input type="checkbox"><span><code>SESSION_SECRET</code> <span class="tag">random secret, made on the Aurora</span><br>
+    <b>What it's for:</b> signs your sign-in, so nobody can fake being you.<br>
+    <b>Where it comes from:</b> open <b>PowerShell</b> on the Aurora and run this one line. It prints one random line, only on
+    your screen, and saves it nowhere:
+    <pre><code>C:\Users\Danielle\Desktop\BREA_FACTORY\switchboard\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"</code></pre>
+    Copy that line into the value box, save, then close PowerShell.</span></label></li>
+  <li><label><input type="checkbox"><span><code>OWNER_PASSWORD_HASH</code> <span class="tag">made on the Aurora</span><br>
+    <b>What it's for:</b> your Factory sign-in password, stored only as a scrambled fingerprint. Railway never holds the
+    password itself.<br>
+    <b>Where it comes from:</b> in PowerShell on the Aurora, run:
+    <pre><code>cd C:\Users\Danielle\Desktop\BREA_FACTORY\switchboard
+.venv\Scripts\python.exe tools\make_owner_hash.py</code></pre>
+    <ul>
+      <li>It asks for a new password twice: at least 12 characters, and nothing shows as you type.</li>
+      <li>This is the password you'll sign into the Factory with, so keep it in your password manager.</li>
+      <li>It then prints <b>one line</b> under <code>OWNER_PASSWORD_HASH =</code>. Copy that line (not the password) into the
+        value box, save, and close PowerShell.</li>
+    </ul></span></label></li>
+  <li><label><input type="checkbox"><span><code>AGENT_KEY_SHA256</code> <span class="tag">made on the Aurora, Part C</span><br>
+    <b>What it's for:</b> lets the Factory recognise your Aurora (and only your Aurora) when it connects. If it's empty,
+    every agent is refused.<br>
+    <b>Where it comes from:</b> Part C below.</span></label></li>
+</ol>
+
+<h2>Part C: the Aurora's agent key (you run it yourself)</h2>
+<ol class="steps">
+  <li><label><input type="checkbox"><span>In PowerShell on the Aurora, run:
+    <pre><code>cd C:\Users\Danielle\Desktop\BREA_FACTORY\aurora_agent
+.venv\Scripts\python.exe -I agent.py --make-key</code></pre></span></label></li>
+  <li><label><input type="checkbox"><span><b>What it does:</b>
+    <ul>
+      <li>It makes a brand-new random key and saves it in <code>aurora_agent\agent.key</code>, locked so only your Windows
+        account (and Windows itself) can open it.</li>
+      <li>The key is never shown, never sent, and never goes into git.</li>
+      <li>It prints only the key's <b>fingerprint</b> (SHA-256), under <code>Railway variable AGENT_KEY_SHA256 for the
+        switchboard =</code>. The fingerprint can't be turned back into the key.</li>
+    </ul></span></label></li>
+  <li><label><input type="checkbox"><span><b>Where the output goes:</b>
+    <ul>
+      <li><b>Railway:</b> copy the fingerprint line into the switchboard's <code>AGENT_KEY_SHA256</code> variable (Part B,
+        step 6), then save and close PowerShell.</li>
+      <li><b>The Aurora:</b> the key itself stays in <code>agent.key</code>. You don't copy it anywhere.</li>
+    </ul>
+    If it says "A key already exists… Nothing changed", stop and tell Claude Code. Don't use <code>--replace-key</code>
+    on your own.</span></label></li>
+  <li><label><input type="checkbox"><span>If Railway shows a bar like <span class="btn">Apply changes</span> or
+    <span class="btn">Deploy</span>, tap it. With no code connected yet, nothing starts. It only saves the six settings.</span></label></li>
+</ol>
+<p class="muted">Claude Code does the rest after "safe to go": it connects the code (the <code>switchboard</code> folder of BREA_FACTORY),
+writes the Aurora's agent address file (<code>agent_config.json</code>, which holds only the Factory's address, no secret),
+deploys, and checks that every switch is OFF. It asks you before starting the agent.</p>
+
+<h2>Can wait (only when a switch goes on later)</h2>
+<p class="muted">Don't add these now. Each one is needed only when its switch is turned on, and it'll get its own checklist then.</p>
+<table>
+<tr><th>Setting</th><th>Needed when</th><th>What it's for</th></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code></td><td><code>ARCHITECT</code> on (Brea's brain and the Architect, Step 1, Dec 18)</td><td>Her
+  thinking (Sonnet, Opus when you ask), under the $40 cap. It's copied from your Anthropic console.</td></tr>
+<tr><td><code>INTAKE_SECRET_BOSS_HQ</code></td><td><code>INTAKE</code> on</td><td>Checks lead copies from The BOSS. The same random
+  value goes into The BOSS's <code>FACTORY_INTAKE_SECRET</code>.</td></tr>
+<tr><td><code>INTAKE_SECRET_BREA_HQ</code></td><td><code>INTAKE</code> on</td><td>Checks lead copies from askbrea.com. The same value
+  goes into its <code>FACTORY_INTAKE_SECRET</code>.</td></tr>
+<tr><td><code>BREA3_ALERT_URL</code></td><td><code>ALERTS_TO_BREA</code> on</td><td>Brea 3's Factory doorway address (from the Brea 3
+  plug-in).</td></tr>
+<tr><td><code>FACTORY_TO_BREA3_SECRET</code></td><td><code>ALERTS_TO_BREA</code> on</td><td>Signs alerts to Brea 3. The same value goes
+  into Brea 3's <code>FACTORY_DOOR_SECRET</code>.</td></tr>
+<tr><td><code>BREA3_TO_FACTORY_SECRET</code></td><td><code>ALERTS_TO_BREA</code> on</td><td>Checks your decisions coming back from
+  Brea 3. The same value goes into Brea 3's <code>FACTORY_DECISION_SECRET</code>.</td></tr>
+<tr><td>Any name ending <code>_PREVIOUS</code></td><td>Only during a key change</td><td>Holds the old value for a short while, so
+  nothing breaks while both sides switch.</td></tr>
+<tr><td><code>DEEPGRAM_API_KEY</code>, <code>FISH_API_KEY</code>, <code>FISH_REFERENCE_ID</code></td><td><code>BREA_VOICE</code> on
+  (not built yet)</td><td>Her listening and her voice, reusing Brea 3's voice setup.</td></tr>
+<tr><td><code>FALLBACK_SMS_*</code>, <code>FALLBACK_EMAIL_*</code>, <code>DEE_ALERT_PHONE</code>, <code>DEE_ALERT_EMAIL</code></td><td><code>FALLBACK_ALERTS</code>
+  on (not built yet)</td><td>Texts and emails you directly when Brea 3 is down.</td></tr>
+</table>
+
+<div class="final">When all day-one settings are filled in, tell Claude Code: <b>safe to go</b>.</div>
+<p class="muted" style="text-align:center">The day-one settings are <code>DATABASE_URL</code>, <code>ENVIRONMENT</code>,
+<code>PUBLIC_URL</code>, <code>SESSION_SECRET</code>, <code>OWNER_PASSWORD_HASH</code> and <code>AGENT_KEY_SHA256</code>.</p>
+<p class="muted">Read for this checklist (read-only, names only): <code>ENV_VARIABLES.md</code>, <code>app\config.py</code>,
+<code>app\main.py</code>, <code>railway.toml</code>, <code>tools\make_owner_hash.py</code>, <code>aurora_agent\agent.py</code> and
+<code>README.md</code>, plus <code>railway list</code> / <code>status</code>. No .env or key file was opened.</p>
+</main>
+<script>
+  // Ticks are remembered on this device only (no network, no secrets).
+  document.querySelectorAll('ol.steps input[type=checkbox]').forEach(function (box, i) {
+    var k = 'step0-tick-' + i, li = box.closest('li');
+    try { box.checked = localStorage.getItem(k) === '1'; } catch (e) {}
+    li.classList.toggle('done', box.checked);
+    box.addEventListener('change', function () {
+      li.classList.toggle('done', box.checked);
+      try { localStorage.setItem(k, box.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+</script>
+</body>
+</html>
