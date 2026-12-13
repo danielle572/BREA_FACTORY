@@ -16,13 +16,12 @@ Order: The BOSS first, then Brea Executive.
 
 ## STILL OPEN (Dee decides each one)
 
-1. **The BOSS's USD prices.** The BOSS bills in **CAD** today. The Factory proposes fixed USD prices; see "Prices" below.
-2. **The "Now open" call to action** for posts from Jan 18; see "Launch wording" below.
-3. **The exact accent colour codes.** Dee named the colours. The codes below are the Factory's proposal.
-4. **Heading font in posts.** The live theboss-app.com uses **Tenor Sans** for headings and DM Sans for text, with no Cinzel.
+1. **The "Now open" call to action** for posts from Jan 18; see "Launch wording" below.
+2. **The exact accent colour codes.** Dee named the colours. The codes below are the Factory's proposal.
+3. **Heading font in posts.** The live theboss-app.com uses **Tenor Sans** for headings and DM Sans for text, with no Cinzel.
    The launch grids and the door spec use **Cinzel** for headings. Dee says "same fonts everywhere": which heading font?
-5. **Other accounts** (Facebook, TikTok and so on), and the **final hashtag set**.
-6. **Brea Executive** stays a draft. Its open items are in its own section:
+4. **Other accounts** (Facebook, TikTok and so on), and the **final hashtag set**.
+5. **Brea Executive** stays a draft. Its open items are in its own section:
    - the handle;
    - the launch words;
    - the "Draft" talk time and add-on prices;
@@ -36,7 +35,8 @@ Settled on Dec 13, and no longer open:
 - reels against 4:5;
 - the mood tags;
 - what posts say after launch;
-- The BOSS's billing currency.
+- The BOSS's billing currency (CAD);
+- The BOSS's USD prices (CONFIRMED by Dee, Dec 13).
 
 ---
 
@@ -91,7 +91,7 @@ Settled on Dec 13, and no longer open:
   | Medical clinics and med spas | Clean white | `#FFFFFF` (with more white space and thin gold lines) |
 
 - **Fonts:** the same everywhere. Body **Tenor Sans**, small interface text **DM Sans**. Headings: **Cinzel** (grids, door spec)
-  or **Tenor Sans** (live site): CONFIRM (Still open 4).
+  or **Tenor Sans** (live site): CONFIRM (Still open 3).
 - **Formats:**
   - **Brea videos go out as tall reels (9:16).**
   - **Photo and card posts stay 4:5 (1080×1350).**
@@ -156,15 +156,13 @@ Settled on Dec 13, and no longer open:
 - Prices are given in **both CAD and USD, as fixed prices** (like Brea Executive), never live-converted.
 - **The BOSS bills in CAD today.** Read-only on Dec 13: `boss_settings.py` `BILLING_CURRENCY = "cad"`, in the customer
   lane (`248a69f`) and on GitHub main (`36933fc`).
-- The USD column is the Factory's **proposal (CONFIRM)**:
-  - It uses about the same CAD-to-USD step as Brea Executive's own fixed prices ($55 CAD ↔ $39 USD, $99 ↔ $69,
-    $199 ↔ $139).
-  - Each price is rounded to a clean "…9" or "…5".
-- **Until Dee confirms the USD prices, posts show the CAD price only**, labelled CAD.
+- **The USD prices are CONFIRMED by Dee (Dec 13).** They use about the same CAD-to-USD step as Brea Executive's own fixed
+  prices ($55 CAD ↔ $39 USD, $99 ↔ $69, $199 ↔ $139), rounded to a clean "…9" or "…5".
+- **Posts may now show both currencies.**
 
-| Line | CAD (bills today) | USD (proposed, CONFIRM) |
+| Line | CAD (bills today) | USD (CONFIRMED by Dee, Dec 13) |
 |---|---|---|
-| Solo (just you) | $195 CAD / month | **$139 USD / month** |
+| Solo (just you) | $195 CAD / month | $139 USD / month |
 | Team (up to 3 people) | $249 CAD / month | $179 USD / month |
 | Studio (up to 6 people) | $315 CAD / month | $219 USD / month |
 | Empire (7 or more), each person from the 7th | + $15 CAD | + $11 USD |
@@ -191,7 +189,7 @@ Settled on Dec 13, and no longer open:
   - Screens come only from the Demo and Demo Rentals businesses.
 - Competitor names.
 - Launch words that don't match today's date (see "Launch wording").
-- A price without its currency, or a USD price before Dee confirms it.
+- A price without its currency.
 - Any phone number or email that isn't on the made-up list. FOUND (door spec §3c).
 
 ### Posting

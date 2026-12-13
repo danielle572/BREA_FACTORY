@@ -66,6 +66,14 @@
       <li>The bars count only from these.</li>
     </ul>
   </li>
+  <li><b>Ideas go to the lane they belong to</b> (map rule, "How lanes talk"):
+    <ul>
+      <li>When Dee raises an idea in Master Chat (or later the idea pad) that belongs to another lane, Master Chat routes it
+        there as a handoff note through the Factory and records it in the decision log.</li>
+      <li>The receiving lane confirms it got the note and adds it to its checklist.</li>
+      <li>Notes not yet confirmed show on the status board as "waiting for &lt;lane&gt;" (see "Each card holds").</li>
+    </ul>
+  </li>
 </ol>
 </div>
 
@@ -191,6 +199,11 @@ snapshot outside the repo, so it isn't used unless Dee says it's the one.</p>
       <li>plus Review room items, from Dec 18.</li>
     </ul>
     Nothing is guessed.</li>
+  <li><b>Unconfirmed handoff notes:</b> each note in <code>EMPIRE_COMMAND\handoffs\</code> addressed to this lane
+    (<code>NOTE_FOR_&lt;LANE&gt;_…</code>) whose last line, <code>**Received:**</code>, the lane hasn't filled in yet. Each one shows
+    as <b>"waiting for &lt;lane&gt;"</b>, with the note's title and date. It is read-only, and the line clears once the lane
+    commits its "Received" line. Notes from before Dec 13 have no "Received" line, so only notes from Dec 13 on are
+    counted.</li>
   <li><b>Git:</b> the branch, how far ahead or behind GitHub it is, and how many files are uncommitted or untracked. This
     already exists in the agent as <code>collect.git_status</code>.</li>
   <li><b>Last checked:</b> the time of the reading. A reading older than 30 minutes is greyed out, with "the Aurora
