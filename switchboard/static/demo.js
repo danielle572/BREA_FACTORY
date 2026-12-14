@@ -15,7 +15,7 @@ var LANES=[
 LANES.forEach(function(l){l.kind="lane";l.state="open"});
 LANES.splice(1,0,{key:"P_HOLIDAY_CARDS",name:"Holiday cards",folder:"FACTORY_PROJECTS/holiday-cards",unlocked:true,kind:"project",state:"open",goal:"Sample project",progress_live:0,progress_built:20});
 LANES.push({key:"BOSS_CUSTOMER_LANE",name:"BOSS Customer Lane",folder:"BOSS_CUSTOMER_LANE",unlocked:false,kind:"lane",state:"open",goal:"",progress_live:0,progress_built:0});
-var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING","MARKETING_BUFFER"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING","MARKETING_BUFFER"].indexOf(k)<0}});
+var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING","MARKETING_BUFFER","BREA_VOICE","STATUS_BOARD","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING","MARKETING_BUFFER","BREA_VOICE","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE"].indexOf(k)<0}});
 var D={
  switches:SW, lanes:LANES, agent_online:true, agent:{agent:"aurora",version:"1.0 (demo)"},
  aurora:{at:T(0),data:{ram:{total_gb:64,used_gb:41.2,used_pct:64},vram:[{name:"Sample GPU",used_mb:18400,total_mb:24576,util_pct:71}],
@@ -35,6 +35,7 @@ var D={
   {id:2,source:"brea_hq",business:"askbrea.com",kind:"reserve",name:"Sample Person B",email:"b***@example.test",stage:"replied",history:[{at:T(600),stage:"new",actor:"brea_hq",note:"arrived"},{at:T(400),stage:"replied",actor:"dee",note:""}]},
   {id:3,source:"boss_hq",business:"The BOSS",kind:"contact",name:"Sample Spa C",email:"c***@example.test",stage:"onboarding",history:[{at:T(3000),stage:"new",actor:"boss_hq",note:"arrived"},{at:T(2000),stage:"replied",actor:"dee",note:""},{at:T(100),stage:"onboarding",actor:"dee",note:"call booked"}]},
   {id:4,source:"brea_hq",business:"askbrea.com",kind:"waitlist",name:"Sample Studio D",email:"d***@example.test",stage:"live",history:[{at:T(9000),stage:"new",actor:"brea_hq",note:""},{at:T(50),stage:"live",actor:"dee",note:"first week done"}]}],
+ ideas:[{id:9001,text:"Sample idea: a holiday card sale for the salon (demo)",source:"typed",created_at:new Date(Date.now()-86400000).toISOString(),handed_at:null}],
  approvals:[
   {id:7,kind:"approve",status:"pending",subject_type:"job",title:"Run job 6 on Factory scrap: tidy the sample notes",summary:"The architect wants to run a Claude Code job in the Factory scrap lane: tidy the sample notes. It must produce notes/tidy.md.",details:{lane:"FACTORY_SCRAP",expected_artifact:"notes/tidy.md"},readback:"Approval 7: Run job 6 on Factory scrap: tidy the sample notes.",changes_code:true,created_by:"architect",created_at:T(12)},
   {id:8,kind:"critical",status:"pending",subject_type:"case_code",title:"Code change for case 2",summary:"Support case 2 (Sample Salon) needs a code change. Plan: fix the booking hours query.",details:{business:"Sample Salon"},readback:"Approval 8: Code change for case 2.",changes_code:true,created_by:"factory",created_at:T(5)}],
@@ -92,6 +93,8 @@ function decide(a,status){a.status=status;D.approvals=D.approvals.filter(functio
  if(a.subject_type==="project_archive"){var al=D.lanes.filter(function(l){return l.key===a.details.area})[0];if(al)al.state=status==="approved"?"archived":"open"}
  if(a.subject_type==="launcher"){var r=D.runs.filter(function(x){return x.approval_id===a.id})[0];if(r)r.status=status==="approved"?"done":"rejected";if(r&&status==="approved")r.result="Started (demo, nothing really ran)."}
  if(a.subject_type==="case_code"){Object.keys(D.cases).forEach(function(b){D.cases[b].forEach(function(c){if(c.status==="waiting_approval"&&a.title.indexOf("case "+c.id)>0){c.status="open";c.steps.push({at:new Date().toISOString(),step:4,stage:"approval",action:"Approval "+a.id+" "+status,result:status,actor:"dee"})}})})}}
+function inboxItems(){var out=D.approvals.map(function(a){return {kind:"approval",id:a.id,title:a.title,summary:a.summary,from:a.created_by,changes_code:a.changes_code,status:a.status,at:a.created_at,link:"/r/a"+a.id,approval:a}});
+ if(on("BENCHES"))board().review.forEach(function(j){out.push({kind:"job",id:j.id,title:j.title,summary:(j.report||"").slice(0,300),from:j.lane_name||j.lane,changes_code:true,status:j.status,at:j.created_at,link:"/r/j"+j.id,job:j})});return out}
 function mkApproval(kind,type,title,summary,changes){var id=nextId++;var a={id:id,kind:kind,status:"pending",subject_type:type,title:title,summary:summary,details:{},readback:"Approval "+id+": "+title+".",changes_code:!!changes,created_by:"factory",created_at:new Date().toISOString()};D.approvals.push(a);return a}
 
 window.DEMO_API=function(method,path,body){
@@ -99,10 +102,13 @@ window.DEMO_API=function(method,path,body){
  body=body||{};
  if(method==="GET"){
   if(p==="/api/me")return {signed_in:true};
-  if(p==="/api/state")return {switches:D.switches,agent_online:D.agent_online,agent:D.agent,aurora:D.aurora,approvals_waiting:D.approvals.length,lanes:areaList()};
+  if(p==="/api/state")return {switches:D.switches,agent_online:D.agent_online,agent:D.agent,aurora:D.aurora,approvals_waiting:D.approvals.length,review_waiting:on("REVIEW")?inboxItems().length:0,lanes:areaList()};
   if(p==="/api/activity")return D.activity;
   if(p==="/api/leads"){need("INTAKE");return D.leads}
   if(p==="/api/approvals")return {pending:D.approvals,recent:D.recent};
+  if(p==="/api/review"){need("REVIEW");return {items:inboxItems(),recent:D.recent}}
+  if(p==="/api/ideas"){need("STATUS_BOARD");var iq=(q.get("q")||"").toLowerCase();return D.ideas.filter(function(i){return !iq||i.text.toLowerCase().indexOf(iq)>=0}).slice().reverse()}
+  if(p==="/api/brea/spend")return {brain_on:on("ARCHITECT"),voice_on:false,cap_usd:40,support_reserve_usd:10,talk_limit_usd:30,spent_usd:0,by_kind:{},everyday_model:"claude-sonnet-5-5",deep_model:"claude-opus-5-5"};
   if(p==="/api/support/businesses"){need("SUPPORT");return D.businesses}
   if(p==="/api/support/cases"){need("SUPPORT");return D.cases[q.get("business")]||[]}
   if(p==="/api/support/playbook")return D.playbook;
@@ -155,7 +161,7 @@ window.DEMO_API=function(method,path,body){
    if(D.lanes.some(function(l){return l.key===ky}))err(409,"There's already a project called "+sf+".");var np={key:ky,name:nm,folder:"FACTORY_PROJECTS/"+sf,unlocked:true,kind:"project",state:"open",goal:"",progress_live:0,progress_built:0};D.lanes.push(np);return np}
   if((m=p.match(/^\/api\/areas\/(\w+)\/archive$/))){need("BENCHES");var ar=D.lanes.filter(function(l){return l.key===m[1]})[0];if(!ar||ar.kind!=="project")err(404,"Only a project made here can be archived.");
    if(busyIn(ar.key))err(409,"A job is still working, parked or waiting in that project. Archive it when that's finished.");ar.state="archiving";var aa=mkApproval("approve","project_archive","Archive the project "+ar.name,"Move the project folder "+ar.folder+" to FACTORY_PROJECTS/_archive. Nothing is deleted.",true);aa.details={area:ar.key,folder:ar.folder};return {approval_id:aa.id}}
-  if(p==="/api/brea/chat"){if(!on("ARCHITECT"))return {off:true,offers:["approvals","summary"],reply:"My planning switch is off right now, Danny, so I can't think things through with you here yet. I can take you to the Approval desk, or show you today's summary."};
+  if(p==="/api/brea/chat"){if(!on("ARCHITECT"))return {off:true,offers:["approvals","summary"],reply:"My planning switch is off right now, Danny, so I can't think things through with you here yet. I can take you to the Review room, or show you today's summary."};
    return {off:false,offers:["approvals","summary"],reply:"This is the demo, Danny, so I'm only a sample here. The real me answers once the switchboard is live and my switch is on."}}
   if(p==="/api/launchers/pins"){need("LAUNCHERS");err(409,"Nothing to approve: the fingerprints on disk match.")}
   if(p==="/api/architect/cap"){D.architect.cap_usd=+body.usd||0;return {ok:true}}
@@ -165,6 +171,8 @@ window.DEMO_API=function(method,path,body){
   if((m=p.match(/^\/api\/vault\/(\d+)$/))&&method==="DELETE"){need("VAULT");D.vault=D.vault.filter(function(x){return x.id!==+m[1]});return {ok:true}}
   if((m=p.match(/^\/api\/projects\/(\w+)$/))){var pl=D.lanes.filter(function(x){return x.key===m[1]})[0];pl.goal=body.goal;pl.progress_live=+body.progress_live;pl.progress_built=Math.max(+body.progress_live,+body.progress_built);return {ok:true}}
   if(p==="/api/login"||p==="/api/logout")return {ok:true};
+  if(p==="/api/ideas"){need("STATUS_BOARD");var tx=String(body.text||"").trim();if(!tx)err(400,"Type or say the idea first.");var idea={id:nextId++,text:tx,source:body.source||"typed",created_at:new Date().toISOString(),handed_at:null};D.ideas.push(idea);return idea}
+  if((m=p.match(/^\/api\/ideas\/(\d+)\/handed$/))){var hi=D.ideas.filter(function(i){return i.id===+m[1]})[0];if(hi)hi.handed_at=new Date().toISOString();return hi||{}}
  }
  err(404,"Not in the demo");
 };

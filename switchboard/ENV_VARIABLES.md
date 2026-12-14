@@ -20,7 +20,13 @@ time to go live. Each line says what it's for and how to make it.
 | `FACTORY_TO_BREA3_SECRET_PREVIOUS` | Optional, during a key change | The old value |
 | `BREA3_TO_FACTORY_SECRET` | Checks Dee's decisions coming back from Brea 3 | Random string; the same value goes into Brea 3's `FACTORY_DECISION_SECRET` |
 | `BREA3_TO_FACTORY_SECRET_PREVIOUS` | Optional, during a key change | The old value |
-| `ANTHROPIC_API_KEY` | The Architect only (switch ARCHITECT, monthly cap in the app, default $0) | Anthropic console |
+| `ANTHROPIC_API_KEY` | Brea's brain + the planning desk (switch ARCHITECT; one monthly cap, $40 with $10 kept for support) | Anthropic console (Dee) |
+| `DEEPGRAM_API_KEY` | Brea hears Dee (push-to-talk, Deepgram Flux; switch BREA_VOICE) | Deepgram console (Dee; the same as Brea 3's) |
+| `FISH_API_KEY` | Brea's voice (Fish s2.1-pro; switch BREA_VOICE) | Fish Audio (Dee; the same as Brea 3's) |
+| `FISH_REFERENCE_ID` | Which voice: Brea's private cloned voice | Fish Audio (Dee; the same as Brea 3's) |
+| `DOOR_SECRET_BREA3` / `DOOR_SECRET_BOSS_REBUILD` / `DOOR_SECRET_BREA_EXECUTIVE` | Signs items each lane sends into the Review room, and the answers back (switches DOOR_*) | Made by Claude Code on Railway (Dec 13 rule), never shown; copied Railway-to-Railway to that lane when its door goes on |
+| `DOOR_SECRET_<LANE>_PREVIOUS` | Optional, during a key change | The old value |
+| `DOOR_ANSWER_URL_BREA3` / `_BOSS_REBUILD` / `_BREA_EXECUTIVE` | Where Dee's answers go back to each lane (signed, retried) | That lane's address, from its plug-in (not a secret; Claude Code sets it) |
 | `ENVIRONMENT` | `production` on Railway (secure cookies) | Type `production` |
 | `PUBLIC_URL` | The switchboard's own address (for links in alerts) | e.g. `https://factory.<domain>` |
 

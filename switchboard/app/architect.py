@@ -13,7 +13,11 @@ from datetime import datetime, timezone
 from app import activity, benches, hardrule, switches
 
 MODEL = "claude-opus-5-5"
-PRICE_IN, PRICE_OUT = 4.00, 20.00            # USD per million tokens (cached 2026-11-03)
+SONNET = "claude-sonnet-5-5"
+# USD per million tokens: in, out, cache write (5 min), cache read. Official pricing page, checked Dec 13, 2026.
+PRICES = {MODEL: (4.00, 20.00, 5.00, 0.20), SONNET: (2.00, 10.00, 2.50, 0.10)}
+PRICE_IN, PRICE_OUT = PRICES[MODEL][:2]
+WARN_AT = 0.80                                # "We're at $x of $y" once a month
 MAX_SPEC_CHARS = 200_000
 
 SYSTEM = (
@@ -54,12 +58,69 @@ def set_cap(conn, usd: float, actor: str) -> None:
     activity.log(conn, actor, "architect.cap", "setting:architect_monthly_cap_usd", usd=usd)
 
 
-def record_cost(conn, resp) -> float:
-    usage = getattr(resp, "usage", None)
-    cost = ((getattr(usage, "input_tokens", 0) or 0) * PRICE_IN + (getattr(usage, "output_tokens", 0) or 0) * PRICE_OUT) / 1e6
+def reserve_usd(conn) -> float:
+    """Held back for support chats (Dee, Dec 13: $10 of the $40), so a customer is never met with silence."""
+    row = conn.execute("SELECT value FROM settings WHERE key = 'support_reserve_usd'").fetchone()
+    try:
+        return max(0.0, float(row["value"])) if row else 0.0
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def talk_limit_usd(conn) -> float:
+    """What Dee's own talk (and planning) may spend this month: the cap less the support reserve."""
+    return max(0.0, cap_usd(conn) - reserve_usd(conn))
+
+
+def add_spend(conn, usd: float, kind: str) -> float:
+    usd = max(0.0, float(usd))
     conn.execute("INSERT INTO architect_spend (month, usd) VALUES (%s, %s) ON CONFLICT (month)"
-                 " DO UPDATE SET usd = architect_spend.usd + excluded.usd", (month(), cost))
-    return cost
+                 " DO UPDATE SET usd = architect_spend.usd + excluded.usd", (month(), usd))
+    conn.execute("INSERT INTO spend_by_kind (month, kind, usd) VALUES (%s, %s, %s) ON CONFLICT (month, kind)"
+                 " DO UPDATE SET usd = spend_by_kind.usd + excluded.usd", (month(), kind[:20], usd))
+    return usd
+
+
+def model_cost(resp, model: str = MODEL) -> float:
+    usage = getattr(resp, "usage", None)
+    p_in, p_out, p_write, p_read = PRICES.get(model, PRICES[MODEL])
+    n = lambda k: getattr(usage, k, 0) or 0
+    return (n("input_tokens") * p_in + n("output_tokens") * p_out + n("cache_creation_input_tokens") * p_write
+            + n("cache_read_input_tokens") * p_read) / 1e6
+
+
+def record_cost(conn, resp, model: str = MODEL, kind: str = "plan") -> float:
+    return add_spend(conn, model_cost(resp, model), kind)
+
+
+def by_kind(conn) -> dict:
+    rows = conn.execute("SELECT kind, usd FROM spend_by_kind WHERE month = %s", (month(),)).fetchall()
+    return {r["kind"]: round(float(r["usd"]), 4) for r in rows}
+
+
+def talk_allowed(conn) -> tuple[bool, str]:
+    """(ok, Brea's plain sentence when not). Dee's talk stops at the cap less the support reserve."""
+    cap, spent, limit = cap_usd(conn), spent_usd(conn), talk_limit_usd(conn)
+    if cap <= 0:
+        return False, "My monthly cap is set to $0, Danny, so I can't spend anything. Set it on the Architect desk."
+    if spent >= limit:
+        held = f" (${reserve_usd(conn):.0f} of it is kept for support)" if reserve_usd(conn) else ""
+        return False, (f"I've hit this month's cap (${spent:.2f} of ${cap:.2f}){held}. Raise it if you want me to keep "
+                       "talking. The board, the pings and your idea pad still work.")
+    return True, ""
+
+
+def warning_once(conn) -> str:
+    """Once a month, at 80% of what Dee's talk may spend: one plain line. Empty otherwise."""
+    limit, spent = talk_limit_usd(conn), spent_usd(conn)
+    if limit <= 0 or spent < WARN_AT * limit:
+        return ""
+    if not conn.execute("INSERT INTO cap_warnings (month) VALUES (%s) ON CONFLICT DO NOTHING RETURNING month",
+                        (month(),)).fetchone():
+        return ""
+    activity.log(conn, "brea", "cap.warned", "setting:architect_monthly_cap_usd", spent=round(spent, 2), limit=limit)
+    return (f"Heads up: we're at ${spent:.2f} of the ${limit:.0f} I can use for talk this month "
+            f"(${reserve_usd(conn):.0f} more is kept for support), Danny.")
 
 
 def system_prompt() -> str:
@@ -91,13 +152,14 @@ def plan(conn, cfg, spec: str, actor: str, caller=None) -> dict:
     if forbidden:
         raise ArchitectError(403, reason)
     cap, spent = cap_usd(conn), spent_usd(conn)
-    if cap <= 0 or spent >= cap:
-        raise ArchitectError(402, f"Monthly cap reached (${spent:.2f} of ${cap:.2f}). Raise the cap to plan more.")
+    if cap <= 0 or spent >= talk_limit_usd(conn):
+        raise ArchitectError(402, f"Monthly cap reached (${spent:.2f} of ${cap:.2f}, ${reserve_usd(conn):.0f} kept for "
+                                  "support). Raise the cap to plan more.")
     if not cfg.anthropic_api_key and caller is None:
         raise ArchitectError(503, "ANTHROPIC_API_KEY isn't set on the switchboard.")
     lanes = conn.execute("SELECT key, name FROM lanes WHERE unlocked AND state = 'open' ORDER BY key").fetchall()
     resp = (caller or _call)(cfg.anthropic_api_key, spec, lanes)
-    cost = record_cost(conn, resp)
+    cost = record_cost(conn, resp, MODEL, "plan")
     if getattr(resp, "stop_reason", None) == "refusal":
         activity.log(conn, actor, "architect.refused", "architect", usd=round(cost, 4))
         raise ArchitectError(422, "The model declined this spec. Nothing was queued.")

@@ -4,7 +4,9 @@ from fastapi import HTTPException
 from app import activity
 
 ALL = ("INTAKE", "ALERTS_TO_BREA", "NIGHT_BACKUP", "NIGHT_CLEANUP", "SUPPORT", "BENCHES", "ARCHITECT",
-       "FILE_ROOM", "LAUNCHERS", "VAULT", "REVIEW", "MARKETING", "MARKETING_BUFFER")
+       "FILE_ROOM", "LAUNCHERS", "VAULT", "REVIEW", "MARKETING", "MARKETING_BUFFER",
+       # Stage 1 (Dec 13): Brea's voice, the board + idea pad, and one signed door per lane
+       "BREA_VOICE", "STATUS_BOARD", "DOOR_BREA3", "DOOR_BOSS_REBUILD", "DOOR_BREA_EXECUTIVE")
 
 
 class SwitchOff(Exception):

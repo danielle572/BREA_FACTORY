@@ -54,7 +54,7 @@ def emit(conn, event_id: str, kind: str, level: str, summary: str, details: dict
 def on_approval_created(conn, row) -> None:
     emit(conn, f"fsb-approval-{row['id']}", "approval.needed", "needs_you", row["summary"], row["details"],
          approval_id=row["id"], extra={"approval_id": row["id"], "approval_kind": row["kind"], "readback": row["readback"],
-                                       "needs_screen_tap": row["changes_code"], "link": "/#desk"})
+                                       "needs_screen_tap": row["changes_code"], "link": f"/r/a{row['id']}"})
 
 
 approvals.ON_CREATE.append(on_approval_created)

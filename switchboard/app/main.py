@@ -9,12 +9,12 @@ import logging
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, brea, denylist, intake, launchers,
-                 marketing, signing, support, switches, vault)
+from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, brea, denylist, doors, ideas,
+                 inbox, intake, launchers, marketing, signing, support, switches, vault, voice)
 from app.config import Config, from_env
 from app.db import Database, migrate
 
@@ -49,6 +49,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
     app = FastAPI(title="Factory Switchboard", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.cfg, app.state.db, app.state.own_db = cfg, db, False
     app.state.agent = agent_link.AgentLink()
+    app.state.voice_connector = voice.deepgram_connector          # tests swap in a fake Deepgram
 
     # ── errors: every refusal is a plain sentence ─────────────────────────────────────────────────────────────
     @app.exception_handler(switches.SwitchOff)
@@ -56,7 +57,8 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
         return JSONResponse({"ok": False, "switch": "off", "key": exc.key, "message": "Switch off"}, status_code=409)
 
     for cls in (approvals.Refused, areas.AreaError, intake.IntakeError, benches.BenchError, support.CaseError, launchers.LaunchError,
-                vault.VaultError, architect.ArchitectError, signing.BadSignature):
+                vault.VaultError, architect.ArchitectError, signing.BadSignature, ideas.IdeaError, doors.DoorError,
+                voice.VoiceError):
         @app.exception_handler(cls)
         async def _refused(request, exc):
             return JSONResponse({"ok": False, "message": exc.message}, status_code=exc.code)
@@ -80,7 +82,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
         resp = await call_next(request)
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-            "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            "font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
         resp.headers["X-Frame-Options"] = "DENY"
@@ -132,6 +134,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             return {"switches": switches.all_states(c), "agent_online": app.state.agent.online(),
                     "agent": app.state.agent.hello, "aurora": aur,
                     "approvals_waiting": len(approvals.pending(c)),
+                    "review_waiting": len(inbox.items(c)) if switches.is_on(c, "REVIEW") else 0,
                     "lanes": areas.listing(c)}
 
     @app.post("/api/switches/{key}")
@@ -340,14 +343,118 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
         return await run_in_threadpool(work)
 
     # ── BREA'S BUBBLE: a chat with the architect, as Brea (ARCHITECT off = a polite no, nothing stored) ─────────
+    async def read_lane_file(root: str, path: str) -> str:
+        """Brea's read-only lookup: one named text file through the file room (FILE_ROOM on, deny list, agent online)."""
+        with conn() as c:
+            switches.require(c, "FILE_ROOM")
+            folder = _root(c, root)
+        if not path or denylist.denied_path(path):
+            raise HTTPException(403, "That one is never shown.")
+        try:
+            reply = await app.state.agent.request({"t": "file_get", "folder": folder, "path": path})
+        except (ConnectionError, asyncio.TimeoutError):
+            raise HTTPException(503, "The Aurora agent is offline.")
+        if reply.get("error"):
+            raise HTTPException(400, str(reply["error"])[:200])
+        with conn() as c:
+            activity.log(c, "brea", "file.read_by_brea", f"file:{root}/{path[:200]}")
+        return base64.b64decode(reply.get("data") or b"").decode("utf-8", errors="replace")
+
     @app.post("/api/brea/chat")
     async def brea_chat(request: Request, who: str = Depends(owner)):
         b = await request.json()
+        loop = asyncio.get_running_loop()
+
+        def read_file(root, path):
+            return asyncio.run_coroutine_threadsafe(read_lane_file(root, path), loop).result(30)
 
         def work():
             with conn() as c:
-                return brea.chat(c, cfg, str(b.get("message", "")), b.get("history") or [], who)
+                return brea.chat(c, cfg, str(b.get("message", "")), b.get("history") or [], who,
+                                 deep=bool(b.get("deep")), read_file=read_file, voice=bool(b.get("voice")))
         return await run_in_threadpool(work)
+
+    @app.get("/api/brea/spend")
+    def brea_spend(who: str = Depends(owner)):
+        with conn() as c:
+            return {"brain_on": switches.is_on(c, "ARCHITECT"), "voice_on": switches.is_on(c, "BREA_VOICE"),
+                    "cap_usd": architect.cap_usd(c), "support_reserve_usd": architect.reserve_usd(c),
+                    "talk_limit_usd": architect.talk_limit_usd(c), "spent_usd": round(architect.spent_usd(c), 4),
+                    "by_kind": architect.by_kind(c), "everyday_model": brea.EVERYDAY, "deep_model": brea.DEEP}
+
+    @app.post("/api/brea/speak")
+    async def brea_speak(request: Request, who: str = Depends(owner)):
+        text = str((await request.json()).get("text", ""))
+
+        def work():
+            with conn() as c:
+                return voice.speak(c, text)
+        audio = await run_in_threadpool(work)
+        return Response(audio, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
+
+    @app.websocket("/api/brea/listen")
+    async def brea_listen(ws: WebSocket):
+        """Push-to-talk. Owner session cookie + same-origin page only; BREA_VOICE + ARCHITECT on; under the cap."""
+        origin, host = ws.headers.get("origin", ""), ws.headers.get("host", "")
+        if auth.owner_of(ws) is None or not origin or origin.split("://", 1)[-1] != host:
+            await ws.close(code=4401)
+            return
+        await ws.accept()
+        try:
+            with conn() as c:
+                voice.gate(c)
+            key = voice.keys()["deepgram"]
+            if not key:
+                raise voice.VoiceError(503, "not_set_up")
+        except voice.VoiceError as e:
+            await ws.send_json({"type": "error", "kind": e.kind, "message": e.message})
+            await ws.close()
+            return
+        out = await voice.listen(ws, app.state.voice_connector(key))
+        with conn() as c:
+            voice.record_listen(c, out["seconds"], out["outcome"])
+        with contextlib.suppress(Exception):
+            await ws.close()
+
+    # ── THE IDEA PAD (free, no AI; behind STATUS_BOARD with the board and the free pings) ─────────────────────
+    @app.get("/api/ideas")
+    def get_ideas(q: str = "", who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+            return ideas.search(c, q)
+
+    @app.post("/api/ideas")
+    async def add_idea(request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+            return ideas.add(c, str(b.get("text", "")), str(b.get("source", "typed")), who)
+
+    @app.post("/api/ideas/{idea_id}/handed")
+    def idea_handed(idea_id: int, who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+            return ideas.handed(c, idea_id, who)
+
+    # ── ONE REVIEW ROOM INBOX + links to one exact item ───────────────────────────────────────────────────────
+    @app.get("/api/review")
+    def review_inbox(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "REVIEW")
+            return {"items": inbox.items(c), "recent": inbox.recent(c)}
+
+    @app.get("/r/{ref}")
+    def review_link(ref: str):
+        if not (len(ref) > 1 and ref[0] in "aj" and ref[1:].isdigit()):
+            raise HTTPException(404, "No such item.")
+        return RedirectResponse(f"/static/index.html#review/{ref}", status_code=302)
+
+    # ── SIGNED LANE DOORS (each born OFF) ─────────────────────────────────────────────────────────────────────
+    @app.post("/doors/v1/{lane}/items")
+    async def door_in(lane: str, request: Request):
+        body = await request.body()
+        with conn() as c:
+            return doors.receive(c, cfg, lane, request.headers.get("factory-door-signature"), body)
 
     # ── FILE ROOM (read-only, through the agent) ──────────────────────────────────────────────────────────────
     def _root(c, root: str) -> str:
@@ -612,4 +719,5 @@ async def _pump_loop(app):
             await agent_link.pump(app)
         except Exception as e:
             log.warning("pump: %s", type(e).__name__)
+        await run_in_threadpool(doors.send_pending, app.state.db, app.state.cfg)
 

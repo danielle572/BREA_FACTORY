@@ -153,6 +153,9 @@ def test_architect_off_and_cap(db, cfg):
         with db.connection() as c:
             architect.plan(c, cfg, "spec", "dee")
     turn_on(db, "ARCHITECT", "BENCHES")
+    with db.connection() as c:
+        assert architect.cap_usd(c) == 40 and architect.reserve_usd(c) == 10      # Dee's Dec 13 choice, born in
+        architect.set_cap(c, 0, "dee")
     with pytest.raises(architect.ArchitectError) as e:      # cap 0 = no calls
         with db.connection() as c:
             architect.plan(c, cfg, "spec", "dee", caller=lambda *a: pytest.fail("must not call"))
@@ -167,7 +170,7 @@ def test_architect_makes_jobs_that_wait_for_approval(db, cfg):
     fake = SimpleNamespace(stop_reason="end_turn", usage=SimpleNamespace(input_tokens=1000, output_tokens=500),
                            content=[SimpleNamespace(type="text", text=text)])
     with db.connection() as c:
-        architect.set_cap(c, 5, "dee")
+        architect.set_cap(c, 15, "dee")
         out = architect.plan(c, cfg, "Build hello", "dee", caller=lambda *a: fake)
         jobs = c.execute("SELECT status FROM jobs").fetchall()
     assert len(out["jobs"]) == 1 and out["skipped"][0]["why"] == "lane not unlocked"

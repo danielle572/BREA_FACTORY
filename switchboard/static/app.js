@@ -53,9 +53,8 @@ var ROOMS=[
  {k:"floor",n:"Main floor",img:"floor",ico:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5"/>',load:function(){return GET("/api/activity?limit=30")}},
  {k:"dock",n:"Loading dock",img:"dock",sw:"INTAKE",ico:'<path d="M4 9h16v10H4zM4 9l3-4h10l3 4M12 9v10"/>',load:function(){return GET("/api/leads")}},
  {k:"bay",n:"Service bay",img:"bay",sw:"SUPPORT",ico:'<path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L11 18.8 8.2 16l8.3-8.4M5 19l3-3"/>',load:loadBay},
- {k:"desk",n:"Approval desk",tab:"Approvals",img:"approval",ico:'<path d="M4 12.5l4.5 4.5L20 6"/>',load:function(){return GET("/api/approvals")}},
  {k:"bench",n:"Workshop",img:"workshop",sw:"BENCHES",ico:'<path d="M3 5h18v12H3zM7 9l3 3-3 3M12 15h5M8 21h8"/>',load:function(){return GET("/api/benches")}},
- {k:"review",n:"Review room",tab:"Review",img:"review",sw:"REVIEW",ico:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',load:function(){return on("BENCHES")?GET("/api/benches"):Promise.resolve({review:[]})}},
+ {k:"review",n:"Review room",tab:"Review",img:"review",sw:"REVIEW",ico:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',load:function(){return GET("/api/review")}},
  {k:"launcher",n:"Launcher room",tab:"Launcher",img:"launcher",sw:"LAUNCHERS",ico:'<path d="M7 21h10M9 21v-4h6v4M12 17l5-11"/><circle cx="17.6" cy="4.6" r="1.6"/>',load:function(){return GET("/api/launchers")}},
  {k:"office",n:"Dee's office",img:"office",ico:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>'},
  {k:"storage",n:"File room",tab:"File room",img:"storage",sw:"FILE_ROOM",ico:'<path d="M4 3v18M20 3v18M4 9h16M4 15h16M7 6h3M13 12h3M8 18h3"/>'},
@@ -144,17 +143,18 @@ var RENDER={
   return h;
  },
  review:function(d){
-  var list=(d&&d.review)||[],j=list[S.reviewIdx%Math.max(1,list.length)];
-  if(!j)return ov(36.5,21,27,30.5,"screen",screen("Review room","Nothing waiting. Finished jobs land here.",1.1))+
+  var list=(d&&d.items)||[],it=list[S.reviewIdx%Math.max(1,list.length)];
+  if(!it)return ov(36.5,21,27,30.5,"screen",screen("Review room","Nothing waiting. Everything that needs your tap lands here.",1.1))+
    ov(21.5,38,10.5,10.6,"screen",screen("Screenshots","none",.6))+ov(68,38,10.5,10.6,"screen",screen("Previews","none",.6));
-  var v=j.status==="verified"?"Verified":j.status==="unverified"?"Unverified (no proof)":"Failed",pv=(j.previews||[]).concat(j.changed_files||[]);
   var ln=function(t,f,c){return '<div class="rl '+fs(f,8,c?"color:"+c:"")+'">'+esc(t)+'</div>'};
-  return ov(36.5,21,27,30.5,"screen rv",ln(j.title,1.05,"var(--gold-hi)")+ln((j.lane_name||j.lane)+" · job "+j.id,.62)+ln(v,.8,j.status==="verified"?"#8fe0ab":"#f3c46b")+
-    '<div class="rt '+fs(.6,8)+'">'+esc((j.report||"").slice(0,260))+'</div>'+ln(list.length>1?(S.reviewIdx%list.length+1)+" of "+list.length:"Tap for details",.5),"reviewJob",j.id,"Review: "+j.title)+
-   ov(21.5,38,10.5,10.6,"screen rv",ln("Screenshots",.62,"var(--gold-hi)")+shown((j.screenshots||[]).length?j.screenshots:["none"],3).map(function(x){return ln(x,.46)}).join(""),"reviewJob",j.id,"Screenshots")+
-   ov(68,38,10.5,10.6,"screen rv",ln("Previews, files",.62,"var(--gold-hi)")+shown(pv.length?pv:["none"],3).map(function(x){return ln(x,.46)}).join(""),"reviewJob",j.id,"Previews and files")+
-   dome(36.9,57.8,7,5.4,"glowbtn","Approve","reviewApprove",j.id,"Approve "+j.title)+
-   dome(56.3,58.5,6.2,4.7,"sb","Send back","reviewBack",j.id,"Send back "+j.title);
+  var j=it.job||{},a=it.approval||{},pv=(j.previews||[]).concat(j.changed_files||[]);
+  var st=it.kind==="job"?(j.status==="verified"?"Verified":j.status==="unverified"?"Unverified (no proof)":"Failed"):(a.status==="waiting_tap"?"Brea heard yes · tap to finish":it.changes_code?"Changes code: needs your tap":"Waiting for you");
+  return ov(36.5,21,27,30.5,"screen rv",ln(it.title,1.05,"var(--gold-hi)")+ln((it.from||"factory")+" · "+(it.kind==="job"?"job ":"item ")+it.id,.62)+ln(st,.8,it.kind==="job"&&j.status==="verified"?"#8fe0ab":"#f3c46b")+
+    '<div class="rt '+fs(.6,8)+'">'+esc((it.summary||"").slice(0,260))+'</div>'+ln(list.length>1?(S.reviewIdx%list.length+1)+" of "+list.length:"Tap for details",.5),"inboxItem",it.kind+":"+it.id,"Review: "+it.title)+
+   ov(21.5,38,10.5,10.6,"screen rv",ln("Screenshots",.62,"var(--gold-hi)")+shown((j.screenshots||[]).length?j.screenshots:["none"],3).map(function(x){return ln(x,.46)}).join(""),"inboxItem",it.kind+":"+it.id,"Screenshots")+
+   ov(68,38,10.5,10.6,"screen rv",ln("Previews, files",.62,"var(--gold-hi)")+shown(pv.length?pv:["none"],3).map(function(x){return ln(x,.46)}).join(""),"inboxItem",it.kind+":"+it.id,"Previews and files")+
+   dome(36.9,57.8,7,5.4,"glowbtn","Open","inboxItem",it.kind+":"+it.id,"Open "+it.title)+
+   dome(56.3,58.5,6.2,4.7,"sb",list.length>1?"Next":"List","inboxNext",null,list.length>1?"Next item":"Everything waiting");
  },
  launcher:function(d){
   var L={};((d&&d.launchers)||[]).forEach(function(x){L[x.file.toLowerCase()]=x});var h="";
@@ -166,7 +166,9 @@ var RENDER={
  },
  office:function(){
   var lanes=((S.state&&S.state.lanes)||[]),top=shown(lanes,9);
-  return ov(42.4,33.6,15.6,21.6,"screen desk-screen",'<div class="nm '+fs(.82,11,"margin:.25em 0 .6em")+'">Danielle\'s Desktop</div><div class="folders '+fs(.66,9)+'">'+top.map(function(l){return '<div>'+FOLDER+'<span>'+esc(l.name)+'</span></div>'}).join("")+'</div>'+(lanes.length>9?'<div class="st '+fs(.46,7)+'">and '+(lanes.length-9)+' more</div>':''),"desktop",null,"Danielle's Desktop");
+  return ov(42.4,33.6,15.6,21.6,"screen desk-screen",'<div class="nm '+fs(.82,11,"margin:.25em 0 .6em")+'">Danielle\'s Desktop</div><div class="folders '+fs(.66,9)+'">'+top.map(function(l){return '<div>'+FOLDER+'<span>'+esc(l.name)+'</span></div>'}).join("")+'</div>'+(lanes.length>9?'<div class="st '+fs(.46,7)+'">and '+(lanes.length-9)+' more</div>':''),"desktop",null,"Danielle's Desktop")+
+   eng(35.6,67,8,7.5,"Talk to<br>Brea","breaOffice",null,"Talk to Brea, full page",.8)+
+   eng(67.6,67,11,7.5,"Idea pad","ideas",null,"Your idea pad",.9);
  },
  storage:function(){
   var h="";roots().slice(0,8).forEach(function(r,i){var c=CRATES[i];h+=ov(c[0]-3.4,c[1]-4,6.8,8.4,"crate",'<div class="glass" style="transform:skewY('+[14,7,2,0][i>>1]+'deg)"><span class="'+fs(.6,8)+'">'+esc(r.name)+'</span></div>',"crate",r.key,r.name)});
@@ -308,15 +310,15 @@ function go(k,fromBack){
  try{history.replaceState({sb:1},"","#"+k)}catch(e){}
 }
 function renderTabs(){
- var waiting=S.state&&S.state.approvals_waiting;
- $("#tabrow").innerHTML=ROOMS.map(function(r){return '<button data-tab="'+r.k+'"'+(r.k===cur?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ico+'</svg>'+esc(r.tab||r.n)+(r.k==="desk"&&waiting?'<i class="dot" aria-label="'+waiting+' waiting"></i>':'')+'</button>'}).join("");
+ var waiting=S.state&&(S.state.review_waiting||0);
+ $("#tabrow").innerHTML=ROOMS.map(function(r){return '<button data-tab="'+r.k+'"'+(r.k===cur?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ico+'</svg>'+esc(r.tab||r.n)+(r.k==="review"&&waiting?'<i class="dot" aria-label="'+waiting+' waiting"></i>':'')+'</button>'}).join("");
  var a=$('#tabrow [aria-current="page"]');if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"center",behavior:REDUCE?"auto":"smooth"});
 }
 $("#tabrow").addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(b)go(b.getAttribute("data-tab"))});
 
 /* ---------- sheet ---------- */
 var sheetOn=false,lastFocus=null,onClose=null;
-function sheet(html,closeFn){lastFocus=document.activeElement;if(onClose){var f=onClose;onClose=null;f()}$("#shBody").innerHTML=html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");sheetOn=true;onClose=closeFn||null;setTimeout(function(){$("#shX").focus()},50)}
+function sheet(html,closeFn){lastFocus=document.activeElement;$("#sheet").classList.remove("wide");if(onClose){var f=onClose;onClose=null;f()}$("#shBody").innerHTML=html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");sheetOn=true;onClose=closeFn||null;setTimeout(function(){$("#shX").focus()},50)}
 function closeSheet(){if(!sheetOn)return;$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");sheetOn=false;if(onClose){var f=onClose;onClose=null;f()}if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 $("#shX").onclick=closeSheet;$("#scrim").onclick=closeSheet;
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(sheetOn)closeSheet();else if(listOn)closeList()}});
@@ -344,10 +346,10 @@ var ACT={
    '<h3>History</h3>'+logList(l.history.map(function(h){return [when(h.at),STAGE_NAME[h.stage]+" · "+h.actor+(h.note?" · "+h.note:"")]}))+
    '<h3>Move the box</h3><div class="btns">'+STAGES.map(function(s){return '<button class="btn '+(s===l.stage?"gold":"line")+'" data-act="moveLead" data-arg="'+l.id+':'+s+'"'+(s===l.stage?" disabled":"")+'>'+STAGE_NAME[s]+'</button>'}).join("")+'</div>')},
  moveLead:function(a){var p=a.split(":");POST("/api/leads/"+p[0]+"/stage",{stage:p[1]}).then(function(){toast("Moved to "+STAGE_NAME[p[1]]);return load("dock")}).then(function(){ACT.lead(p[0])}).catch(fail)},
- approve:function(_,b){if(b&&b.classList.contains("dome"))showLabel(b);showApproval(0)},
- approvals:function(){showApprovals()},
+ approve:function(_,b){if(b&&b.classList.contains("dome"))showLabel(b);showInbox()},
+ approvals:function(){showInbox()},
  decide:function(a){var p=a.split(":"),id=p[0],dec=p[1],note=($("#apNote")||{}).value||"";
-  POST("/api/approvals/"+id+"/decide",{decision:dec,note:note}).then(function(r){toast(r.status==="approved"?"Approved":r.status==="rejected"?"Rejected":"Saved");closeSheet();refreshState().then(function(){load(cur)})}).catch(fail)},
+  POST("/api/approvals/"+id+"/decide",{decision:dec,note:note}).then(function(r){toast(r.status==="approved"?"Approved":r.status==="rejected"?"Rejected":"Saved");closeSheet();S.reviewIdx=0;refreshState().then(function(){load(cur)})}).catch(fail)},
  business:function(){showBusiness()},
  case:function(id){showCase(+id)},
  benchScreen:function(b){var d=S.cache.bench||{benches:{}};var j=d.benches[b];if(j)showBench(j);else showNewJob(b)},
@@ -360,7 +362,7 @@ var ACT={
  reviewBack:function(id,b){if(b&&b.classList.contains("dome"))showLabel(b);sheet('<div class="kicker">Review room</div><h2 id="shT">Send job '+esc(id)+' back</h2><label class="f" for="rbNote">What should change?</label><textarea id="rbNote" placeholder="A short note (it becomes the next job on the same session)"></textarea><div class="btns"><button class="btn gold" data-act="reviewBackSend" data-arg="'+id+'">Send back with this note</button></div>')},
  reviewBackSend:function(id){POST("/api/jobs/"+id+"/review",{decision:"send_back",note:$("#rbNote").value}).then(function(r){toast("Sent back. New job "+(r.new_job||"")+" is in the queue.");closeSheet();load("review")}).catch(fail)},
  launch:function(f){showLauncher(f)},
- launchGo:function(f){POST("/api/launchers/run",{file:f}).then(function(r){toast("Asked. Approval "+r.approval_id+" is on the Approval desk.");closeSheet();refreshState()}).catch(fail)},
+ launchGo:function(f){POST("/api/launchers/run",{file:f}).then(function(r){toast("Asked. Approval "+r.approval_id+" is in the Review room.");closeSheet();refreshState()}).catch(fail)},
  desktop:function(){showDesktop()},
  crate:function(k){showFiles(k,"")},
  files:function(a){var i=a.indexOf("|");showFiles(a.slice(0,i),a.slice(i+1))},
@@ -372,7 +374,10 @@ var ACT={
 };
 
 /* ---------- switches ---------- */
-var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading dock",ALERTS_TO_BREA:"Approvals go to Brea 3; Brea can take voice decisions",NIGHT_BACKUP:"Report on the avatar lane's backup (the one backup to D:)",NIGHT_CLEANUP:"The cleanup REPORT is made (nothing moved)",SUPPORT:"Service bay cases",BENCHES:"Claude Code jobs on up to 3 benches",ARCHITECT:"Planning with the Anthropic API (monthly cap)",FILE_ROOM:"Read-only browsing of allow-listed folders",LAUNCHERS:"Approved launchers can run",VAULT:"Encrypted vault",REVIEW:"Decide finished jobs",MARKETING:"Marketing wing: a week of posts, your tap on each exact version, queued in the Factory",MARKETING_BUFFER:"Hands approved posts to Buffer (sending isn't built yet: OFF means nothing ever leaves)"};
+var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading dock",ALERTS_TO_BREA:"Approvals go to Brea 3; Brea can take voice decisions",NIGHT_BACKUP:"Report on the avatar lane's backup (the one backup to D:)",NIGHT_CLEANUP:"The cleanup REPORT is made (nothing moved)",SUPPORT:"Service bay cases",BENCHES:"Claude Code jobs on up to 3 benches",ARCHITECT:"Brea's brain: talk to her (Sonnet everyday, Opus when you ask) and the planning desk, inside the $40 monthly cap",FILE_ROOM:"Read-only browsing of allow-listed folders",LAUNCHERS:"Approved launchers can run",VAULT:"Encrypted vault",REVIEW:"The Review room: one inbox for everything that needs your tap",MARKETING:"Marketing wing: a week of posts, your tap on each exact version, queued in the Factory",MARKETING_BUFFER:"Hands approved posts to Buffer (sending isn't built yet: OFF means nothing ever leaves)",
+ BREA_VOICE:"Talk to Brea by voice: push to talk, and she answers in her own voice (needs ARCHITECT on too)",STATUS_BOARD:"The status board, free pings and your idea pad (no AI, $0)",
+ DOOR_BREA3:"Brea 3 can send items into the Review room, and gets your answers back (signed)",DOOR_BOSS_REBUILD:"The BOSS can send items into the Review room, and gets your answers back (signed)",
+ DOOR_BREA_EXECUTIVE:"Brea Executive can send items into the Review room, and gets your answers back (signed)"};
 function showSwitches(){var sw=(S.state&&S.state.switches)||{};
  sheet('<div class="kicker">'+(MODE==="demo"?"DEMO · pretend switches":"LIVE · every switch starts OFF")+'</div><h2 id="shT">Switches</h2>'+Object.keys(SW_NOTE).map(function(k){var o=sw[k]&&sw[k].on;
   return '<div class="row2"><div class="l"><b>'+k+'</b><span>'+esc(SW_NOTE[k])+'</span></div><button class="sw" role="switch" aria-checked="'+!!o+'" aria-label="'+k+'" data-act="toggle" data-arg="'+k+'"></button></div>'}).join(""))}
@@ -395,19 +400,26 @@ function showStation(i){var a=(S.state&&S.state.aurora&&S.state.aurora.data)||{}
  sheet('<div class="kicker">Main floor · Aurora status · '+esc(at)+'</div><h2 id="shT">'+["Agent link","RAM","VRAM","Disks + ports","Benches","Brea's avatar"][i]+'</h2>'+body)}
 
 /* ---------- Approval desk ---------- */
-function showApprovals(){GET("/api/approvals").then(function(d){
- sheet('<div class="kicker">Approval desk</div><h2 id="shT">'+d.pending.length+' waiting</h2>'+d.pending.map(function(a,i){return '<div class="row2"><div class="l"><b>'+esc(a.title)+'</b><span>'+esc(a.kind+(a.status==="waiting_tap"?" · Brea heard yes, waiting for your tap":"")+" · "+when(a.created_at))+'</span></div><button class="btn line" data-act="openApproval" data-arg="'+i+'">Open</button></div>'}).join("")+
+function inbox(){return on("REVIEW")?GET("/api/review"):Promise.reject(Object.assign(new Error("The Review room's switch (REVIEW) is off."),{status:409}))}
+function showInbox(){inbox().then(function(d){S.cache.review=d;
+ sheet('<div class="kicker">Review room · one inbox</div><h2 id="shT">'+d.items.length+' waiting</h2>'+d.items.map(function(it){return '<div class="row2"><div class="l"><b>'+esc(it.title)+'</b><span>'+esc((it.from||"factory")+" · "+(it.kind==="job"?"finished job":"item")+(it.status==="waiting_tap"?" · Brea heard yes, waiting for your tap":it.changes_code?" · changes code":"")+" · "+when(it.at))+'</span></div><button class="btn line" data-act="inboxItem" data-arg="'+it.kind+":"+it.id+'">Open</button></div>'}).join("")+
   (d.recent&&d.recent.length?'<h3>Recent</h3>'+logList(d.recent.slice(0,10).map(function(a){return [a.status,a.title+(a.channel?" · "+a.channel:"")+(a.confirmation_text?" · “"+a.confirmation_text+"”":"")]})):""))}).catch(fail)}
-ACT.openApproval=function(i){showApproval(+i)};
-function showApproval(i){GET("/api/approvals").then(function(d){var a=d.pending[i||0];
- if(!a){sheet('<div class="kicker">Approval desk</div><h2 id="shT">All clear</h2><div class="voice"><b>Brea:</b> Nothing is waiting for you.</div>');return}
- sheet('<div class="kicker">Approval '+a.id+' · '+esc(a.kind)+(a.changes_code?" · changes code: needs your tap":"")+'</div><h2 id="shT">'+esc(a.title)+'</h2><div class="voice"><b>Brea:</b> '+esc(a.summary)+'</div>'+
+ACT.inboxNext=function(){var list=((S.cache.review||{}).items)||[];if(list.length<2){showInbox();return}S.reviewIdx=(S.reviewIdx+1)%list.length;paint("review")};
+ACT.inboxItem=function(a){var p=String(a).split(":");if(p[0]==="job")showReviewJob(+p[1]);else showApproval(+p[1])};
+ACT.copyLink=function(a){copy(location.origin+a)};
+function showApproval(id){inbox().then(function(d){S.cache.review=d;var items=d.items.filter(function(x){return x.kind==="approval"}),i=0;
+ items.forEach(function(x,n){if(x.id===id)i=n});var it=items[i],a=it&&it.approval;
+ if(!a){sheet('<div class="kicker">Review room</div><h2 id="shT">All clear</h2><div class="voice"><b>Brea:</b> Nothing is waiting for you.</div>');return}
+ var draft=a.details&&a.details.draft,rest=Object.assign({},a.details||{});delete rest.draft;
+ sheet('<div class="kicker">Review room · item '+a.id+' · '+esc(a.kind)+(a.changes_code?" · changes code: needs your tap":"")+(a.from_lane?" · from "+esc(a.from_lane):"")+'</div><h2 id="shT">'+esc(a.title)+'</h2><div class="voice"><b>Brea:</b> '+esc(a.summary)+'</div>'+
   (a.status==="waiting_tap"?'<p class="stamp">Brea heard “'+esc(a.confirmation_text||"yes")+'” · tap to finish</p>':'')+
+  (draft?'<h3>The draft</h3><div class="out">'+esc(draft)+'</div>':'')+
   '<h3>Read-back</h3><p style="font-family:var(--mono);font-size:13px">'+esc(a.readback)+'</p>'+
-  (a.details&&Object.keys(a.details).length?'<h3>Details</h3><div class="out">'+esc(JSON.stringify(a.details,null,2))+'</div>':'')+
+  (Object.keys(rest).length?'<h3>Details</h3><div class="out">'+esc(JSON.stringify(rest,null,2))+'</div>':'')+
   (a.kind==="critical"?'<label class="f" for="apNote">Written note (at least 20 characters)</label><textarea id="apNote" placeholder="Why this is OK to do"></textarea>':'')+
   '<div class="btns"><button class="btn gold big" data-act="decide" data-arg="'+a.id+':approve">Approve</button><button class="btn line" data-act="close">Not now</button><button class="btn red" data-act="decide" data-arg="'+a.id+':reject">Reject</button></div>'+
-  (d.pending.length>1?'<div class="btns"><button class="btn line" data-act="openApproval" data-arg="'+((i+1)%d.pending.length)+'">Next waiting ('+(d.pending.length-1)+' more)</button></div>':''))}).catch(fail)}
+  '<div class="btns"><button class="btn line small" data-act="copyLink" data-arg="/r/a'+a.id+'">Copy the link to this item</button>'+(items.length>1?'<button class="btn line small" data-act="openApproval" data-arg="'+items[(i+1)%items.length].id+'">Next waiting ('+(items.length-1)+' more)</button>':'')+'</div>')}).catch(fail)}
+ACT.openApproval=function(id){showApproval(+id)};
 
 /* ---------- Service bay ---------- */
 function showBusiness(){var d=S.cache.bay||{businesses:[]};
@@ -456,7 +468,7 @@ ACT.newProject=function(){keepDraft();POST("/api/areas/new",{name:S.draft.jNew||
 ACT.archive=function(k){keepDraft();var l=((S.state&&S.state.lanes)||[]).filter(function(x){return x.key===k})[0]||{name:k};
  sheet('<div class="kicker">Workshop · projects</div><h2 id="shT">Archive '+esc(l.name)+'?</h2><p>The folder moves to FACTORY_PROJECTS / _archive. Nothing is deleted. It waits for your approval first.</p><div class="btns"><button class="btn gold" data-act="archiveGo" data-arg="'+esc(k)+'">Ask to archive</button><button class="btn line" data-act="benchForm">Not now</button></div>')};
 ACT.benchForm=function(){showNewJob()};
-ACT.archiveGo=function(k){POST("/api/areas/"+k+"/archive",{}).then(function(r){toast("Approval "+r.approval_id+" is on the Approval desk.");S.draft.area=null;closeSheet();refreshState()}).catch(fail)};
+ACT.archiveGo=function(k){POST("/api/areas/"+k+"/archive",{}).then(function(r){toast("Approval "+r.approval_id+" is in the Review room.");S.draft.area=null;closeSheet();refreshState()}).catch(fail)};
 ACT.paste=function(){if(!navigator.clipboard||!navigator.clipboard.readText){toast("Paste with your keyboard (Ctrl+V) here.");$("#jPrompt").focus();return}navigator.clipboard.readText().then(function(t){$("#jPrompt").value=t}).catch(function(){toast("Paste with your keyboard (Ctrl+V) here.")})};
 ACT.sendJob=function(){keepDraft();POST("/api/jobs",{lane:$("#jLane").value,title:$("#jTitle").value,prompt:$("#jPrompt").value,expected_artifact:$("#jArt").value}).then(function(r){toast((r.title||"Job "+r.job)+" is in the queue."+(r.warning?" "+r.warning:""));S.draft={area:S.draft.area};closeSheet();refreshState();load("bench")}).catch(fail)};
 function showBench(j){S.openJob=j.id;S.outAfter=0;
@@ -468,7 +480,7 @@ function showBench(j){S.openJob=j.id;S.outAfter=0;
 function pullOut(){if(!S.openJob)return;var id=S.openJob;GET("/api/jobs/"+id+"/output?after="+S.outAfter).then(function(rows){var o=$("#jOut");if(!o||S.openJob!==id)return;
  rows.forEach(function(r){S.outAfter=Math.max(S.outAfter,r.id);o.textContent+=r.line+"\n"});if(rows.length)o.scrollTop=o.scrollHeight;if(!o.textContent)o.textContent="Waiting for the first line…"}).catch(function(){})}
 ACT.copyReport=function(id){GET("/api/jobs/"+id).then(function(j){var text=(j.title||"Job "+j.id)+" · "+(j.lane_name||j.lane)+" · "+j.status+"\n"+(j.verdict||"")+"\n\n"+(j.report||$("#jOut").textContent||"(no report yet)");copy(text)}).catch(fail)};
-function copy(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast("Report copied")},function(){fallbackCopy(text)})}else fallbackCopy(text)}
+function copy(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast("Copied")},function(){fallbackCopy(text)})}else fallbackCopy(text)}
 function fallbackCopy(text){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("Report copied")}catch(e){toast("Couldn't copy")}t.remove()}
 ACT.ctl=function(a){var p=a.split(":");POST("/api/jobs/"+p[0]+"/control",{action:p[1]}).then(function(){toast({pause:"Pausing after this step",park:"Parked on the shelf",stop:"Stopped",resume:"Back in the queue"}[p[1]]);if(p[1]!=="pause")closeSheet();load("bench")}).catch(fail)};
 ACT.change=function(id){POST("/api/jobs/"+id+"/changes",{text:$("#jChange").value}).then(function(r){toast(r.attached_to?"Added to job "+r.attached_to:"Locked on a bench, so it's new job "+r.new_job);$("#jChange").value="";load("bench")}).catch(fail)};
@@ -481,7 +493,7 @@ function sessionsHtml(){var c=((S.state&&S.state.aurora&&S.state.aurora.data)||{
  return '<h3>Claude Code, open now</h3>'+(logList((c.live||[]).map(function(x){return [x.status||"?",(x.name||"(no name)")+(x.lane?" · "+x.lane:"")]})))+'<h3>Saved sessions</h3>'+logList((c.saved||[]).map(function(f){return [String(f.sessions),f.folder]}))+'<p class="fine">Names and status only, never what was said.</p>'}
 
 /* ---------- Review room ---------- */
-function showReviewJob(id){var list=((S.cache.review||{}).review)||[];var j=list.filter(function(x){return x.id===id})[0];if(!j)return;
+function showReviewJob(id){var list=(((S.cache.review||{}).items)||[]).filter(function(x){return x.kind==="job"}).map(function(x){return x.job});var j=list.filter(function(x){return x.id===id})[0];if(!j){toast("That job isn't waiting any more.");return}
  sheet('<div class="kicker">Review room · '+esc(j.status)+'</div><div class="plate">'+esc(j.lane_name||j.lane)+'</div><h2 id="shT">'+esc(j.title)+'</h2><p style="font:12px var(--mono)">'+esc(j.verdict||"")+'</p>'+
   '<h3>Report</h3><div class="out">'+esc(j.report||"(no report)")+'</div>'+
   '<h3>Changed files</h3>'+logList((j.changed_files||[]).map(function(f){return ["file",f]}))+
@@ -489,7 +501,7 @@ function showReviewJob(id){var list=((S.cache.review||{}).review)||[];var j=list
   '<h3>Screenshots</h3>'+logList((j.screenshots||[]).map(function(s){return ["shot",s]}))+
   '<div class="btns"><button class="btn gold big" data-act="reviewApprove" data-arg="'+j.id+'">Approve</button><button class="btn line" data-act="reviewBack" data-arg="'+j.id+'">Send back with a note</button></div>'+
   (list.length>1?'<div class="btns"><button class="btn line" data-act="nextReview">Next in the Review room</button></div>':''))}
-ACT.nextReview=function(){var list=((S.cache.review||{}).review)||[];S.reviewIdx=(S.reviewIdx+1)%Math.max(1,list.length);paint("review");var j=list[S.reviewIdx];if(j)showReviewJob(j.id)};
+ACT.nextReview=function(){ACT.inboxNext()};
 
 /* ---------- Launcher room ---------- */
 var LEVER_SCRIPTS={avatar_start:["brea_start.ps1"],avatar_stop:["brea_stop.ps1"],avatar_restart:["brea_stop.ps1","brea_start.ps1"]};
@@ -498,7 +510,7 @@ function leverFacts(x,d){var fp=d.fingerprints||{};
  return '<h3>Fixed command</h3><p style="font:12px var(--mono);word-break:break-all">powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\BREA_UNREAL\\BreaControl\\'+esc((LEVER_SCRIPTS[x.file]||[]).join(" then "))+'</p>'+
   '<h3>Fingerprints (SHA-256)</h3>'+logList((LEVER_SCRIPTS[x.file]||[]).map(function(n){var f=fp[n]||{};return [f.match===false?"CHANGED":f.match?"match":"not seen",n+" · pinned "+String(f.pinned||"").slice(0,12)+"…"+(f.on_disk&&f.match===false?" · on disk "+String(f.on_disk).slice(0,12)+"…":"")]}))+
   '<p style="font-size:12px;color:var(--on-night-soft)">Results come back in plain words (0 ok, 2 busy, 3 paused, 4 port held, 5–7 failed, 8 blocked by Smart App Control, never retried) with the latest watchdog.log lines.'+(x.file==="avatar_restart"?" Restart: at most once every 15 minutes.":"")+'</p>'}
-ACT.approvePins=function(){POST("/api/launchers/pins",{}).then(function(r){toast("Approval "+r.approval_id+" is on the Approval desk (critical: add a note)");closeSheet();refreshState()}).catch(fail)};
+ACT.approvePins=function(){POST("/api/launchers/pins",{}).then(function(r){toast("Approval "+r.approval_id+" is in the Review room (critical: add a note)");closeSheet();refreshState()}).catch(fail)};
 function showLauncher(f){var d=S.cache.launcher||{launchers:[],runs:[]};var x=d.launchers.filter(function(l){return l.file.toLowerCase()===String(f).toLowerCase()})[0]||{file:f,name:f,banned:true,note:"Not on the allow-list."};
  sheet('<div class="kicker">Launcher room</div><h2 id="shT">'+esc(x.name)+'</h2><p style="font:13px var(--mono)">'+esc(x.file)+'</p><div class="voice">'+esc(x.note)+'</div>'+
   (x.kind==="avatar"?leverFacts(x,d):'')+
@@ -583,17 +595,54 @@ var BREA={log:[],busy:false};
   document.addEventListener("visibilitychange",play);play()}
  b.onclick=function(){showBrea()};
 })();
-function showBrea(){
- sheet('<div class="breahead"><span class="face small"><img src="brea/brea-still.webp" alt=""></span><div><div class="kicker">In the factory</div><h2 id="shT">Brea</h2></div></div><div class="chat" id="bChat" aria-live="polite"></div>'+
-  '<div class="say"><input id="bMsg" maxlength="4000" autocomplete="off" placeholder="Ask Brea" aria-label="Ask Brea"><button class="btn line mic" disabled aria-label="Voice, coming later" title="Voice comes later"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn gold" data-act="breaSay">Send</button></div><p class="fine">I plan, I never build. Anything I propose waits for your approval. Voice comes later.</p>');
+function voiceReady(){return on("BREA_VOICE")&&on("ARCHITECT")&&MODE==="live"&&!!window.BREA_VOICE}
+function showBrea(full){BREA.full=!!full;
+ sheet('<div class="breahead"><span class="face small"><img src="brea/brea-still.webp" alt=""></span><div><div class="kicker">'+(full?"Dee's office":"In the factory")+'</div><h2 id="shT">Brea</h2></div><span class="pill static" id="bModel">'+(BREA.deep?"Opus · thinking deeper":"Sonnet · everyday")+'</span></div><div class="chat'+(full?" full":"")+'" id="bChat" aria-live="polite"></div>'+
+  '<div class="say"><input id="bMsg" maxlength="4000" autocomplete="off" placeholder="Ask Brea" aria-label="Ask Brea"><button class="btn line mic" id="bMic" aria-label="Hold to talk to Brea" title="Hold to talk"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn gold" data-act="breaSay">Send</button></div>'+
+  '<p class="fine">'+(voiceReady()?"Hold the mic and talk; let go when you're done. ":"Voice is off (BREA_VOICE). ")+'Say “think it through properly” for deeper talk. Anything I make waits in the Review room for your tap.</p>'+
+  '<div class="btns"><button class="btn line small" data-act="ideas">Idea pad</button>'+(full?'':'<button class="btn line small" data-act="breaOffice">Full page</button>')+'<button class="btn line small" data-act="breaSpend">This month\'s spend</button></div>',function(){if(window.BREA_VOICE)window.BREA_VOICE.stopAll()});
+ $("#sheet").classList.toggle("wide",!!full);
  if(!BREA.log.length)BREA.log.push({role:"assistant",text:"Hey Danny. What are we working on?"});drawBrea();
- $("#bMsg").addEventListener("keydown",function(e){if(e.key==="Enter")ACT.breaSay()});setTimeout(function(){if($("#bMsg"))$("#bMsg").focus()},80)}
+ $("#bMsg").addEventListener("keydown",function(e){if(e.key==="Enter")ACT.breaSay()});
+ var mic=$("#bMic"),down=function(e){e.preventDefault();if(!voiceReady()){toast(MODE!=="live"?"Voice works in LIVE only.":"Voice is off: turn on BREA_VOICE and ARCHITECT.");return}
+   if(BREA.busy||BREA.listening)return;window.BREA_VOICE.stopAll();BREA.listening=true;BREA.heard="";mic.classList.add("on");drawBrea();
+   window.BREA_VOICE.listen({heard:function(t){BREA.heard=t;drawBrea()},final:function(t){BREA.listening=false;mic.classList.remove("on");BREA.heard="";drawBrea();if(t&&t.trim())breaSend(t.trim(),true)},
+    error:function(m){BREA.listening=false;mic.classList.remove("on");BREA.heard="";drawBrea();toast(m)}})},
+  up=function(){if(BREA.listening&&window.BREA_VOICE)window.BREA_VOICE.finish()};
+ mic.addEventListener("pointerdown",down);mic.addEventListener("pointerup",up);mic.addEventListener("pointerleave",up);mic.addEventListener("pointercancel",up);
+ mic.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&!e.repeat)down(e)});mic.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter")up()});
+ if(!full)setTimeout(function(){if($("#bMsg"))$("#bMsg").focus()},80)}
 function drawBrea(){var c=$("#bChat");if(!c)return;
- c.innerHTML=BREA.log.map(function(m){return '<div class="msg '+(m.role==="user"?"me":"her")+'">'+esc(m.text)+(m.offers&&m.offers.length?'<div class="btns">'+(m.offers.indexOf("approvals")>=0?'<button class="btn gold small" data-act="go" data-arg="desk">Open the Approval desk</button>':'')+(m.offers.indexOf("summary")>=0?'<button class="btn line small" data-act="briefing">Show today\'s summary</button>':'')+'</div>':'')+'</div>'}).join("")+(BREA.busy?'<div class="msg her">…</div>':'');
+ c.innerHTML=BREA.log.map(function(m){return '<div class="msg '+(m.role==="user"?"me":"her")+'">'+esc(m.shown!=null?m.shown:m.text)+(m.offers&&m.offers.length?'<div class="btns">'+(m.offers.indexOf("approvals")>=0?'<button class="btn gold small" data-act="go" data-arg="review">Open the Review room</button>':'')+(m.offers.indexOf("summary")>=0?'<button class="btn line small" data-act="briefing">Show today\'s summary</button>':'')+'</div>':'')+(m.items&&m.items.length?'<div class="btns">'+m.items.map(function(id){return '<a class="btn line small" href="/r/a'+id+'">Review item '+id+'</a>'}).join("")+'</div>':'')+'</div>'}).join("")+
+  (BREA.listening?'<div class="msg me live">'+esc(BREA.heard||"Listening…")+'</div>':'')+(BREA.busy?'<div class="msg her">…</div>':'');
+ var mb=$("#bModel");if(mb)mb.textContent=BREA.deep?"Opus · thinking deeper":"Sonnet · everyday";
  c.scrollTop=c.scrollHeight}
-ACT.breaSay=function(){var i=$("#bMsg"),t=i.value.trim();if(!t||BREA.busy)return;var hist=BREA.log.slice(-12).map(function(m){return {role:m.role,text:m.text}});
- BREA.log.push({role:"user",text:t});i.value="";BREA.busy=true;drawBrea();
- POST("/api/brea/chat",{message:t,history:hist}).then(function(r){BREA.busy=false;BREA.log.push({role:"assistant",text:r.reply,offers:r.offers||[]});drawBrea()}).catch(function(e){BREA.busy=false;drawBrea();fail(e)})};
+function breaSend(t,spoken){if(BREA.busy)return;var hist=BREA.log.slice(-12).map(function(m){return {role:m.role,text:m.text}});
+ BREA.log.push({role:"user",text:t});BREA.busy=true;drawBrea();
+ POST("/api/brea/chat",{message:t,history:hist,deep:!!BREA.deep,voice:!!spoken}).then(function(r){BREA.busy=false;BREA.deep=!!r.deep;
+  var m={role:"assistant",text:r.reply,offers:r.offers||[],items:r.review_items||[]};BREA.log.push(m);
+  if(spoken&&!r.off&&!r.capped&&voiceReady()){m.shown="";drawBrea();window.BREA_VOICE.say(r.reply,function(sofar){m.shown=sofar;drawBrea()},function(){m.shown=null;drawBrea()},function(msg){m.shown=null;drawBrea();toast(msg)})}
+  else drawBrea()}).catch(function(e){BREA.busy=false;drawBrea();fail(e)})}
+ACT.breaSay=function(){var i=$("#bMsg"),t=i.value.trim();if(!t||BREA.busy)return;i.value="";breaSend(t,false)};
+ACT.breaOffice=function(){showBrea(true)};
+ACT.breaSpend=function(){GET("/api/brea/spend").then(function(d){var k=d.by_kind||{},names={talk:"Everyday talk (Sonnet)",deep:"Deeper talk (Opus)",listen:"Listening (Deepgram)",voice:"Her voice (Fish)",plan:"Planning desk",support:"Support chats"};
+ sheet('<div class="kicker">This month · one cap</div><h2 id="shT">$'+Number(d.spent_usd).toFixed(2)+' of $'+Number(d.cap_usd).toFixed(0)+'</h2><p>Your talk can use up to $'+Number(d.talk_limit_usd).toFixed(0)+'; $'+Number(d.support_reserve_usd).toFixed(0)+' is kept for support. I warn you once at 80%. At the cap I stop paid calls; the board, pings and your idea pad keep working.</p>'+
+  logList(Object.keys(names).map(function(x){return [names[x],"$"+Number(k[x]||0).toFixed(2)]}))+'<p class="fine">Brain '+(d.brain_on?"on":"off")+' · voice '+(d.voice_on?"on":"off")+' · '+esc(d.everyday_model)+' everyday, '+esc(d.deep_model)+' when you ask.</p><div class="btns"><button class="btn line" data-act="breaBack">Back to Brea</button></div>')}).catch(fail)};
+ACT.breaBack=function(){showBrea(BREA.full)};
+
+/* ---------- the free idea pad: saved instantly, no AI, searchable ---------- */
+function showIdeas(q){if(!on("STATUS_BOARD")){sheet('<div class="kicker">Idea pad</div><h2 id="shT">Switch off</h2><p>Your idea pad lives with the status board. Turn on STATUS_BOARD (free, no AI) to use it.</p>');return}
+ GET("/api/ideas"+(q?"?q="+encodeURIComponent(q):"")).then(function(list){
+ sheet('<div class="kicker">Idea pad · free · saved instantly</div><h2 id="shT">Ideas</h2><label class="f" for="iNew">A new idea (type, or use your phone\'s own dictation mic)</label><textarea id="iNew" maxlength="8000" placeholder="What\'s the idea?"></textarea>'+
+  '<div class="btns"><button class="btn gold" data-act="ideaSave">Save</button></div><label class="f" for="iQ">Search</label><div class="say"><input id="iQ" value="'+esc(q||"")+'" placeholder="Search your ideas"><button class="btn line" data-act="ideaFind">Find</button></div>'+
+  (list.length?list.map(function(i){return '<div class="row2"><div class="l"><b>'+esc(i.text)+'</b><span>'+when(i.created_at)+(i.source==="dictated"?" · dictated":"")+(i.handed_at?" · handed to Brea":"")+'</span></div><div class="btns"><button class="btn line small" data-act="ideaCopy" data-arg="'+i.id+'">Copy</button><button class="btn line small" data-act="ideaHand" data-arg="'+i.id+'">Hand to Brea</button></div></div>'}).join(""):'<p>'+(q?"Nothing matches.":"No ideas yet.")+'</p>'));
+ S.ideas=list;$("#iQ").addEventListener("keydown",function(e){if(e.key==="Enter")ACT.ideaFind()})}).catch(fail)}
+ACT.ideas=function(){showIdeas("")};
+ACT.ideaSave=function(){var t=$("#iNew").value.trim();if(!t)return;POST("/api/ideas",{text:t,source:"typed"}).then(function(){toast("Saved");showIdeas("")}).catch(fail)};
+ACT.ideaFind=function(){showIdeas($("#iQ").value.trim())};
+ACT.ideaCopy=function(id){var i=(S.ideas||[]).filter(function(x){return String(x.id)===String(id)})[0];if(i)copy(i.text)};
+ACT.ideaHand=function(id){var i=(S.ideas||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!i)return;
+ POST("/api/ideas/"+id+"/handed",{}).catch(function(){});showBrea(BREA.full);$("#bMsg").value="Brea, look at this one: "+i.text;$("#bMsg").focus()};
 
 /* ---------- sign-in (LIVE) ---------- */
 var signing=false;
@@ -612,10 +661,12 @@ function listItems(){
  add("floor","Disks",(a.disks||[]).map(function(d){return d.drive+" "+d.free_gb+" GB free"}).join(" · "),"station",3);
  (S.cache.dock||[]).forEach(function(l){add("dock",l.name,STAGE_NAME[l.stage]+" · "+l.business,"lead",l.id)});
  ((S.cache.bay||{}).cases||[]).forEach(function(c){add("bay","Case "+c.id+": "+c.title,c.business+" · step "+c.step+" · "+c.status,"case",c.id)});
- add("desk","Approvals",(S.state&&S.state.approvals_waiting||0)+" waiting","approvals");
  var b=S.cache.bench;if(b){[1,2,3].forEach(function(n){var j=b.benches[n];add("bench","Bench "+n,j?j.title+" · "+(j.lane_name||j.lane):"free","benchScreen",n)});add("bench","Queue",b.queue.length+" waiting for a bench","queue");add("bench","Shelf",b.shelf.length+" parked","shelf")}
- (((S.cache.review||{}).review)||[]).forEach(function(j){add("review",j.title,j.status,"reviewJob",j.id)});
+ add("review","Everything waiting",(S.state&&S.state.review_waiting||0)+" in the one inbox","approvals");
+ (((S.cache.review||{}).items)||[]).forEach(function(it){add("review",it.title,(it.from||"")+" · "+it.status,"inboxItem",it.kind+":"+it.id)});
  LAUNCH_SLOTS.filter(Boolean).forEach(function(f){add("launcher",f,/start_factory/i.test(f)?"permanently banned":"needs approval","launch",f)});
+ add("office","Talk to Brea","full page, typing or voice","breaOffice");
+ add("office","Idea pad","free, saved instantly","ideas");
  add("office","Danielle's Desktop","lanes and git","desktop");
  roots().forEach(function(r){add("storage",r.name,"read-only browsing","crate",r.key)});
  add("vault","The Vault","PIN + passphrase · ciphertext only","pin");
@@ -633,7 +684,7 @@ function closeList(){$("#list").classList.remove("on");listOn=false;$("#listBtn"
 $("#listBtn").onclick=openList;$$("[data-back]").forEach(function(b){b.onclick=closeList});
 $("#listBody").addEventListener("click",function(e){var b=e.target.closest(".it");if(!b)return;var room=b.getAttribute("data-room"),act=b.getAttribute("data-lact");
  if(!act||(R[room].sw&&!on(R[room].sw))){closeList();go(room);return}
- if(["benchScreen","queue","shelf","case","lead","reviewJob","launch"].indexOf(act)>=0){closeList();go(room);load(room).then(function(){ACT[act](b.getAttribute("data-larg"))});return}
+ if(["benchScreen","queue","shelf","case","lead","reviewJob","inboxItem","launch"].indexOf(act)>=0){closeList();go(room);load(room).then(function(){ACT[act](b.getAttribute("data-larg"))});return}
  ACT[act](b.getAttribute("data-larg"))});
 $("#switchBtn").onclick=showSwitches;
 $("#modeBtn").onclick=function(){ACT.modeSwitch()};
@@ -649,12 +700,14 @@ addEventListener("popstate",function(){
 /* ---------- start ---------- */
 var poll=null;
 function start(){updateMode();clearInterval(poll);
- var first=function(){return refreshState().then(function(){ROOMS.forEach(function(r){paint(r.k)});return load(cur)})};
+ var first=function(){return refreshState().then(function(){ROOMS.forEach(function(r){paint(r.k)});return load(cur)}).then(function(){if(S.openAfter){var f=S.openAfter;S.openAfter=null;f()}})};
  if(MODE==="live"){GET("/api/me").then(function(m){if(!m.signed_in)return signIn();first()}).catch(function(){toast("The switchboard isn't answering.")})}else first();
  poll=setInterval(function(){if(document.hidden||(MODE==="live"&&signing))return;refreshState().then(function(){if(!sheetOn||cur!=="vault")load(cur)})},MODE==="demo"?2000:5000)}
 size();
-var startRoom=(location.hash||"").slice(1);
+var startRoom=(location.hash||"").slice(1),deep=startRoom.match(/^review\/([aj])(\d+)$/);
+if(deep)startRoom="review";
 go(R[startRoom]?startRoom:"entrance");
+if(deep)S.openAfter=function(){if(deep[1]==="a")showApproval(+deep[2]);else inbox().then(function(d){S.cache.review=d;showReviewJob(+deep[2])}).catch(fail)};   // after sign-in too
 start();
 window.__switchboard={go:go,rooms:ROOMS,mode:function(){return MODE},GET:GET,POST:POST,toast:toast,fail:fail,sheet:sheet,closeSheet:closeSheet,load:load};
 })();

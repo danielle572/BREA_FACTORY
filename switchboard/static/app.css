@@ -338,3 +338,11 @@ body.studio-on{overflow:hidden}
 #studio .chips{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:600px){#studio .st-top{gap:6px 10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}#studio .st-back{padding:6px 9px;font-size:13px}
  #studio .st-ttl b{font-size:15px}#studio .st-ttl span{font-size:12px}#studio .chips{flex:1 1 100%;flex-wrap:nowrap;overflow:hidden}#studio .chip{font-size:10px;padding:4px 7px}}
+
+/* Stage 1 (Dec 13): Dee's office full-page chat, push-to-talk, her words as they're heard */
+.sheet.wide{max-width:980px;max-height:94vh}
+.chat.full{max-height:64vh;min-height:40vh}
+.msg.me.live{opacity:.75;border-style:dashed}
+.mic{touch-action:none;user-select:none;-webkit-user-select:none}
+.mic.on{background:var(--gold);color:#000;box-shadow:0 0 0 4px rgba(198,162,88,.25)}
+.breahead .pill.static{margin-left:auto;font-size:11px}

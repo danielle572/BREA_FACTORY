@@ -69,7 +69,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 
 ## FULL BUILD (Dee, Dec 13: "safe to go"). On "continue": resume at the first unchecked stage.
 - [x] Stage 0 — online, every switch OFF (Dec 13)
-- [ ] Stage 1 — Brea's brain: talk (typing + push-to-talk voice), persona, $40 cap, idea pad, one Review room inbox, signed doors
+- [x] Stage 1 — Brea's brain: talk (typing + push-to-talk voice), persona, $40 cap, idea pad, one Review room inbox, signed doors (Dec 13)
 - [ ] Stage 2 — status board, command room, calendar, nudges, Brea 3 summary/dates (prepared, not sent)
 - [ ] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF
 - [ ] Stage 4 — design room
@@ -88,3 +88,28 @@ On "continue": read this file, then pick up at the first unchecked part.
   only, no ports). Log "link: connected"; server "WebSocket /agent [accepted]"; switches_seen.json = 13 switches, all OFF.
 - Brand file line 195 reworded (named the client business; the no-client-name test failed). Tests: switchboard 186
   passed, agent 62 passed.
+
+### Stage 1 log (Dec 13)
+- EXPECTED_ARTIFACT: app/brea.py (+ voice.py, ideas.py, inbox.py, doors.py, migration 0005, static/voice.js). VERIFIED by
+  tests/test_stage1_brain.py (12) and a headless DEMO click-through (office, full-page chat, Review room, item sheet;
+  desktop + phone; no page errors).
+- Brain: Sonnet 5.5 everyday; Opus 5.5 when Dee says "think it through properly" (she says she's switching; "back to
+  normal" returns). Persona cached (prompt caching). Short summary = the daily summary (+ the board in Stage 2).
+  Read-only tools: read_activity, read_file (file room + deny list, FILE_ROOM must be on), search_ideas. Only write
+  tool: send_to_review_room. Words never logged.
+- Cap: architect_monthly_cap_usd set to $40 by migration 0005 (only while still the $0 default and never set by Dee);
+  support_reserve_usd $10. Dee's talk stops at cap - reserve ($30); one heads-up at 80% of that ($24). DESIGN-SILENT
+  CHOICE: the design's "$32 of $40" warning could never fire if talk stops at $30, so the warning is at 80% of what
+  talk may spend. Spend split by kind (talk/deep/listen/voice/plan/support) in spend_by_kind.
+- Voice (BREA_VOICE + ARCHITECT): push-to-talk relayed to Deepgram Flux like Brea 3 (keys stay on the server); she
+  answers one sentence at a time through Fish s2.1-pro, each sentence shown as it's spoken. CSP adds media-src blob:.
+  Websocket needs Dee's session cookie AND a same-origin page.
+- Personas: brea_persona.md rewritten (same Brea as Brea 3, swearing rules, Review room, reporting center);
+  brea_support_persona.md for customers (polished, no swearing, never "Danny"). A test proves they never mix.
+- Idea pad behind STATUS_BOARD (design Part C row 1): typed or phone dictation, instant, searchable, copy, hand to Brea.
+- ONE inbox: the Approval desk room is gone; the Review room shows approvals + finished jobs (/api/review, REVIEW).
+  Links /r/a<id> and /r/j<id> open one exact item (after sign-in too). Brea 3 alerts now link to /r/a<id>.
+- Doors: /doors/v1/<lane>/items, per-lane secret (DOOR_SECRET_<LANE>, set on Railway by a script, never shown) +
+  per-lane allow-list; answers back signed to DOOR_ANSWER_URL_<LANE>, retried 1→60 min, up to 10 tries; nothing sent
+  while that lane's switch is off. Switches DOOR_BREA3 / DOOR_BOSS_REBUILD / DOOR_BREA_EXECUTIVE born OFF.
+- Tests: switchboard 198 passed (12 new; architect/bubble tests updated for the $40 cap), agent 62.
