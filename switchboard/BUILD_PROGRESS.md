@@ -66,3 +66,25 @@ On "continue": read this file, then pick up at the first unchecked part.
   not edited; note for BOSS_REBUILD in EMPIRE_COMMAND\handoffs). Monday's caption has no "coming soon" now. The studio
   top bar has a "Live list · n of n ticked" chip so the list is always reachable. Tests: 186 switchboard, 62 agent,
   demo-logic 15 + 5 + 14, end-to-end 41/41, panel 27/27, rooms 41/41, real-user browser run 22/22.
+
+## FULL BUILD (Dee, Dec 13: "safe to go"). On "continue": resume at the first unchecked stage.
+- [x] Stage 0 — online, every switch OFF (Dec 13)
+- [ ] Stage 1 — Brea's brain: talk (typing + push-to-talk voice), persona, $40 cap, idea pad, one Review room inbox, signed doors
+- [ ] Stage 2 — status board, command room, calendar, nudges, Brea 3 summary/dates (prepared, not sent)
+- [ ] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF
+- [ ] Stage 4 — design room
+- [ ] Stage 5 — support
+- [ ] Stage 6 — plug-ins on Factory branches only (brea3, boss-rebuild, Brea Executive site local branch) + handoff notes
+- [ ] FINAL — deploy, STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md
+
+### Stage 0 log (Dec 13)
+- EXPECTED_ARTIFACT: https://switchboard-production-e46d05fc.up.railway.app/health -> {"ok":true}. VERIFIED.
+- Deployed with `railway up switchboard --path-as-root` to project BREA FACTORY / production / switchboard (no GitHub
+  auto-deploy: deploys happen only when a session runs it; simplest and safest choice). Added `railpack.json` (Railpack
+  didn't take the start command from railway.toml; same command) and `.railwayignore` (screens, tube_previews, tests).
+- Migrations 0001-0004 ran at start-up. /health 200, / 302 -> /static/index.html 200, wrong password -> 401
+  ("That's not it."), so OWNER_PASSWORD_HASH + SESSION_SECRET are loaded. Dee's own sign-in: hers to try.
+- Agent: aurora_agent\agent_config.json written (address only), started detached with pythonw -I agent.py (outbound
+  only, no ports). Log "link: connected"; server "WebSocket /agent [accepted]"; switches_seen.json = 13 switches, all OFF.
+- Brand file line 195 reworded (named the client business; the no-client-name test failed). Tests: switchboard 186
+  passed, agent 62 passed.

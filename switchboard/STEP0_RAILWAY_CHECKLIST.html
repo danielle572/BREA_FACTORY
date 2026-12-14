@@ -38,9 +38,20 @@
 <h1>Step 0: put the Factory online</h1>
 <p class="muted">For Dee · made Dec 13, 2026, updated after Claude Code set up Railway · one tap at a time. Tick each box as you go; the ticks stay on this device only.</p>
 
-<div class="box">
-<b>In plain English:</b> Claude Code has built the Factory's home on Railway and put in its own secrets (Dec 13). You
-have <b>three small things</b> left, then you say "safe to go". Nothing is deployed yet, and <b>every switch is OFF</b>.
+<div class="box" style="border-color:var(--gold)">
+<b>✅ Step 0 is DONE (Dec 13, evening).</b> The Factory is online at
+<code>https://switchboard-production-e46d05fc.up.railway.app</code>, and <b>every switch is OFF</b>.
+<ul>
+  <li>✅ You renamed the project to <b>BREA FACTORY</b> and added <code>OWNER_PASSWORD_HASH</code> and
+    <code>AGENT_KEY_SHA256</code> (plus your Anthropic, Deepgram and Fish keys, ready for later switches).</li>
+  <li>✅ Claude Code uploaded the <code>switchboard</code> folder and deployed it. The database tables were made
+    automatically when it started.</li>
+  <li>✅ Checked: the web address loads, the health check says OK, and the sign-in page is set up (a wrong password gets
+    "That's not it."). Your own sign-in with your real password is yours to try.</li>
+  <li>✅ The Aurora agent is running in the background and connected with its key. The Factory sent it all 13 switches,
+    <b>all OFF</b>.</li>
+</ul>
+<p class="muted">The rest of this page is kept as the record of how it was set up.</p>
 </div>
 
 <h2>Done by Claude Code (Dec 13)</h2>
@@ -78,9 +89,9 @@ Code), a note or a message, and close PowerShell after each one.
 <span class="btn">Variables</span> → <span class="btn">+ New Variable</span>. Type the name exactly as shown, paste the value,
 then save.</p>
 <ol class="steps">
-  <li><label><input type="checkbox"><span><b>Rename the project</b> (phone is fine).<br>
+  <li><label><input type="checkbox" checked><span>✅ <b>Rename the project</b> (phone is fine).<br>
     Open <b>resourceful-creation</b> → <span class="btn">Settings</span> → name → type <b>Brea Factory</b> → save.</span></label></li>
-  <li><label><input type="checkbox"><span><code>OWNER_PASSWORD_HASH</code>: your Factory sign-in password, stored only as a
+  <li><label><input type="checkbox"><span>✅ <code>OWNER_PASSWORD_HASH</code>: your Factory sign-in password, stored only as a
     scrambled fingerprint.<br>
     In PowerShell on the Aurora, run:
     <pre><code>cd C:\Users\Danielle\Desktop\BREA_FACTORY\switchboard
@@ -93,7 +104,7 @@ then save.</p>
       <li>Variables → <span class="btn">+ New Variable</span> → name <code>OWNER_PASSWORD_HASH</code> → paste the line →
         save. Close PowerShell.</li>
     </ul></span></label></li>
-  <li><label><input type="checkbox"><span><code>AGENT_KEY_SHA256</code>: lets the Factory recognise your Aurora, and only your
+  <li><label><input type="checkbox"><span>✅ <code>AGENT_KEY_SHA256</code>: lets the Factory recognise your Aurora, and only your
     Aurora.<br>
     In PowerShell on the Aurora, run:
     <pre><code>cd C:\Users\Danielle\Desktop\BREA_FACTORY\aurora_agent
@@ -133,7 +144,7 @@ they're yours to type in when that day comes, and each will get its own short ch
   on (not built yet)</td><td>Texts and emails you directly when Brea 3 is down.</td></tr>
 </table>
 
-<div class="final">When all day-one settings are filled in, tell Claude Code: <b>safe to go</b>.</div>
+<div class="final">✅ "Safe to go" given Dec 13. Step 0 done.</div>
 <p class="muted" style="text-align:center">Day one = the settings already set by Claude Code, plus your <code>OWNER_PASSWORD_HASH</code>
 and <code>AGENT_KEY_SHA256</code>.</p>
 <p class="muted">Read for this checklist (read-only, names only): <code>ENV_VARIABLES.md</code>, <code>app\config.py</code>,

@@ -192,7 +192,7 @@ Settled on Dec 13, and no longer open:
 ### Never say (CONFIRMED)
 - **No fake reviews and no made-up customer quotes.**
 - **No real client names.** Posts use made-up demo names only.
-  - Blocked: the list in `marketing_content.py` BLOCKED_NAMES, plus Vali and Modern Touch (door spec §3c, not yet in the
+  - Blocked: the list in `marketing_content.py` BLOCKED_NAMES, plus the two names in door spec §3c (a person and the client business, not yet in the
     Factory list).
   - Screens come only from the Demo and Demo Rentals businesses.
 - Competitor names.

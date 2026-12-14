@@ -1,0 +1,9 @@
+# Not needed on Railway (pictures and tests stay on the Aurora)
+screens/
+tube_previews/
+tests/
+.pytest_cache/
+.venv/
+__pycache__/
+*.key
+demo_data/
