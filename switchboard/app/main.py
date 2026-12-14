@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, buffer, denylist,
+                 design_room,
                  doors, ideas, inbox, intake, launchers, marketing, marketing_brea, signing, support, switches, vault, voice)
 from app.config import Config, from_env
 from app.db import Database, migrate
@@ -470,6 +471,29 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
         with conn() as c:
             switches.require(c, "STATUS_BOARD")
             return board.change(c, iid, who, new_date=b.get("date"), done=bool(b.get("done")))
+
+    # ── THE DESIGN ROOM (shows only; DESIGN_ROOM + FILE_ROOM) ─────────────────────────────────────────────────
+    @app.get("/api/design")
+    async def design_shelf(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "DESIGN_ROOM")
+            if not switches.is_on(c, "FILE_ROOM"):
+                return {"specs": [], "designs": [], "note": "The file room's switch (FILE_ROOM) is off, so nothing can be "
+                                                            "read yet. Turn it on to fill the table and the screens."}
+            lanes = [l for l in areas.listing(c) if l.get("present", True)]
+        specs, designs = [], []
+        for l in lanes:
+            got = {}
+            for path in ("", "specs"):
+                try:
+                    reply = await app.state.agent.request({"t": "files_list", "folder": l["folder"], "path": path}, 8.0)
+                except (ConnectionError, asyncio.TimeoutError):
+                    return {"specs": specs, "designs": designs, "note": "The Aurora agent is offline."}
+                got[path] = agent_link.clean_listing(reply.get("entries")) if not reply.get("error") else []
+            s_, d_ = design_room.pick(l, got[""], got["specs"])
+            specs += s_
+            designs += d_
+        return {"specs": specs, "designs": designs, "note": ""}
 
     # ── ONE REVIEW ROOM INBOX + links to one exact item ───────────────────────────────────────────────────────
     @app.get("/api/review")

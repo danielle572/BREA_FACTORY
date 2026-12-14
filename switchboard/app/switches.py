@@ -6,7 +6,9 @@ from app import activity
 ALL = ("INTAKE", "ALERTS_TO_BREA", "NIGHT_BACKUP", "NIGHT_CLEANUP", "SUPPORT", "BENCHES", "ARCHITECT",
        "FILE_ROOM", "LAUNCHERS", "VAULT", "REVIEW", "MARKETING", "MARKETING_BUFFER",
        # Stage 1 (Dec 13): Brea's voice, the board + idea pad, and one signed door per lane
-       "BREA_VOICE", "STATUS_BOARD", "DOOR_BREA3", "DOOR_BOSS_REBUILD", "DOOR_BREA_EXECUTIVE")
+       "BREA_VOICE", "STATUS_BOARD", "DOOR_BREA3", "DOOR_BOSS_REBUILD", "DOOR_BREA_EXECUTIVE",
+       # Stage 4: the design room (shows only)
+       "DESIGN_ROOM")
 
 
 class SwitchOff(Exception):

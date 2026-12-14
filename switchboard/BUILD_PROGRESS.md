@@ -72,7 +72,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Stage 1 — Brea's brain: talk (typing + push-to-talk voice), persona, $40 cap, idea pad, one Review room inbox, signed doors (Dec 13)
 - [x] Stage 2 — status board, command room, calendar, nudges, Brea 3 summary/dates (prepared, not sent) (Dec 13)
 - [x] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF (Dec 13)
-- [ ] Stage 4 — design room
+- [x] Stage 4 — design room (Dec 13)
 - [ ] Stage 5 — support
 - [ ] Stage 6 — plug-ins on Factory branches only (brea3, boss-rebuild, Brea Executive site local branch) + handoff notes
 - [ ] FINAL — deploy, STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md
@@ -158,3 +158,12 @@ On "continue": read this file, then pick up at the first unchecked part.
 - KNOWN GAP: on Railway the Brea VIDEOS aren't on the server (they live on the Aurora), so video posts can't be approved
   or sent from the Railway Factory; picture posts can. Moving the approved videos to the server is a later step.
 - Tests: switchboard 212 (7 new), agent 66.
+
+### Stage 4 log (Dec 13)
+- EXPECTED_ARTIFACT: static/rooms/design.webp in the rooms (k "design") + app/design_room.py + migration 0008 (DESIGN_ROOM,
+  born OFF). VERIFIED by tests/test_stage4_design.py (2) and a headless DEMO screenshot (desktop + phone, no errors).
+- Tap spots at the design's own positions: five wall screens = website designs and mock-ups (dark glass); checklist
+  panel = the Status board (dark glass); drafting table = specs (engraved); lectern = the idea pad (engraved); the
+  door plate is the painting's own engraved "Design room" (not a button, nothing added).
+- Reading goes through the agent's file room (FILE_ROOM must be on too; it says so plainly if not), deny list twice:
+  each lane's specs\*.md|html; each project's pages and pictures; each lane's own files named *design* / *mock*.

@@ -62,6 +62,7 @@ var ROOMS=[
  {k:"night",n:"Night shift",img:"night",ico:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',load:function(){return GET("/api/night")}},
  {k:"projects",n:"Projects",img:"projects",ico:'<path d="M3 20h18M6 20v-7M11 20V6M16 20v-10"/>',load:function(){return GET("/api/projects")}},
  {k:"architect",n:"Architect desk",tab:"Architect",img:"architect",sw:"ARCHITECT",ico:'<path d="M12 3l-8 18M12 3l8 18M7 14h10M12 3v3"/>',load:function(){return GET("/api/architect")}},
+ {k:"design",n:"Design room",tab:"Design",img:"design",sw:"DESIGN_ROOM",ico:'<path d="M3 21l3-1 11-11-2-2L4 18l-1 3zM14 6l2-2 4 4-2 2M3 3h7M3 7h4"/>',load:function(){return GET("/api/design")}},
  {k:"marketing",n:"Marketing wing",tab:"Marketing",img:"marketing",sw:"MARKETING",ico:'<path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6"/>',load:function(){return GET("/api/marketing")}}
 ];
 var R={};ROOMS.forEach(function(r){R[r.k]=r});
@@ -81,7 +82,7 @@ var touchTap=false;document.addEventListener("pointerdown",function(e){touchTap=
 function showLabel(b,ms){b.classList.add("armed");clearTimeout(b._h);b._h=setTimeout(function(){b.classList.remove("armed");var s=b.firstChild;if(s&&b._txt)s.textContent=b._txt},ms||2600)}
 function brass(x,y,w,h,text,act,arg,label,f,cls){return ov(x,y,w,h,"brass"+(cls?" "+cls:""),'<span class="'+fs(f||.7,8)+'">'+text+'</span>',act,arg,label)}
 /* Where each room's small "Switch off" lettering is engraved: its door, desk, board or wall. */
-var SIGN={dock:[44,28.6,12,3.6],bay:[45,38.4,10,3.6],bench:[44.8,74.4,10.4,3.6],review:[42.6,73,9,3.6],launcher:[22.4,20.6,11.2,3.8],
+var SIGN={design:[38.2,29.4,8,3.4],dock:[44,28.6,12,3.6],bay:[45,38.4,10,3.6],bench:[44.8,74.4,10.4,3.6],review:[42.6,73,9,3.6],launcher:[22.4,20.6,11.2,3.8],
  storage:[25.6,42.6,5,5.6],vault:[45.2,61.6,9.6,3.4],night:[45,56.2,10,3.4],architect:[43.6,49.6,12,4],marketing:[45.4,29.4,9.2,3.3]};
 function offSign(k){var p=SIGN[k];return p?ov(p[0],p[1],p[2],p[3],k==="vault"?"brass off":(k==="architect"||k==="launcher"?"engl":"eng")+" off",'<span class="'+fs(.78,10)+'">'+(k==="storage"?"Switch<br>off":"Switch off")+'</span>',"offSign",k,"Switch off: what this means"):""}
 function shown(list,n){return list.slice(0,n)}
@@ -203,6 +204,15 @@ var RENDER={
   return ov(37.6,21.6,24.8,10.4,"",'<div class="engraved '+fs(1.7,16)+'">Architect</div><div class="engraved small '+fs(.6,9)+'">plans, never builds</div>',"architect",null,"Architect desk")+
    ov(45.5,41.2,12,8,"paper",'<div class="'+fs(.95,10,"color:#6b4e16;font-family:var(--display)")+'">Hand me a spec</div>',"architect",null,"Architect desk")+
    glass(59.4,66.9,11,3.2,"Cap $"+Number(d.cap_usd||0).toFixed(0)+" · Spent $"+Number(d.spent_usd||0).toFixed(2),"architect",null,"Monthly cap and spending",.66);
+ },
+ design:function(d){
+  d=d||{specs:[],designs:[]};
+  /* Quiet engraved lettering / dark glass on the painted objects (design Part A2). The door plate is the painting's own
+     engraved name, so nothing is added there and it isn't a button. */
+  return glass(55.5,30,17,4.2,"Designs and mock-ups · "+(d.designs||[]).length,"designScreens",null,"Website designs and mock-ups",.62,"wide")+
+   glass(86.8,33,10.4,4.6,"Checklists<br>and bars","statusBoard",null,"Each build's checklist and bars",.6)+
+   eng(49.5,52.5,17,5,"Specs · "+(d.specs||[]).length,"designSpecs",null,"Specs for every build",.85)+
+   eng(11.5,62,11.5,5.5,"Idea pad","ideas",null,"Your idea pad",.85);
  },
  marketing:function(d){
   var h=ov(35.6,19.6,28.8,14.4,"plaque",plaque('<span class="gold-text">Marketing</span>',"wing"));
@@ -378,7 +388,8 @@ var ACT={
 var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading dock",ALERTS_TO_BREA:"Approvals go to Brea 3; Brea can take voice decisions",NIGHT_BACKUP:"Report on the avatar lane's backup (the one backup to D:)",NIGHT_CLEANUP:"The cleanup REPORT is made (nothing moved)",SUPPORT:"Service bay cases",BENCHES:"Claude Code jobs on up to 3 benches",ARCHITECT:"Brea's brain: talk to her (Sonnet everyday, Opus when you ask) and the planning desk, inside the $40 monthly cap",FILE_ROOM:"Read-only browsing of allow-listed folders",LAUNCHERS:"Approved launchers can run",VAULT:"Encrypted vault",REVIEW:"The Review room: one inbox for everything that needs your tap",MARKETING:"Marketing wing: a week of posts, your tap on each exact version, queued in the Factory",MARKETING_BUFFER:"Hands approved posts to Buffer (sending isn't built yet: OFF means nothing ever leaves)",
  BREA_VOICE:"Talk to Brea by voice: push to talk, and she answers in her own voice (needs ARCHITECT on too)",STATUS_BOARD:"The status board, free pings and your idea pad (no AI, $0)",
  DOOR_BREA3:"Brea 3 can send items into the Review room, and gets your answers back (signed)",DOOR_BOSS_REBUILD:"The BOSS can send items into the Review room, and gets your answers back (signed)",
- DOOR_BREA_EXECUTIVE:"Brea Executive can send items into the Review room, and gets your answers back (signed)"};
+ DOOR_BREA_EXECUTIVE:"Brea Executive can send items into the Review room, and gets your answers back (signed)",
+ DESIGN_ROOM:"The design room: specs, website designs, checklists and your idea pad, shown read-only (FILE_ROOM too)"};
 function showSwitches(){var sw=(S.state&&S.state.switches)||{};
  sheet('<div class="kicker">'+(MODE==="demo"?"DEMO · pretend switches":"LIVE · every switch starts OFF")+'</div><h2 id="shT">Switches</h2>'+Object.keys(SW_NOTE).map(function(k){var o=sw[k]&&sw[k].on;
   return '<div class="row2"><div class="l"><b>'+k+'</b><span>'+esc(SW_NOTE[k])+'</span></div><button class="sw" role="switch" aria-checked="'+!!o+'" aria-label="'+k+'" data-act="toggle" data-arg="'+k+'"></button></div>'}).join(""))}
@@ -627,6 +638,13 @@ function breaSend(t,spoken){if(BREA.busy)return;var hist=BREA.log.slice(-12).map
   else drawBrea()}).catch(function(e){BREA.busy=false;drawBrea();fail(e)})}
 ACT.breaSay=function(){var i=$("#bMsg"),t=i.value.trim();if(!t||BREA.busy)return;i.value="";breaSend(t,false)};
 ACT.breaOffice=function(){showBrea(true)};
+function designList(kind){var d=S.cache.design||{specs:[],designs:[]},list=d[kind]||[],by={};
+ list.forEach(function(x){(by[x.lane_name]=by[x.lane_name]||[]).push(x)});
+ sheet('<div class="kicker">Design room · read-only</div><h2 id="shT">'+(kind==="specs"?"Specs for every build":"Website designs and mock-ups")+'</h2>'+(d.note?'<p>'+esc(d.note)+'</p>':'')+
+  (Object.keys(by).map(function(l){return '<h3>'+esc(l)+'</h3>'+by[l].map(function(x){return '<div class="row2"><div class="l"><b>'+esc(x.path.split("/").pop())+'</b><span>'+esc(x.path)+(x.mtime?" · "+when(new Date(x.mtime*1000).toISOString()):"")+'</span></div><button class="btn line" data-act="file" data-arg="'+esc(x.lane+"|"+x.path)+'">Open</button></div>'}).join("")}).join("")||(d.note?"":'<p>Nothing found yet.</p>'))+
+  '<p class="fine">This room only shows. Speccing stays in your Claude chats; nothing here changes a lane.</p>')}
+ACT.designSpecs=function(){designList("specs")};
+ACT.designScreens=function(){designList("designs")};
 ACT.calendar=function(){if(window.BOARD)window.BOARD.open("calendar")};
 ACT.statusBoard=function(){if(window.BOARD)window.BOARD.open("status")};
 ACT.commandRoom=function(){if(window.BOARD)window.BOARD.open("command")};
@@ -681,6 +699,10 @@ function listItems(){
  add("night","Overnight","summary, cleanup report, watch","night");
  add("projects","Every lane","goals + two-tone bars","projects");
  add("architect","Architect desk","plans jobs, never builds","architect");
+ add("design","Specs","every lane's specs, read-only","designSpecs");
+ add("design","Designs and mock-ups","website pages and mock-ups","designScreens");
+ add("design","Checklists and bars","from the status board","statusBoard");
+ add("design","Idea pad","the lectern","ideas");
  var mk=S.cache.marketing,mb=mk&&mk.batch;add("marketing","Marketing wing",mb?mb.label+" · "+mb.decided+" of "+mb.posts.length+" decided":on("MARKETING")?"No week drafted yet":"Coming soon",mb?"studio":null);
  return out}
 function openList(){var items=listItems();
