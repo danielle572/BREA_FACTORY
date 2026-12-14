@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 
 DOOR_LANES = ("BREA3", "BOSS_REBUILD", "BREA_EXECUTIVE")
+SUPPORT_APPS = ("boss", "brea3", "brea_executive", "site")
 
 
 def _env(name: str, default: str = "") -> str:
@@ -24,6 +25,8 @@ class Config:
     anthropic_api_key: str = ""
     door_secrets: dict = field(default_factory=dict)          # lane -> [current, previous]  (DOOR_SECRET_<LANE>)
     door_answer_urls: dict = field(default_factory=dict)      # lane -> address for signed answers back
+    support_secrets: dict = field(default_factory=dict)       # app -> [current, previous]  (SUPPORT_SECRET_<APP>)
+    support_email_secret: list = field(default_factory=list)  # SUPPORT_EMAIL_SECRET (+ _PREVIOUS)
     environment: str = "local"             # local | production
     public_url: str = ""
     background: bool = True                # the alert sender + offline watcher; tests turn this off
@@ -49,6 +52,8 @@ def from_env() -> Config:
         anthropic_api_key=_env("ANTHROPIC_API_KEY"),
         door_secrets={l: pair("DOOR_SECRET_" + l) for l in DOOR_LANES},
         door_answer_urls={l: _env("DOOR_ANSWER_URL_" + l) for l in DOOR_LANES},
+        support_secrets={a: pair("SUPPORT_SECRET_" + a.upper()) for a in SUPPORT_APPS},
+        support_email_secret=pair("SUPPORT_EMAIL_SECRET"),
         environment=_env("ENVIRONMENT", "local") or "local",
         public_url=_env("PUBLIC_URL"),
     )

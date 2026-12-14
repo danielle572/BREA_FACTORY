@@ -15,7 +15,7 @@ var LANES=[
 LANES.forEach(function(l){l.kind="lane";l.state="open"});
 LANES.splice(1,0,{key:"P_HOLIDAY_CARDS",name:"Holiday cards",folder:"FACTORY_PROJECTS/holiday-cards",unlocked:true,kind:"project",state:"open",goal:"Sample project",progress_live:0,progress_built:20});
 LANES.push({key:"BOSS_CUSTOMER_LANE",name:"BOSS Customer Lane",folder:"BOSS_CUSTOMER_LANE",unlocked:false,kind:"lane",state:"open",goal:"",progress_live:0,progress_built:0});
-var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING","MARKETING_BUFFER","BREA_VOICE","STATUS_BOARD","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE","DESIGN_ROOM"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING","MARKETING_BUFFER","BREA_VOICE","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE"].indexOf(k)<0}});
+var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING","MARKETING_BUFFER","BREA_VOICE","STATUS_BOARD","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE","DESIGN_ROOM","SUPPORT_CHAT","SUPPORT_EMAIL","WATCHDOG","FALLBACK_ALERTS"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING","MARKETING_BUFFER","BREA_VOICE","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE"].indexOf(k)<0}});
 var D={
  switches:SW, lanes:LANES, agent_online:true, agent:{agent:"aurora",version:"1.0 (demo)"},
  aurora:{at:T(0),data:{ram:{total_gb:64,used_gb:41.2,used_pct:64},vram:[{name:"Sample GPU",used_mb:18400,total_mb:24576,util_pct:71}],
@@ -121,6 +121,8 @@ window.DEMO_API=function(method,path,body){
   if(p==="/api/activity")return D.activity;
   if(p==="/api/leads"){need("INTAKE");return D.leads}
   if(p==="/api/approvals")return {pending:D.approvals,recent:D.recent};
+  if(p==="/api/problems")return [{id:1,app:"boss",error_type:"TypeError (sample)",route:"/clients/:id",status:"open",businesses:3,reports:7,last_seen:new Date().toISOString()}];
+  if(p==="/api/support/contacts")return [{business:"Sample Studio",app:"boss",owner_name:"Sample Owner",email:"owner@sample.example",phone:""}];
   if(p==="/api/design"){need("DESIGN_ROOM");return {note:"",specs:[{lane:"FACTORY_SCRAP",lane_name:"Factory scrap",path:"specs/sample_spec.md (demo)"}],designs:[{lane:"P_HOLIDAY_CARDS",lane_name:"Holiday cards",path:"home_mockup.html (demo)"}]}}
   if(p==="/api/board"){need("STATUS_BOARD");return demoBoard()}
   if(p==="/api/command"){need("STATUS_BOARD");return demoCommand()}

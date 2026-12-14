@@ -73,7 +73,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Stage 2 — status board, command room, calendar, nudges, Brea 3 summary/dates (prepared, not sent) (Dec 13)
 - [x] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF (Dec 13)
 - [x] Stage 4 — design room (Dec 13)
-- [ ] Stage 5 — support
+- [x] Stage 5 — support (Dec 13)
 - [ ] Stage 6 — plug-ins on Factory branches only (brea3, boss-rebuild, Brea Executive site local branch) + handoff notes
 - [ ] FINAL — deploy, STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md
 
@@ -167,3 +167,24 @@ On "continue": read this file, then pick up at the first unchecked part.
   door plate is the painting's own engraved "Design room" (not a button, nothing added).
 - Reading goes through the agent's file room (FILE_ROOM must be on too; it says so plainly if not), deny list twice:
   each lane's specs\*.md|html; each project's pages and pictures; each lane's own files named *design* / *mock*.
+
+### Stage 5 log (Dec 13)
+- EXPECTED_ARTIFACT: app/support_chat.py + app/watchdog.py + app/notify.py + static/support.html + migration 0009.
+  VERIFIED by tests/test_stage5_support.py (10).
+- Support chat (SUPPORT_CHAT + SUPPORT): Sonnet, the SUPPORT persona only (a test proves no "Danny", no Dee persona,
+  no other business), one business's case, messages, help-library matches and its app's open problems. Tools:
+  write_case, already_known (joins a problem; they hear when it's fixed), request_fix (a bench job that waits for
+  approval in the Review room; flagged NEEDS YOU if no bench can take it). Playbook fixes stay refused (DRAFT).
+  Support may use the whole cap (the $10 reserve); past it: no model, the case is written, Dee gets NEEDS YOU.
+- Ways in: the Factory's own page /support/ (one-time code to the contact on file only; same answer either way; hashed;
+  10 min; 5 tries; rate-limited) and the plug-in's signed Support button /support/start (10-minute HMAC link).
+  Contacts on file: Service bay → Support contacts. Email line (SUPPORT_EMAIL): /support/v1/email, signed.
+- Watchdog (WATCHDOG; the design called it SUPPORT_WATCHDOG, the build prompt says WATCHDOG): /support/v1/watchdog,
+  signed per app; route loses query and ids, message loses numbers, emails, phones and names. One problem = one
+  case + ONE Review room item (code change, businesses hit kept current). 3+ businesses in an hour = URGENT.
+  Approving a problem makes a bench job to investigate on a test copy (waits for its own approval). Mark fixed (Service
+  bay → Problems) closes the case and posts a free "it's fixed" message to every customer who asked.
+- Fallback (FALLBACK_ALERTS): urgent events Brea 3 hasn't accepted after 5 minutes go to Dee by text (Twilio) and email
+  (Resend), once an hour per problem. DESIGN-SILENT CHOICE: Resend + Twilio, the simplest well-known senders.
+- Secrets made on Railway by script (never shown): SUPPORT_SECRET_BOSS/_BREA3/_BREA_EXECUTIVE/_SITE, SUPPORT_EMAIL_SECRET.
+- Tests: switchboard 224 (10 new), agent 66.

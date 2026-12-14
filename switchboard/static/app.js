@@ -389,6 +389,8 @@ var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading
  BREA_VOICE:"Talk to Brea by voice: push to talk, and she answers in her own voice (needs ARCHITECT on too)",STATUS_BOARD:"The status board, free pings and your idea pad (no AI, $0)",
  DOOR_BREA3:"Brea 3 can send items into the Review room, and gets your answers back (signed)",DOOR_BOSS_REBUILD:"The BOSS can send items into the Review room, and gets your answers back (signed)",
  DOOR_BREA_EXECUTIVE:"Brea Executive can send items into the Review room, and gets your answers back (signed)",
+ SUPPORT_CHAT:"Customers chat with support Brea (one business each; the support page and the app's Support button)",SUPPORT_EMAIL:"Support emails open or update a case and get a reply with the page link",
+ WATCHDOG:"Apps report errors, failed requests and slow pages (no customer data); one problem = one case",FALLBACK_ALERTS:"When Brea 3 isn't answering, urgent alerts text and email you directly (once an hour per problem)",
  DESIGN_ROOM:"The design room: specs, website designs, checklists and your idea pad, shown read-only (FILE_ROOM too)"};
 function showSwitches(){var sw=(S.state&&S.state.switches)||{};
  sheet('<div class="kicker">'+(MODE==="demo"?"DEMO · pretend switches":"LIVE · every switch starts OFF")+'</div><h2 id="shT">Switches</h2>'+Object.keys(SW_NOTE).map(function(k){var o=sw[k]&&sw[k].on;
@@ -645,6 +647,17 @@ function designList(kind){var d=S.cache.design||{specs:[],designs:[]},list=d[kin
   '<p class="fine">This room only shows. Speccing stays in your Claude chats; nothing here changes a lane.</p>')}
 ACT.designSpecs=function(){designList("specs")};
 ACT.designScreens=function(){designList("designs")};
+/* ---------- Support (Stage 5): problems the watchdog grouped, and the contacts on file ---------- */
+ACT.problems=function(){GET("/api/problems").then(function(ps){
+ sheet('<div class="kicker">Service bay · catch it early</div><h2 id="shT">Problems</h2><p class="fine">One problem = one case, counted across businesses. No customer data is kept.</p>'+
+  (ps.length?ps.map(function(p){return '<div class="row2"><div class="l"><b>'+esc(p.app+" · "+p.error_type+" on "+p.route)+'</b><span>'+esc(p.status+" · "+p.businesses+" businesses · "+p.reports+" reports · last "+when(p.last_seen)+(p.fixed_version?" · fixed in "+p.fixed_version:""))+'</span></div>'+(p.status==="open"?'<button class="btn line" data-act="problemFixed" data-arg="'+p.id+'">Mark fixed</button>':'')+'</div>'}).join(""):'<p>No problems reported.</p>'))}).catch(fail)};
+ACT.problemFixed=function(id){sheet('<div class="kicker">Problem '+esc(id)+'</div><h2 id="shT">Which version has the fix?</h2><label class="f" for="pfV">Version</label><input id="pfV" placeholder="e.g. abc1234"><div class="btns"><button class="btn gold" data-act="problemFixedGo" data-arg="'+esc(id)+'">Close it and tell the customers</button></div>')};
+ACT.problemFixedGo=function(id){POST("/api/problems/"+id+"/fixed",{version:$("#pfV").value}).then(function(r){toast("Closed. "+r.told+" customer(s) told.");ACT.problems()}).catch(fail)};
+ACT.contacts=function(){GET("/api/support/contacts").then(function(cs){
+ sheet('<div class="kicker">Service bay · support sign-in</div><h2 id="shT">Contacts on file</h2><p class="fine">One-time codes go only to these. A business with no contact here can still use the app’s Support button.</p>'+
+  cs.map(function(c){return '<div class="row2"><div class="l"><b>'+esc(c.business)+'</b><span>'+esc(c.app+" · "+c.owner_name+" · "+(c.email||"")+" "+(c.phone||""))+'</span></div></div>'}).join("")+
+  '<h3>Add or change one</h3><label class="f" for="scB">Business</label><input id="scB"><label class="f" for="scA">App (boss, brea3, brea_executive, site)</label><input id="scA" value="boss"><label class="f" for="scN">Owner’s name</label><input id="scN"><label class="f" for="scE">Email</label><input id="scE"><label class="f" for="scP">Phone</label><input id="scP"><div class="btns"><button class="btn gold" data-act="contactSave">Save</button></div>')}).catch(fail)};
+ACT.contactSave=function(){POST("/api/support/contacts",{business:$("#scB").value,app:$("#scA").value,owner_name:$("#scN").value,email:$("#scE").value,phone:$("#scP").value}).then(function(){toast("Saved");ACT.contacts()}).catch(fail)};
 ACT.calendar=function(){if(window.BOARD)window.BOARD.open("calendar")};
 ACT.statusBoard=function(){if(window.BOARD)window.BOARD.open("status")};
 ACT.commandRoom=function(){if(window.BOARD)window.BOARD.open("command")};
@@ -685,6 +698,8 @@ function listItems(){
  (S.cache.dock||[]).forEach(function(l){add("dock",l.name,STAGE_NAME[l.stage]+" · "+l.business,"lead",l.id)});
  ((S.cache.bay||{}).cases||[]).forEach(function(c){add("bay","Case "+c.id+": "+c.title,c.business+" · step "+c.step+" · "+c.status,"case",c.id)});
  var b=S.cache.bench;if(b){[1,2,3].forEach(function(n){var j=b.benches[n];add("bench","Bench "+n,j?j.title+" · "+(j.lane_name||j.lane):"free","benchScreen",n)});add("bench","Queue",b.queue.length+" waiting for a bench","queue");add("bench","Shelf",b.shelf.length+" parked","shelf")}
+ add("bay","Problems (watchdog)","one problem = one case, across businesses","problems");
+ add("bay","Support contacts","who can get a one-time code","contacts");
  add("review","Everything waiting",(S.state&&S.state.review_waiting||0)+" in the one inbox","approvals");
  (((S.cache.review||{}).items)||[]).forEach(function(it){add("review",it.title,(it.from||"")+" · "+it.status,"inboxItem",it.kind+":"+it.id)});
  LAUNCH_SLOTS.filter(Boolean).forEach(function(f){add("launcher",f,/start_factory/i.test(f)?"permanently banned":"needs approval","launch",f)});

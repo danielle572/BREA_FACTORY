@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, buffer, denylist,
-                 design_room,
+                 design_room, notify, support_chat, watchdog,
                  doors, ideas, inbox, intake, launchers, marketing, marketing_brea, signing, support, switches, vault, voice)
 from app.config import Config, from_env
 from app.db import Database, migrate
@@ -59,7 +59,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
 
     for cls in (approvals.Refused, areas.AreaError, intake.IntakeError, benches.BenchError, support.CaseError, launchers.LaunchError,
                 vault.VaultError, architect.ArchitectError, signing.BadSignature, ideas.IdeaError, doors.DoorError,
-                board.BoardError,
+                board.BoardError, support_chat.SupportError, watchdog.WatchError,
                 voice.VoiceError):
         @app.exception_handler(cls)
         async def _refused(request, exc):
@@ -472,6 +472,131 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             switches.require(c, "STATUS_BOARD")
             return board.change(c, iid, who, new_date=b.get("date"), done=bool(b.get("done")))
 
+    # ── SUPPORT FROM ANYWHERE (customers; never Dee's session) ─────────────────────────────────────────────────
+    def support_who(request: Request, write: bool = False) -> dict:
+        s = support_chat.who(cfg, request.cookies.get(support_chat.COOKIE))
+        if not s:
+            raise HTTPException(401, "Please sign in to support.")
+        if write and request.headers.get("x-support") != "1":
+            raise HTTPException(403, "Missing the support header.")
+        return s
+
+    def support_cookie(resp, business, name, app_):
+        resp.set_cookie(support_chat.COOKIE, support_chat.session_cookie(cfg, business, name, app_),
+                        max_age=support_chat.MAX_AGE, httponly=True, secure=cfg.secure_cookies, samesite="lax", path="/support")
+        return resp
+
+    @app.get("/support/")
+    def support_page():
+        return FileResponse(STATIC / "support.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/support/start")
+    def support_start(request: Request, business: str = "", name: str = "", t: str = "", sig: str = ""):
+        app_ = request.query_params.get("app", "")
+        with conn() as c:
+            switches.require(c, "SUPPORT_CHAT")
+            support_chat.link_check(cfg, app_, business, name, t, sig)
+            activity.log(c, "support", "support.signed_in", f"business:{business[:120]}", way="app button")
+        return support_cookie(RedirectResponse("/support/", status_code=302), business[:120], name, app_)
+
+    @app.post("/support/api/code")
+    async def support_code(request: Request):
+        who_ = request.client.host if request.client else "?"
+        if not TRIES.allowed("support:" + who_):
+            raise HTTPException(429, "Too many tries. Wait 15 minutes.")
+        contact = str((await request.json()).get("contact", ""))
+        TRIES.failed("support:" + who_)                 # every code asked for counts towards the limit
+        with conn() as c:
+            return support_chat.send_code(c, contact)
+
+    @app.post("/support/api/verify")
+    async def support_verify(request: Request):
+        b = await request.json()
+        with conn() as c:
+            row = support_chat.check_code(c, str(b.get("contact", "")), str(b.get("code", "")))
+        return support_cookie(JSONResponse({"ok": True, "business": row["business"]}), row["business"],
+                              row["owner_name"], row["app"])
+
+    @app.get("/support/api/me")
+    def support_me(request: Request):
+        s = support_who(request)
+        with conn() as c:
+            return {"business": s["b"], "name": s["n"], "messages": support_chat.history(c, s["b"])}
+
+    @app.post("/support/api/chat")
+    async def support_talk(request: Request):
+        s = support_who(request, write=True)
+        msg = str((await request.json()).get("message", ""))
+
+        def work():
+            with conn() as c:
+                return support_chat.chat(c, cfg, s, msg)
+        return await run_in_threadpool(work)
+
+    @app.post("/support/v1/watchdog")
+    async def watchdog_in(request: Request):
+        body = await request.body()
+        with conn() as c:
+            return watchdog.receive(c, cfg.support_secrets, request.headers.get("factory-support-signature"), body)
+
+    @app.post("/support/v1/email")
+    async def support_email_in(request: Request):
+        body = await request.body()
+        with conn() as c:
+            return support_chat.email_in(c, cfg, request.headers.get("factory-support-signature"), body)
+
+    # Dee's side (Service bay): contacts on file, the help library, problems
+    @app.get("/api/support/contacts")
+    def support_contacts(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "SUPPORT")
+            return c.execute("SELECT * FROM support_contacts ORDER BY business").fetchall()
+
+    @app.post("/api/support/contacts")
+    async def support_contact_save(request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            switches.require(c, "SUPPORT")
+            if str(b.get("app")) not in watchdog.APPS or not str(b.get("business", "")).strip():
+                raise HTTPException(400, "Business and app are needed.")
+            c.execute("INSERT INTO support_contacts (business, app, owner_name, email, phone) VALUES (%s,%s,%s,%s,%s)"
+                      " ON CONFLICT (business) DO UPDATE SET app = excluded.app, owner_name = excluded.owner_name,"
+                      " email = excluded.email, phone = excluded.phone",
+                      tuple(str(b.get(k, "")).strip()[:200] for k in ("business", "app", "owner_name", "email", "phone")))
+            activity.log(c, who, "support.contact_saved", f"business:{str(b.get('business'))[:120]}")
+        return {"ok": True}
+
+    @app.post("/api/help")
+    async def help_save(request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            switches.require(c, "SUPPORT")
+            return support_chat.add_article(c, str(b.get("app", "")), str(b.get("title", "")), str(b.get("body", "")),
+                                            str(b.get("source", "")), who)
+
+    @app.get("/api/problems")
+    def problems_list(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "SUPPORT")
+            rows = c.execute("SELECT * FROM problems ORDER BY status, last_seen DESC LIMIT 100").fetchall()
+            for r in rows:
+                r["businesses"] = watchdog.businesses_hit(c, r["id"])
+            return rows
+
+    @app.post("/api/problems/{pid}/fixed")
+    async def problem_fixed(pid: int, request: Request, who: str = Depends(owner)):
+        v = str((await request.json()).get("version", "")).strip()
+        if not v:
+            raise HTTPException(400, "Which version has the fix?")
+        with conn() as c:
+            return watchdog.mark_fixed(c, pid, v, who)
+
+    @app.get("/api/support/messages")
+    def support_messages(business: str, who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "SUPPORT")
+            return support_chat.history(c, business, 200)
+
     # ── THE DESIGN ROOM (shows only; DESIGN_ROOM + FILE_ROOM) ─────────────────────────────────────────────────
     @app.get("/api/design")
     async def design_shelf(who: str = Depends(owner)):
@@ -779,6 +904,8 @@ def _daily(app):
     with app.state.db.connection() as conn:
         board.make_nudges(conn)                         # free: STATUS_BOARD off = nothing
         board.maybe_send(conn, app.state.cfg.public_url)   # needs STATUS_BOARD + ALERTS_TO_BREA
+    with app.state.db.connection() as conn:
+        notify.fallback(conn, app.state.cfg.public_url)     # FALLBACK_ALERTS off = nothing
 
 
 def check_agent_down(app, now: float | None = None) -> bool:

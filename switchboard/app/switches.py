@@ -8,7 +8,9 @@ ALL = ("INTAKE", "ALERTS_TO_BREA", "NIGHT_BACKUP", "NIGHT_CLEANUP", "SUPPORT", "
        # Stage 1 (Dec 13): Brea's voice, the board + idea pad, and one signed door per lane
        "BREA_VOICE", "STATUS_BOARD", "DOOR_BREA3", "DOOR_BOSS_REBUILD", "DOOR_BREA_EXECUTIVE",
        # Stage 4: the design room (shows only)
-       "DESIGN_ROOM")
+       "DESIGN_ROOM",
+       # Stage 5: support from anywhere
+       "SUPPORT_CHAT", "SUPPORT_EMAIL", "WATCHDOG", "FALLBACK_ALERTS")
 
 
 class SwitchOff(Exception):
