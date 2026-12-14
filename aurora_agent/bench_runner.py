@@ -51,7 +51,7 @@ def changed_files(cwd: Path) -> list[str]:
     try:
         out = subprocess.run(["git", "-C", str(cwd), "status", "--porcelain=v1"], capture_output=True, text=True,
                              timeout=20, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
-                             stdin=subprocess.DEVNULL).stdout
+                             stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
     return [l[3:].strip() for l in out.splitlines() if l.strip()][:200]
@@ -145,7 +145,8 @@ class BenchRunner:
             bench.started_epoch = time.time()
             bench.proc = await asyncio.create_subprocess_exec(
                 *self._cmd(floor, resume), cwd=str(bench.cwd), stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, limit=8 * 1024 * 1024)
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, limit=8 * 1024 * 1024,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             bench.proc.stdin.write(bench.frame["prompt"].encode("utf-8"))
             await bench.proc.stdin.drain()
             bench.proc.stdin.close()

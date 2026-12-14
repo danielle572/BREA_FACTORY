@@ -17,7 +17,8 @@ _cache = {"at": 0.0, "data": {}}
 def _run(args, timeout=10) -> str:
     try:
         return subprocess.run(args, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
-                              env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}).stdout
+                              env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
     except (OSError, subprocess.TimeoutExpired):
         return ""
 

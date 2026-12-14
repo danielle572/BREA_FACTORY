@@ -55,7 +55,8 @@ def _git(path: Path, *args, timeout=20) -> str:
     try:
         return subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True, timeout=timeout,
                               stdin=subprocess.DEVNULL, encoding="utf-8", errors="replace",
-                              env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}).stdout
+                              env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
     except (OSError, subprocess.TimeoutExpired):
         return ""
 

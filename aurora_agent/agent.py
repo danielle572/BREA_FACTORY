@@ -97,7 +97,7 @@ def make_key(cfg, replace=False) -> int:
         f.write(key)
     if os.name == "nt":
         subprocess.run(["icacls", str(tmp), "/inheritance:r", "/grant:r", f"{os.environ['USERNAME']}:F", "*S-1-5-18:F"],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     os.replace(tmp, path)
     digest = hashlib.sha256(key.encode("ascii")).hexdigest()
     del key
