@@ -74,7 +74,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF (Dec 13)
 - [x] Stage 4 — design room (Dec 13)
 - [x] Stage 5 — support (Dec 13)
-- [ ] Stage 6 — plug-ins on Factory branches only (brea3, boss-rebuild, Brea Executive site local branch) + handoff notes
+- [x] Stage 6 — plug-ins on Factory branches only (brea3, boss-rebuild, Brea Executive site local branch) + handoff notes (Dec 13)
 - [ ] FINAL — deploy, STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md
 
 ### Stage 0 log (Dec 13)
@@ -188,3 +188,21 @@ On "continue": read this file, then pick up at the first unchecked part.
   (Resend), once an hour per problem. DESIGN-SILENT CHOICE: Resend + Twilio, the simplest well-known senders.
 - Secrets made on Railway by script (never shown): SUPPORT_SECRET_BOSS/_BREA3/_BREA_EXECUTIVE/_SITE, SUPPORT_EMAIL_SECRET.
 - Tests: switchboard 224 (10 new), agent 66.
+
+### Stage 6 log (Dec 13)
+- EXPECTED_ARTIFACT: three Factory branches + three handoff notes. VERIFIED: each branch's own plug-in tests (2 + 2 + 2,
+  no database, --noconftest); Brea 3's app imports with the plug-in mounted; BOSS and site server files parse.
+- Built in the Factory's OWN clones (scratchpad), never in a lane's working folder:
+  - danielle572/brea3, branch factory/plugin-2026-12-13 = 973a407 (from main bd2bf07), PUSHED, not merged: one doorway
+    /factory/v1/door, the card (factory-widget.js), briefing_lines / calendar_dates / send_decision, the support
+    plug-in. Switches FACTORY_PLUGIN + FACTORY_SUPPORT (born OFF). SQL numbered at merge. Two mount lines in main.py.
+  - danielle572/boss-rebuild, branch factory/support-plugin-2026-12-13 = 7c76573 (from main 92486fa), PUSHED, not
+    merged (Railway deploys only from main). Flask blueprint + _factory_support_who() in app.py. FACTORY_SUPPORT env,
+    absent = OFF.
+  - BREA_EXECUTIVE_SITE (no remote): LOCAL branch factory/support-plugin-2026-12-13 = 3ddbaca (from master 9cde5cb),
+    added by git fetch from the Factory's clone; the site's working folder and master untouched. aiohttp install().
+- ONE support plug-in everywhere: the same factory_support.py core (stdlib only) + factory-support.js (Support button +
+  watchdog: errors, 5xx/no-answer requests, pages over 5 s; ids/numbers/emails stripped; at most once a minute per
+  error; dropped if the Factory can't be reached) + a thin adapter per framework (FastAPI / Flask / aiohttp).
+- Handoff notes (each with a Received line): NOTE_FOR_BREA3_FROM_FACTORY_PLUGIN_BRANCH_2026-12-13.md,
+  NOTE_FOR_BOSS_REBUILD_FROM_FACTORY_SUPPORT_PLUGIN_2026-12-13.md, NOTE_FOR_BREA_EXECUTIVE_SITE_FROM_FACTORY_SUPPORT_PLUGIN_2026-12-13.md.
