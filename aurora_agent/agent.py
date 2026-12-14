@@ -26,6 +26,7 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # -I leaves this folder off sys.path
 
 import avatar           # noqa: E402
+import board            # noqa: E402
 import collect          # noqa: E402
 import projects         # noqa: E402
 import rooms            # noqa: E402
@@ -115,6 +116,8 @@ class Agent:
         self.send_lock = asyncio.Lock()
         self.backlog: deque = deque(maxlen=2000)        # bench events kept while the link is down
         self.runner = BenchRunner(self.cfg, self.emit)
+        self.switches: dict = {}
+        self.board_due = 0.0                            # STATUS_BOARD: read the lanes every 15 min, or on Refresh
 
     async def emit(self, frame: dict) -> None:
         if not await self.send(frame) and frame.get("t") == "bench":
@@ -217,7 +220,20 @@ class Agent:
                 return
             data = await asyncio.to_thread(collect.status, self.cfg, self.runner.running())
             await self.send({"t": "status", "v": 1, "data": data})
+            await self.maybe_board()
             await asyncio.sleep(self.cfg["status_every_s"])
+
+    async def maybe_board(self) -> None:
+        """Read-only lane reading for the status board. Switch STATUS_BOARD off = nothing is read at all."""
+        if not self.switches.get("STATUS_BOARD") or time.monotonic() < self.board_due:
+            return
+        self.board_due = time.monotonic() + board.EVERY_S
+        try:
+            data = await asyncio.to_thread(board.read, self.cfg)
+        except Exception as e:                          # a bad file never stops the agent
+            log.info("board: reading failed (%s)", type(e).__name__)
+            return
+        await self.send({"t": "board", "v": 1, "data": data})
 
     async def on_frame(self, text: str) -> None:
         try:
@@ -228,7 +244,10 @@ class Agent:
             return
         t = f.get("t")
         if t == "switches":
+            self.switches = {k: bool(v) for k, v in (f.get("switches") or {}).items()}
             self.save_switches(f.get("switches") or {})
+        elif t == "board_refresh":
+            self.board_due = 0.0
         elif t == "bench_start":
             await self.runner.start(f)
         elif t == "bench_control":

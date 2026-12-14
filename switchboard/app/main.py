@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, brea, denylist, doors, ideas,
+from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, denylist, doors, ideas,
                  inbox, intake, launchers, marketing, signing, support, switches, vault, voice)
 from app.config import Config, from_env
 from app.db import Database, migrate
@@ -58,6 +58,7 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
 
     for cls in (approvals.Refused, areas.AreaError, intake.IntakeError, benches.BenchError, support.CaseError, launchers.LaunchError,
                 vault.VaultError, architect.ArchitectError, signing.BadSignature, ideas.IdeaError, doors.DoorError,
+                board.BoardError,
                 voice.VoiceError):
         @app.exception_handler(cls)
         async def _refused(request, exc):
@@ -436,6 +437,40 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             switches.require(c, "STATUS_BOARD")
             return ideas.handed(c, idea_id, who)
 
+    # ── STATUS BOARD, COMMAND ROOM, CALENDAR (free, no AI; switch STATUS_BOARD) ─────────────────────────────────
+    @app.get("/api/board")
+    def get_board(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+            return {**board.board(c), "agent_online": app.state.agent.online(), "summary": board.summary(c, cfg.public_url)}
+
+    @app.post("/api/board/refresh")
+    async def board_refresh(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+        if not await app.state.agent.send({"t": "board_refresh"}):
+            raise HTTPException(503, "The Aurora agent is offline, so the board can't be read right now.")
+        return {"ok": True, "message": "Asked the Aurora to read every lane now. It takes a few seconds."}
+
+    @app.get("/api/command")
+    def get_command(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+            return {**board.command(c), "nudges": board.recent_nudges(c)}
+
+    @app.get("/api/calendar")
+    def get_calendar(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+            return {"today": board.today_toronto().isoformat(), "items": board.items(c)}
+
+    @app.post("/api/calendar/{iid}")
+    async def calendar_change(iid: str, request: Request, who: str = Depends(owner)):
+        b = await request.json()
+        with conn() as c:
+            switches.require(c, "STATUS_BOARD")
+            return board.change(c, iid, who, new_date=b.get("date"), done=bool(b.get("done")))
+
     # ── ONE REVIEW ROOM INBOX + links to one exact item ───────────────────────────────────────────────────────
     @app.get("/api/review")
     def review_inbox(who: str = Depends(owner)):
@@ -679,6 +714,9 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
 def _daily(app):
     with app.state.db.connection() as conn:
         alerts.maybe_send_daily(conn)
+    with app.state.db.connection() as conn:
+        board.make_nudges(conn)                         # free: STATUS_BOARD off = nothing
+        board.maybe_send(conn, app.state.cfg.public_url)   # needs STATUS_BOARD + ALERTS_TO_BREA
 
 
 def check_agent_down(app, now: float | None = None) -> bool:

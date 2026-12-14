@@ -168,7 +168,8 @@ var RENDER={
   var lanes=((S.state&&S.state.lanes)||[]),top=shown(lanes,9);
   return ov(42.4,33.6,15.6,21.6,"screen desk-screen",'<div class="nm '+fs(.82,11,"margin:.25em 0 .6em")+'">Danielle\'s Desktop</div><div class="folders '+fs(.66,9)+'">'+top.map(function(l){return '<div>'+FOLDER+'<span>'+esc(l.name)+'</span></div>'}).join("")+'</div>'+(lanes.length>9?'<div class="st '+fs(.46,7)+'">and '+(lanes.length-9)+' more</div>':''),"desktop",null,"Danielle's Desktop")+
    eng(35.6,67,8,7.5,"Talk to<br>Brea","breaOffice",null,"Talk to Brea, full page",.8)+
-   eng(67.6,67,11,7.5,"Idea pad","ideas",null,"Your idea pad",.9);
+   eng(67.6,67,11,7.5,"Idea pad","ideas",null,"Your idea pad",.9)+
+   eng(48.6,64.5,9.5,5.5,"Calendar","calendar",null,"Timeline and calendar",.8);
  },
  storage:function(){
   var h="";roots().slice(0,8).forEach(function(r,i){var c=CRATES[i];h+=ov(c[0]-3.4,c[1]-4,6.8,8.4,"crate",'<div class="glass" style="transform:skewY('+[14,7,2,0][i>>1]+'deg)"><span class="'+fs(.6,8)+'">'+esc(r.name)+'</span></div>',"crate",r.key,r.name)});
@@ -625,6 +626,9 @@ function breaSend(t,spoken){if(BREA.busy)return;var hist=BREA.log.slice(-12).map
   else drawBrea()}).catch(function(e){BREA.busy=false;drawBrea();fail(e)})}
 ACT.breaSay=function(){var i=$("#bMsg"),t=i.value.trim();if(!t||BREA.busy)return;i.value="";breaSend(t,false)};
 ACT.breaOffice=function(){showBrea(true)};
+ACT.calendar=function(){if(window.BOARD)window.BOARD.open("calendar")};
+ACT.statusBoard=function(){if(window.BOARD)window.BOARD.open("status")};
+ACT.commandRoom=function(){if(window.BOARD)window.BOARD.open("command")};
 ACT.breaSpend=function(){GET("/api/brea/spend").then(function(d){var k=d.by_kind||{},names={talk:"Everyday talk (Sonnet)",deep:"Deeper talk (Opus)",listen:"Listening (Deepgram)",voice:"Her voice (Fish)",plan:"Planning desk",support:"Support chats"};
  sheet('<div class="kicker">This month · one cap</div><h2 id="shT">$'+Number(d.spent_usd).toFixed(2)+' of $'+Number(d.cap_usd).toFixed(0)+'</h2><p>Your talk can use up to $'+Number(d.talk_limit_usd).toFixed(0)+'; $'+Number(d.support_reserve_usd).toFixed(0)+' is kept for support. I warn you once at 80%. At the cap I stop paid calls; the board, pings and your idea pad keep working.</p>'+
   logList(Object.keys(names).map(function(x){return [names[x],"$"+Number(k[x]||0).toFixed(2)]}))+'<p class="fine">Brain '+(d.brain_on?"on":"off")+' · voice '+(d.voice_on?"on":"off")+' · '+esc(d.everyday_model)+' everyday, '+esc(d.deep_model)+' when you ask.</p><div class="btns"><button class="btn line" data-act="breaBack">Back to Brea</button></div>')}).catch(fail)};
@@ -667,6 +671,9 @@ function listItems(){
  LAUNCH_SLOTS.filter(Boolean).forEach(function(f){add("launcher",f,/start_factory/i.test(f)?"permanently banned":"needs approval","launch",f)});
  add("office","Talk to Brea","full page, typing or voice","breaOffice");
  add("office","Idea pad","free, saved instantly","ideas");
+ add("office","Calendar","timeline, month and week","calendar");
+ add("projects","Status board","every lane, bars from real checklists","statusBoard");
+ add("projects","Command room","due today, coming up, late, waiting on you","commandRoom");
  add("office","Danielle's Desktop","lanes and git","desktop");
  roots().forEach(function(r){add("storage",r.name,"read-only browsing","crate",r.key)});
  add("vault","The Vault","PIN + passphrase · ciphertext only","pin");
@@ -693,7 +700,7 @@ function updateMode(){var m=$("#modeBtn");m.textContent=MODE==="demo"?"DEMO":"LI
 /* ---------- the browser back button never leaves the app ---------- */
 try{history.replaceState({sb:0},"",location.href);history.pushState({sb:1},"",location.href)}catch(e){}
 addEventListener("popstate",function(){
- if(sheetOn)closeSheet();else if(window.MKT&&window.MKT.isOpen())window.MKT.close();else if(listOn)closeList();else if(trail.length)go(trail.pop(),true);
+ if(sheetOn)closeSheet();else if(window.BOARD&&window.BOARD.isOpen())window.BOARD.close();else if(window.MKT&&window.MKT.isOpen())window.MKT.close();else if(listOn)closeList();else if(trail.length)go(trail.pop(),true);
  try{history.pushState({sb:1},"",location.href)}catch(e){}
 });
 
@@ -704,10 +711,11 @@ function start(){updateMode();clearInterval(poll);
  if(MODE==="live"){GET("/api/me").then(function(m){if(!m.signed_in)return signIn();first()}).catch(function(){toast("The switchboard isn't answering.")})}else first();
  poll=setInterval(function(){if(document.hidden||(MODE==="live"&&signing))return;refreshState().then(function(){if(!sheetOn||cur!=="vault")load(cur)})},MODE==="demo"?2000:5000)}
 size();
-var startRoom=(location.hash||"").slice(1),deep=startRoom.match(/^review\/([aj])(\d+)$/);
+var startRoom=(location.hash||"").slice(1),deep=startRoom.match(/^review\/([aj])(\d+)$/),bpage=/^(status|command|calendar)/.exec(startRoom);
 if(deep)startRoom="review";
+if(bpage){startRoom="office";S.openAfter=function(){var o=function(){if(window.BOARD)window.BOARD.open(bpage[1])};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",o);else o()}}
 go(R[startRoom]?startRoom:"entrance");
 if(deep)S.openAfter=function(){if(deep[1]==="a")showApproval(+deep[2]);else inbox().then(function(d){S.cache.review=d;showReviewJob(+deep[2])}).catch(fail)};   // after sign-in too
 start();
-window.__switchboard={go:go,rooms:ROOMS,mode:function(){return MODE},GET:GET,POST:POST,toast:toast,fail:fail,sheet:sheet,closeSheet:closeSheet,load:load};
+window.__switchboard={go:go,rooms:ROOMS,mode:function(){return MODE},state:function(){return S.state},GET:GET,POST:POST,toast:toast,fail:fail,sheet:sheet,closeSheet:closeSheet,load:load};
 })();

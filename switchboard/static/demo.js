@@ -93,6 +93,21 @@ function decide(a,status){a.status=status;D.approvals=D.approvals.filter(functio
  if(a.subject_type==="project_archive"){var al=D.lanes.filter(function(l){return l.key===a.details.area})[0];if(al)al.state=status==="approved"?"archived":"open"}
  if(a.subject_type==="launcher"){var r=D.runs.filter(function(x){return x.approval_id===a.id})[0];if(r)r.status=status==="approved"?"done":"rejected";if(r&&status==="approved")r.result="Started (demo, nothing really ran)."}
  if(a.subject_type==="case_code"){Object.keys(D.cases).forEach(function(b){D.cases[b].forEach(function(c){if(c.status==="waiting_approval"&&a.title.indexOf("case "+c.id)>0){c.status="open";c.steps.push({at:new Date().toISOString(),step:4,stage:"approval",action:"Approval "+a.id+" "+status,result:status,actor:"dee"})}})})}}
+function dayIso(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function demoDates(){return [["d1",-2,"Sample: health check per business","BOSS rebuild (core)","Lane","behind"],["d2",0,"Sample: Factory Step 1, watching","Factory","Factory","on_track"],
+ ["d3",2,"Sample: BOSS go/no-go","Empire","","on_track"],["d4",5,"Sample: demo click-throughs","BOSS rebuild (core)","Dee","on_track"],["d5",-5,"Sample: Amazon account made","BOSS rebuild (core)","Dee","done"],
+ ["d6",9,"Sample: Brea 3 checklist brought up to date","Brea 3","Lane","on_track"]].map(function(x){return {id:x[0],date:dayIso(x[1]),what:x[2],lane:x[3],owner:x[4],state:x[5],source:"sample",kind:"sample",dee:x[4]==="Dee"}})}
+function demoBoard(){return {at:new Date().toISOString(),stale:false,review_waiting:on("REVIEW")?inboxItems().length:0,chats_not_tied:2,lanes:[
+ {key:"BOSS_REBUILD",name:"BOSS rebuild (core)",bars:[{proven:3,live_waiting:7,total:12,file:"GAP_BUILD_PROGRESS.md (sample)",stale:false}],flipped_since_last:1,
+  newest:{title:"Sample: calendar round handoff",file:"sample.md"},commits:[{sha:"abc1234",subject:"Sample: fix the calendar"}],waiting_on_dee:[{line:"Sample: areas 0-9 click-through pending (Dee)",file:"GAP_BUILD_PROGRESS.md"}],
+  unconfirmed:[{title:"Sample: remove Coming soon",date:"2026-12-13"}],git:{branch:"main",ahead:1,behind:0,modified:2,untracked:0},chats:[{name:"BOSS rebuild (sample)",last:["Sample line one.","Sample line two."]}]},
+ {key:"BREA3",name:"Brea 3",bars:[{proven:65,live_waiting:0,total:189,file:"BREA3_REBUILD_CHECKLIST.md (sample)",stale:true,updated:"2026-11-23"}],newest:null,commits:[],waiting_on_dee:[],unconfirmed:[],chats:[]},
+ {key:"WEBSITE_DESIGN",name:"Website design",bars:[],commits:[],waiting_on_dee:[],unconfirmed:[],chats:[]}],
+ summary:{briefing_lines:["Sample: BOSS rebuild (core): 3 of 12 proven, 7 live waiting on your click-through.","Sample: Brea 3: 65 of 189 proven (checklist last updated 2026-11-23)."]}}}
+function demoCommand(){var ds=demoDates(),t=dayIso(0),cols={};ds.forEach(function(i){var c=cols[i.lane]=cols[i.lane]||{lane:i.lane,due_today:[],coming_up:[],late:[],waiting_on_dee:[]};if(i.state==="done")return;
+ if(i.date===t)c.due_today.push(i);else if(i.date<t)c.late.push(i);else c.coming_up.push(i)});
+ if(cols["BOSS rebuild (core)"])cols["BOSS rebuild (core)"].waiting_on_dee.push("Sample: areas 0-9 click-through pending (Dee)");
+ return {today:t,columns:Object.keys(cols).map(function(k){return cols[k]}),review_waiting:0,nudges:[{kind:"late",what:"Sample: health check per business",lane:"BOSS rebuild (core)"}]}}
 function inboxItems(){var out=D.approvals.map(function(a){return {kind:"approval",id:a.id,title:a.title,summary:a.summary,from:a.created_by,changes_code:a.changes_code,status:a.status,at:a.created_at,link:"/r/a"+a.id,approval:a}});
  if(on("BENCHES"))board().review.forEach(function(j){out.push({kind:"job",id:j.id,title:j.title,summary:(j.report||"").slice(0,300),from:j.lane_name||j.lane,changes_code:true,status:j.status,at:j.created_at,link:"/r/j"+j.id,job:j})});return out}
 function mkApproval(kind,type,title,summary,changes){var id=nextId++;var a={id:id,kind:kind,status:"pending",subject_type:type,title:title,summary:summary,details:{},readback:"Approval "+id+": "+title+".",changes_code:!!changes,created_by:"factory",created_at:new Date().toISOString()};D.approvals.push(a);return a}
@@ -106,6 +121,9 @@ window.DEMO_API=function(method,path,body){
   if(p==="/api/activity")return D.activity;
   if(p==="/api/leads"){need("INTAKE");return D.leads}
   if(p==="/api/approvals")return {pending:D.approvals,recent:D.recent};
+  if(p==="/api/board"){need("STATUS_BOARD");return demoBoard()}
+  if(p==="/api/command"){need("STATUS_BOARD");return demoCommand()}
+  if(p==="/api/calendar"){need("STATUS_BOARD");return {today:dayIso(0),items:demoDates()}}
   if(p==="/api/review"){need("REVIEW");return {items:inboxItems(),recent:D.recent}}
   if(p==="/api/ideas"){need("STATUS_BOARD");var iq=(q.get("q")||"").toLowerCase();return D.ideas.filter(function(i){return !iq||i.text.toLowerCase().indexOf(iq)>=0}).slice().reverse()}
   if(p==="/api/brea/spend")return {brain_on:on("ARCHITECT"),voice_on:false,cap_usd:40,support_reserve_usd:10,talk_limit_usd:30,spent_usd:0,by_kind:{},everyday_model:"claude-sonnet-5-5",deep_model:"claude-opus-5-5"};
@@ -172,6 +190,8 @@ window.DEMO_API=function(method,path,body){
   if((m=p.match(/^\/api\/projects\/(\w+)$/))){var pl=D.lanes.filter(function(x){return x.key===m[1]})[0];pl.goal=body.goal;pl.progress_live=+body.progress_live;pl.progress_built=Math.max(+body.progress_live,+body.progress_built);return {ok:true}}
   if(p==="/api/login"||p==="/api/logout")return {ok:true};
   if(p==="/api/ideas"){need("STATUS_BOARD");var tx=String(body.text||"").trim();if(!tx)err(400,"Type or say the idea first.");var idea={id:nextId++,text:tx,source:body.source||"typed",created_at:new Date().toISOString(),handed_at:null};D.ideas.push(idea);return idea}
+  if((m=p.match(/^\/api\/calendar\/(\w+)$/))){need("STATUS_BOARD");return {ok:true}}
+  if(p==="/api/board/refresh"){need("STATUS_BOARD");return {ok:true,message:"Demo: nothing to read."}}
   if((m=p.match(/^\/api\/ideas\/(\d+)\/handed$/))){var hi=D.ideas.filter(function(i){return i.id===+m[1]})[0];if(hi)hi.handed_at=new Date().toISOString();return hi||{}}
  }
  err(404,"Not in the demo");

@@ -29,8 +29,16 @@ DEEP_ON = re.compile(r"\b(think (it|this|that) through|think (it |this )?(deeper
 DEEP_OFF = re.compile(r"\b(back to (normal|everyday|sonnet|usual)|enough deep|stop thinking deep|quick answers? again)\b",
                       re.I)
 
-# Extra lines for "the short summary": the status board adds its lane paragraphs here (Stage 2).
+# Extra lines for "the short summary": the status board adds its lane lines and the week's dates (Stage 2).
 SUMMARY_SOURCES: list = []
+
+
+def _board_lines(conn) -> list[str]:
+    from app import board
+    return board.brea_lines(conn)
+
+
+SUMMARY_SOURCES.append(_board_lines)
 
 TOOLS = [
     {"name": "read_activity", "description": "Read the Factory's most recent activity log lines (who did what, when). "

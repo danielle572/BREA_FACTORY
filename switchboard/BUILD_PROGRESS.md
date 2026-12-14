@@ -70,7 +70,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 ## FULL BUILD (Dee, Dec 13: "safe to go"). On "continue": resume at the first unchecked stage.
 - [x] Stage 0 — online, every switch OFF (Dec 13)
 - [x] Stage 1 — Brea's brain: talk (typing + push-to-talk voice), persona, $40 cap, idea pad, one Review room inbox, signed doors (Dec 13)
-- [ ] Stage 2 — status board, command room, calendar, nudges, Brea 3 summary/dates (prepared, not sent)
+- [x] Stage 2 — status board, command room, calendar, nudges, Brea 3 summary/dates (prepared, not sent) (Dec 13)
 - [ ] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF
 - [ ] Stage 4 — design room
 - [ ] Stage 5 — support
@@ -113,3 +113,25 @@ On "continue": read this file, then pick up at the first unchecked part.
   per-lane allow-list; answers back signed to DOOR_ANSWER_URL_<LANE>, retried 1→60 min, up to 10 tries; nothing sent
   while that lane's switch is off. Switches DOOR_BREA3 / DOOR_BOSS_REBUILD / DOOR_BREA_EXECUTIVE born OFF.
 - Tests: switchboard 198 passed (12 new; architect/bubble tests updated for the $40 cap), agent 62.
+
+### Stage 2 log (Dec 13)
+- EXPECTED_ARTIFACT: aurora_agent/board.py + switchboard/app/board.py + static/board.js + migration 0006. VERIFIED by
+  aurora_agent/tests/test_board.py (4: every fake key shape hidden, map/bars/dates/notes, deny list, chats in Claude's
+  own words) and tests/test_stage2_board.py (7), plus a headless DEMO click-through (status/command/calendar/item;
+  desktop + phone; no page errors). A real read-only run on the Desktop: 9 lanes in 0.4 s; BOSS 3 of 12 proven, 7 live
+  waiting; Brea 3 65 of 189, last updated 2026-11-23 (stale); Factory 0 proven of 16 lines; 64 dated items.
+- Agent: reads only while STATUS_BOARD is on, every 15 minutes or on Refresh (frame board_refresh). Lanes, folders and
+  checklists come from EMPIRE_MAP.md ("**Checklist:**" lines). Key shapes hidden before sending; the long-run rule
+  hides 32+ character runs that mix lower case, upper case and digits (so NOTE_FOR_…_2026-12-13 names survive).
+  Chats are tied to a lane by name (most chats are named "system32-…", so they show as "not tied to a lane").
+- The RUNNING agent still has the old code: it needs one restart to start reading lanes (Dee's "safe to restart?").
+- Switchboard: one switch STATUS_BOARD for the board, Command room, calendar, nudges and idea pad (DESIGN-SILENT:
+  no separate COMMAND_ROOM switch). Readings cleaned again on arrival; the one before kept ("newly proven").
+  Calendar: month + week, coloured by lane; on track / done / behind; one tap = tomorrow / +3 days / next week / a
+  picked date / done, each logged (the lane's own file isn't changed). Nudges: 2 days before, the morning of (7 AM
+  Toronto), once if late; for Dee-owned items, key dates and go-live steps only (DESIGN-SILENT: lane-owned dates show
+  but don't nudge). Brea's short summary now includes the board's lines and the next 7 days of dates.
+- For Brea 3: status.summary + calendar.dates are PREPARED and queued only with STATUS_BOARD + ALERTS_TO_BREA on, only
+  when changed, at most every 15 min. Nothing leaves while ALERTS_TO_BREA is off.
+- Pages: top-bar "Board" button; Dee's desk "Calendar"; links /#status, /#command, /#calendar; List view entries.
+- Tests: switchboard 205, agent 66.

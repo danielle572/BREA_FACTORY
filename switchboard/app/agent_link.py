@@ -151,6 +151,8 @@ async def handle(app, ws: WebSocket) -> None:
                     fut.set_result(frame)
             elif t == "launch_result":
                 await run_in_threadpool(_launch_result, db, frame)
+            elif t == "board":
+                await run_in_threadpool(_store_board, db, frame.get("data") or {})
     except Exception:
         pass                                     # a dropped link is normal (Aurora asleep, redeploy)
     finally:
@@ -170,6 +172,13 @@ def _store_status(db, data: dict):
                      " ON CONFLICT (id) DO UPDATE SET at = excluded.at, data = excluded.data", (Jsonb(data),))
         areas.sync_lanes(conn, data.get("lane_folders"))  # work areas come from the real Desktop folders
         alerts.check_status_urgent(conn, data)          # a failed backup is URGENT (once per run)
+
+
+def _store_board(db, data: dict):
+    from app import board
+    with db.connection() as conn:
+        if switches.is_on(conn, "STATUS_BOARD"):        # switch off: a reading is dropped, never kept
+            board.store(conn, data)
 
 
 def _bench_event(db, frame) -> bool:
