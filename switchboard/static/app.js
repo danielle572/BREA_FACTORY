@@ -415,6 +415,7 @@ function showApproval(id){inbox().then(function(d){S.cache.review=d;var items=d.
  sheet('<div class="kicker">Review room · item '+a.id+' · '+esc(a.kind)+(a.changes_code?" · changes code: needs your tap":"")+(a.from_lane?" · from "+esc(a.from_lane):"")+'</div><h2 id="shT">'+esc(a.title)+'</h2><div class="voice"><b>Brea:</b> '+esc(a.summary)+'</div>'+
   (a.status==="waiting_tap"?'<p class="stamp">Brea heard “'+esc(a.confirmation_text||"yes")+'” · tap to finish</p>':'')+
   (draft?'<h3>The draft</h3><div class="out">'+esc(draft)+'</div>':'')+
+  (a.details&&a.details.link==="/#marketing"?'<div class="btns"><button class="btn gold" data-act="go" data-arg="marketing">Open the post preview</button></div>':'')+
   '<h3>Read-back</h3><p style="font-family:var(--mono);font-size:13px">'+esc(a.readback)+'</p>'+
   (Object.keys(rest).length?'<h3>Details</h3><div class="out">'+esc(JSON.stringify(rest,null,2))+'</div>':'')+
   (a.kind==="critical"?'<label class="f" for="apNote">Written note (at least 20 characters)</label><textarea id="apNote" placeholder="Why this is OK to do"></textarea>':'')+

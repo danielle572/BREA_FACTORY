@@ -178,38 +178,49 @@ def _new_version(conn, post_id: int, number: int, spec: dict, who: str, what_cha
         raise Refused(422, "Not saved: " + " ".join(found["save"]))
     fp = fingerprint(spec["type"], spec["caption"], spec["hashtags"], media)
     conn.execute("INSERT INTO mkt_versions (post_id, number, post_type, caption, hashtags, media, claims, coming_soon,"
-                 " what_changed, fingerprint, created_by) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                 " what_changed, fingerprint, created_by, look, mood) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                  (post_id, number, spec["type"], spec["caption"], Jsonb(spec["hashtags"]), Jsonb(media),
-                  Jsonb(spec["claims"]), Jsonb(unticked(conn, spec["claims"])), what_changed, fp, who))
+                  Jsonb(spec["claims"]), Jsonb(unticked(conn, spec["claims"])), what_changed, fp, who,
+                  spec.get("look"), spec.get("mood")))
     activity.log(conn, who, "marketing.version_made", f"post:{post_id}", version=number, fingerprint=fp[:12])
     return {"number": number, "fingerprint": fp}
 
 
-def draft_week(conn, cfg, who: str, today: date | None = None, brand: str = "the_boss") -> dict:
-    """The Tuesday slice drafts from the fixed WEEK (no AI). Then Brea gets the heads-up through the alert path."""
+def draft_week(conn, cfg, who: str, today: date | None = None, brand: str = "the_boss", specs: list | None = None,
+               written_by: str = "fixed week", start: date | None = None) -> dict:
+    """Drafts one week: Brea's 7 posts (marketing_brea.write_week, Stage 3) or the fixed WEEK (no AI). Then the heads-up:
+    ONE Review room item for the week that opens the post preview, and Brea 3's alert when ALERTS_TO_BREA is on."""
     switches.require(conn, "MARKETING")
     ensure_brands(conn)
-    start = next_week_start(today or datetime.now(TORONTO).date())
+    WEEK_ = specs or WEEK
+    start = start or next_week_start(today or datetime.now(TORONTO).date())
     got = conn.execute("SELECT id FROM mkt_batches WHERE brand = %s AND week_start = %s", (brand, start)).fetchone()
     if got:
         raise Refused(409, "That week is already drafted.")
     label = week_label(start)
-    b = conn.execute("INSERT INTO mkt_batches (brand, week_start, label) VALUES (%s, %s, %s) RETURNING id",
-                     (brand, start, label)).fetchone()["id"]
-    for i, spec in enumerate(WEEK):
+    b = conn.execute("INSERT INTO mkt_batches (brand, week_start, label, written_by) VALUES (%s, %s, %s, %s) RETURNING id",
+                     (brand, start, label, written_by)).fetchone()["id"]
+    for i, spec in enumerate(WEEK_):
         at = datetime.combine(start + timedelta(days=i), time(POST_HOUR), TORONTO)
         p = conn.execute("INSERT INTO mkt_posts (batch_id, slot, planned_at, theme) VALUES (%s, %s, %s, %s) RETURNING id",
                          (b, i + 1, at, spec["theme"])).fetchone()["id"]
         _new_version(conn, p, 1, spec, who)
     name = next(x["name"] for x in BRANDS if x["key"] == brand)
-    text = f"Your posts for next week are ready: {name}, {label[10:]} ({len(WEEK)} posts). Open the preview to look at each one."
+    text = f"Your posts for next week are ready: {name}, {label[10:]} ({len(WEEK_)} posts). Open the preview to look at each one."
+    from app import approvals
+    item = approvals.create(conn, "approve", "marketing_week", b, f"{name}: {label}", text + " Approving here only says "
+                            "you've seen the week; each post still needs your tap in the preview.",
+                            {"link": "/#marketing", "posts": len(WEEK_), "written_by": written_by},
+                            created_by="brea" if written_by == "brea" else "factory")
+    conn.execute("UPDATE mkt_batches SET review_item = %s WHERE id = %s", (item, b))
     queued = alerts.emit(conn, f"mkt-ready-{b}", "marketing.review_ready", "needs_you", text,
-                         {"brand": name, "batch": label, "posts": len(WEEK)}, extra={"link": "/#marketing"})
+                         {"brand": name, "batch": label, "posts": len(WEEK_)}, extra={"link": f"/r/a{item}"})
     heads = {"text": text, "queued": queued, "at": datetime.now(TORONTO).isoformat(),
              "why_not": "" if queued else "Brea's alert switch (ALERTS_TO_BREA) is OFF, so nothing was sent."}
     conn.execute("UPDATE mkt_batches SET heads_up = %s WHERE id = %s", (Jsonb(heads), b))
-    activity.log(conn, who, "marketing.week_drafted", f"batch:{b}", brand=brand, posts=len(WEEK), heads_up_queued=queued)
-    return {"batch_id": b, "label": label}
+    activity.log(conn, who, "marketing.week_drafted", f"batch:{b}", brand=brand, posts=len(WEEK_), heads_up_queued=queued,
+                 written_by=written_by)
+    return {"batch_id": b, "label": label, "review_item": item}
 
 
 def _post(conn, post_id: int):
@@ -290,6 +301,9 @@ def decide(conn, post_id: int, version: int, fp: str, decision: str, who: str, c
 
 
 def _alt(conn, p) -> dict | None:
+    by = conn.execute("SELECT written_by FROM mkt_batches WHERE id = %s", (p["batch_id"],)).fetchone()
+    if by and by["written_by"] == "brea":         # Brea's own weeks are rewritten by her (marketing_brea.rewrite)
+        return None
     alt = WEEK[p["slot"] - 1].get("alt") if 0 < p["slot"] <= len(WEEK) else None
     return alt if alt and p["current_version"] == 1 else None
 
@@ -346,7 +360,7 @@ def overview(conn, brand: str = "the_boss") -> dict:
     posts = []
     for p in conn.execute("SELECT * FROM mkt_posts WHERE batch_id = %s ORDER BY slot", (batch["id"],)).fetchall():
         vs = conn.execute("SELECT number, post_type, caption, hashtags, media, claims, coming_soon, what_changed,"
-                          " fingerprint, created_at FROM mkt_versions WHERE post_id = %s ORDER BY number", (p["id"],)).fetchall()
+                          " fingerprint, created_at, look, mood FROM mkt_versions WHERE post_id = %s ORDER BY number", (p["id"],)).fetchall()
         v = vs[-1]
         shown = bool(conn.execute("SELECT 1 FROM mkt_shown WHERE post_id = %s AND version = %s",
                                   (p["id"], p["current_version"])).fetchone())
@@ -359,9 +373,13 @@ def overview(conn, brand: str = "the_boss") -> dict:
                       "type": v["post_type"], "caption": v["caption"], "hashtags": v["hashtags"],
                       "media": public_media(v["media"]), "fingerprint": v["fingerprint"], "what_changed": v["what_changed"],
                       "coming_soon": unticked(conn, v["claims"], brand), "blockers": blockers, "last_decision": last,
+                      "look": v["look"], "mood": v["mood"],
+                      "sending": conn.execute("SELECT state, last_error, sent_at FROM mkt_queue WHERE post_id = %s",
+                                              (p["id"],)).fetchone(),
                       "versions": [{"number": x["number"], "caption": x["caption"], "media": public_media(x["media"]),
                                     "what_changed": x["what_changed"], "fingerprint": x["fingerprint"]} for x in vs]})
     out["batch"] = {"id": batch["id"], "label": batch["label"], "week_start": batch["week_start"].isoformat(),
+                    "written_by": batch["written_by"], "review_item": batch["review_item"],
                     "heads_up": batch["heads_up"], "posts": posts,
                     "shown": sum(1 for p in posts if p["shown"]), "decided": sum(1 for p in posts if p["status"] != "ready")}
     return out

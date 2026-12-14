@@ -71,7 +71,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Stage 0 — online, every switch OFF (Dec 13)
 - [x] Stage 1 — Brea's brain: talk (typing + push-to-talk voice), persona, $40 cap, idea pad, one Review room inbox, signed doors (Dec 13)
 - [x] Stage 2 — status board, command room, calendar, nudges, Brea 3 summary/dates (prepared, not sent) (Dec 13)
-- [ ] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF
+- [x] Stage 3 — marketing: Brea writes the week; Buffer sending built, MARKETING_BUFFER OFF (Dec 13)
 - [ ] Stage 4 — design room
 - [ ] Stage 5 — support
 - [ ] Stage 6 — plug-ins on Factory branches only (brea3, boss-rebuild, Brea Executive site local branch) + handoff notes
@@ -135,3 +135,26 @@ On "continue": read this file, then pick up at the first unchecked part.
   when changed, at most every 15 min. Nothing leaves while ALERTS_TO_BREA is off.
 - Pages: top-bar "Board" button; Dee's desk "Calendar"; links /#status, /#command, /#calendar; List view entries.
 - Tests: switchboard 205, agent 66.
+
+### Stage 3 log (Dec 13)
+- EXPECTED_ARTIFACT: app/marketing_brea.py + app/buffer.py + migration 0007. VERIFIED by tests/test_stage3_marketing.py (7)
+  and the 27 existing marketing tests (one updated: the weekly heads-up is ONE alert, not two).
+- Brea writes 7 posts (Sonnet, one call, the CONFIRMED BOSS section of the brand file only, cached) when Dee taps
+  "Draft the week" with ARCHITECT on, and by herself on Tuesdays from 10 AM Toronto (ONE automatic try per week; a
+  refused week is never retried in a loop). With ARCHITECT off, the button still makes the fixed week ($0).
+  Checked by code: blocked names, live list / "Coming soon", lengths, the launch line for each post's own date
+  (Launching January 18 → N days to go → Tomorrow → "Now open. Your first 30 days are free at theboss-app.com.", or
+  "Now open at theboss-app.com" if setting mkt_launch_offer_on is false), never-say-before-launch phrases, every price
+  with CAD/USD, one mood tag each, at most 2 dark posts. One fix-up try, then nothing saved.
+  Videos: whole V1/V4 where they fit; otherwise a labelled placeholder (never approvable); the clip idea is kept.
+  "Send changes" on Brea's posts: she rewrites that one post from Dee's note (checked the same way).
+- Heads-up: ONE Review room item per week (subject marketing_week) with "Open the post preview"; approving it only
+  says Dee has seen the week. Brea 3 gets marketing.review_ready (link /r/a<id>) only with ALERTS_TO_BREA on.
+- Buffer (MARKETING_BUFFER, OFF): Buffer's GraphQL API (api.buffer.com, createPost, Bearer key), at each approved
+  post's own time (7 PM Toronto). Re-checks media, the live list and (Brea's posts) TODAY's launch wording first:
+  anything off = held, with the reason. Retries, then failed after 5. Reported on the post, in the log, and to Brea 3.
+  Media reach Buffer through short-lived signed links /m/<sha>. NOT CONFIRMED from Buffer's docs: the asset and
+  Instagram-metadata shapes (marked in buffer.py) - check when Dee connects Buffer.
+- KNOWN GAP: on Railway the Brea VIDEOS aren't on the server (they live on the Aurora), so video posts can't be approved
+  or sent from the Railway Factory; picture posts can. Moving the approved videos to the server is a later step.
+- Tests: switchboard 212 (7 new), agent 66.

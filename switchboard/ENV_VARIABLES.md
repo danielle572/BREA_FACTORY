@@ -26,6 +26,8 @@ time to go live. Each line says what it's for and how to make it.
 | `FISH_REFERENCE_ID` | Which voice: Brea's private cloned voice | Fish Audio (Dee; the same as Brea 3's) |
 | `DOOR_SECRET_BREA3` / `DOOR_SECRET_BOSS_REBUILD` / `DOOR_SECRET_BREA_EXECUTIVE` | Signs items each lane sends into the Review room, and the answers back (switches DOOR_*) | Made by Claude Code on Railway (Dec 13 rule), never shown; copied Railway-to-Railway to that lane when its door goes on |
 | `DOOR_SECRET_<LANE>_PREVIOUS` | Optional, during a key change | The old value |
+| `BUFFER_ACCESS_TOKEN` | Posts approved posts to @thebossapp through Buffer (switch MARKETING_BUFFER) | Buffer settings → API key (Dee, when she connects Buffer) |
+| `BUFFER_CHANNEL_ID` | Which Buffer channel: the @thebossapp Instagram | Buffer (Dee; Claude Code can look it up once the key is in) |
 | `DOOR_ANSWER_URL_BREA3` / `_BOSS_REBUILD` / `_BREA_EXECUTIVE` | Where Dee's answers go back to each lane (signed, retried) | That lane's address, from its plug-in (not a secret; Claude Code sets it) |
 | `ENVIRONMENT` | `production` on Railway (secure cookies) | Type `production` |
 | `PUBLIC_URL` | The switchboard's own address (for links in alerts) | e.g. `https://factory.<domain>` |

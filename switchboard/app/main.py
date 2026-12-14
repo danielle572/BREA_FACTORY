@@ -13,8 +13,8 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, denylist, doors, ideas,
-                 inbox, intake, launchers, marketing, signing, support, switches, vault, voice)
+from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, buffer, denylist,
+                 doors, ideas, inbox, intake, launchers, marketing, marketing_brea, signing, support, switches, vault, voice)
 from app.config import Config, from_env
 from app.db import Database, migrate
 
@@ -641,8 +641,24 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
 
     @app.post("/api/marketing/week")
     def marketing_draft(who: str = Depends(owner)):
+        """With ARCHITECT on, Brea writes the week (Stage 3); with it off, the fixed week (no AI, $0)."""
+        with conn() as c:
+            brain = switches.is_on(c, "ARCHITECT")
+        if brain:
+            return mkt_refusal_logged(who, "marketing:week", lambda c: marketing_brea.write_week(c, cfg, who))
         with conn() as c:
             return marketing.draft_week(c, cfg, who)
+
+    @app.get("/m/{sha}")
+    def public_media(sha: str, e: str = "", s: str = ""):
+        """Short-lived signed link to ONE approved file, for Buffer to fetch. Nothing else is ever served here."""
+        if not buffer.link_ok(cfg, sha, e, s):
+            raise HTTPException(404, "Not found.")
+        with conn() as c:
+            path = marketing.media_path(c, sha)
+        if not path:
+            raise HTTPException(404, "Not found.")
+        return FileResponse(path, headers={"Cache-Control": "private, max-age=600"})
 
     @app.post("/api/marketing/live/{key}")
     async def marketing_tick(key: str, request: Request, who: str = Depends(owner)):
@@ -660,9 +676,21 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
     @app.post("/api/marketing/posts/{post_id}/decide")
     async def marketing_decide(post_id: int, request: Request, who: str = Depends(owner)):
         b = await request.json()
-        return mkt_refusal_logged(who, f"post:{post_id}", lambda c: marketing.decide(
+        out = mkt_refusal_logged(who, f"post:{post_id}", lambda c: marketing.decide(
             c, post_id, int(b.get("version") or 0), str(b.get("fingerprint") or ""), str(b.get("decision") or ""),
             who, "screen", str(b.get("note") or "")))
+        if out.get("status") == "changes_asked":          # Brea's own posts: she rewrites from Dee's note
+            with conn() as c:
+                ours = c.execute("SELECT b.written_by FROM mkt_posts p JOIN mkt_batches b ON b.id = p.batch_id"
+                                 " WHERE p.id = %s", (post_id,)).fetchone()
+                brain = switches.is_on(c, "ARCHITECT")
+            if ours and ours["written_by"] == "brea" and brain:
+                try:
+                    out.update(mkt_refusal_logged("brea", f"post:{post_id}", lambda c: marketing_brea.rewrite(
+                        c, cfg, post_id, str(b.get("note") or ""), who)), status="ready")
+                except approvals.Refused as e:
+                    out["rewrite_problem"] = e.message
+        return out
 
     @app.post("/api/marketing/batches/{batch_id}/approve-all")
     async def marketing_approve_all(batch_id: int, request: Request, who: str = Depends(owner)):
@@ -714,6 +742,16 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
 def _daily(app):
     with app.state.db.connection() as conn:
         alerts.maybe_send_daily(conn)
+    with app.state.db.connection() as conn:
+        due = marketing_brea.due_this_week(conn)
+    if due:                                             # Tuesdays: Brea writes next week (MARKETING + ARCHITECT on)
+        try:
+            with app.state.db.connection() as conn:
+                marketing_brea.write_week(conn, app.state.cfg, "brea")
+        except approvals.Refused as e:
+            with app.state.db.connection() as conn:
+                activity.log(conn, "brea", "marketing.week_not_written", "marketing", why=e.message[:300])
+    buffer.send_due(app.state.db, app.state.cfg)        # MARKETING_BUFFER off = nothing
     with app.state.db.connection() as conn:
         board.make_nudges(conn)                         # free: STATUS_BOARD off = nothing
         board.maybe_send(conn, app.state.cfg.public_url)   # needs STATUS_BOARD + ALERTS_TO_BREA

@@ -79,6 +79,8 @@ function post(p){
    '<div class="cap"><b>'+esc(D.brand.handle)+'</b> '+(cut?'<span class="c-short">'+esc(cut)+'… <button class="more" data-m="more">more</button></span><span class="c-full" hidden>'+esc(cap).replace(/\n/g,"<br>")+' '+tags+'</span>':esc(cap).replace(/\n/g,"<br>")+' '+tags)+'</div>'+
   '</div>'+
   (p.what_changed?'<div class="changed"><b>What changed (v'+p.version+'):</b> '+esc(p.what_changed)+(v1?' <button class="lnk" data-m="cmp">Compare with v'+v1.number+'</button><div class="cmp" hidden><div><b>v'+v1.number+'</b><p>'+esc(v1.caption)+'</p></div><div><b>v'+p.version+'</b><p>'+esc(p.caption)+'</p></div></div>':'')+'</div>':'')+
+  ((p.mood||p.look)?'<div class="changed"><b>Brea wrote this:</b> '+esc([p.mood,p.look==="dark"?"true-black post":p.look?"light post":""].filter(Boolean).join(" · "))+'</div>':'')+
+  (p.sending?'<div class="changed"><b>Buffer:</b> '+esc({in_factory:"waiting for its time (7 PM Toronto)",posted:"posted",held:"held",failed:"failed"}[p.sending.state]||p.sending.state)+(p.sending.last_error?' · '+esc(p.sending.last_error):'')+'</div>':'')+
   (p.coming_soon.length?'<div class="soon">Unticked on the live list, so “Coming soon”: '+esc(p.coming_soon.join(", "))+'</div>':'')+
   (p.blockers.length&&!decided?'<ul class="block">'+p.blockers.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>':'')+
   (decided?'<div class="done">'+(p.status==="scheduled"?'Approved · <b>Scheduled</b> for '+esc(when(p.planned_at))+' — in the Factory, not sent (Buffer OFF).':p.status==="skipped"?'Skipped. It will never be posted.':'Changes asked'+(p.last_decision&&p.last_decision.note?': “'+esc(p.last_decision.note)+'”':'')+'. Live redrafting is a later step.')+'</div>':
