@@ -40,6 +40,14 @@ def _board_lines(conn) -> list[str]:
 
 SUMMARY_SOURCES.append(_board_lines)
 
+
+def _switch_lines(conn) -> list[str]:
+    from app import switch_talk
+    return switch_talk.summary_lines(conn)
+
+
+SUMMARY_SOURCES.insert(0, _switch_lines)               # Stage A (Dec 15): every switch, and what isn't connected yet
+
 TOOLS = [
     {"name": "read_activity", "description": "Read the Factory's most recent activity log lines (who did what, when). "
      "Read-only.", "input_schema": {"type": "object", "properties": {"limit": {"type": "integer", "minimum": 1,
@@ -211,6 +219,8 @@ def chat(conn, cfg, message: str, history, actor: str, caller=None, deep: bool =
     text = "".join(getattr(b, "text", "") for b in (resp.content if resp else []) if getattr(b, "type", "") == "text").strip()
     if getattr(resp, "stop_reason", None) == "refusal" or not text:
         text = "I've put it in the Review room, Danny." if made else "I can't help with that one, Danny."
+    from app import switch_talk
+    text = switch_talk.guard(conn, message, text)          # off / not connected is said plainly, first
     warn = architect.warning_once(conn)
     activity.log(conn, actor, "brea.chat", "brea", usd=round(cost, 4), model=model, voice=voice)      # never the words
     return {"off": False, "reply": switched + text + (("\n\n" + warn) if warn else ""), "offers": [],

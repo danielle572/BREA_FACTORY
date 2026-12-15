@@ -75,7 +75,7 @@ On "continue": read this file, then pick up at the first unchecked part.
 - [x] Stage 4 — design room (Dec 13)
 - [x] Stage 5 — support (Dec 13)
 - [x] Stage 6 — plug-ins on Factory branches only (brea3, boss-rebuild, Brea Executive site local branch) + handoff notes (Dec 13)
-- [ ] FINAL — deploy, STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md
+- [x] FINAL — deploy, STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md (Dec 13; EMPIRE_COMMAND 00fadfd)
 
 ### Stage 0 log (Dec 13)
 - EXPECTED_ARTIFACT: https://switchboard-production-e46d05fc.up.railway.app/health -> {"ok":true}. VERIFIED.
@@ -206,3 +206,24 @@ On "continue": read this file, then pick up at the first unchecked part.
   error; dropped if the Factory can't be reached) + a thin adapter per framework (FastAPI / Flask / aiohttp).
 - Handoff notes (each with a Received line): NOTE_FOR_BREA3_FROM_FACTORY_PLUGIN_BRANCH_2026-12-13.md,
   NOTE_FOR_BOSS_REBUILD_FROM_FACTORY_SUPPORT_PLUGIN_2026-12-13.md, NOTE_FOR_BREA_EXECUTIVE_SITE_FROM_FACTORY_SUPPORT_PLUGIN_2026-12-13.md.
+
+## OVERNIGHT BUILD (Dee, Dec 15). On "continue": resume at the first unchecked stage.
+Rule: NEVER change a switch's state (Dee has turned some on). New switches born OFF. Deploys + one agent restart pre-approved.
+Switch states BEFORE (agent's switches_seen.json, 2026-12-15 02:11): ON = ARCHITECT, BREA_VOICE, DESIGN_ROOM; the other 20 OFF.
+- [x] Stage A — Brea says when something is off / not connected yet (Dec 15)
+- [ ] Stage B — video posts from the online Factory (media volume, agent uploads pinned whole files by SHA-256)
+- [ ] Stage C — checklist drafts for the 5 lanes without one + one Review room item
+- [ ] Stage D — CONNECT_BUFFER_CHECKLIST.html
+- [ ] FINAL — STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md, report
+
+### Stage A log (Dec 15)
+- EXPECTED_ARTIFACT: app/switch_talk.py. VERIFIED by tests/test_overnight_a_switch_talk.py (5).
+- Her short summary now starts with every switch, ON and OFF, in Dee's words, and a NOT CONNECTED YET line for each
+  part that needs a plug-in or outside account: watchdog (no app report ever), support button (no customer through an
+  app button ever), Buffer (BUFFER_ACCESS_TOKEN / BUFFER_CHANNEL_ID not set; names only), Brea 3's doorway (no signed
+  item through it ever). "Connected" only on real evidence.
+- Guard in code, not only in her persona: if Dee asks about something off / not connected and the reply doesn't say
+  so, a plain line goes FIRST ("The watchdog ...: that's switched off, so it isn't doing anything right now. No news
+  from it isn't an all-clear."). Test: a fake "Nothing to report from the watchdog" with WATCHDOG off → "switched off".
+- Persona: one new Honesty line. Support chat untouched (it never reads this summary).
+- Tests: switchboard 229, agent 67.
