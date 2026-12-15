@@ -166,6 +166,7 @@ textarea,input,select{width:100%;margin-top:8px;background:#000;color:var(--gold
 textarea{min-height:110px;resize:vertical}
 label.f{display:block;margin-top:12px;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--on-night-soft)}
 .out{margin-top:10px;background:#000;border:1px solid var(--hair);border-radius:10px;padding:10px;font:400 12.5px/1.5 var(--mono);color:var(--on-night-soft);max-height:44vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
+details.drf{margin:8px 0;border:1px solid var(--hair);border-radius:10px;padding:10px 12px}details.drf summary{cursor:pointer;min-height:32px;line-height:32px;font-weight:600;color:var(--gold,#d8b45a)}
 .row2{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(198,162,88,.14)}
 .row2 .l{min-width:0}
 .row2 .l b{display:block;font-weight:600}

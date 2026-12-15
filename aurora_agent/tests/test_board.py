@@ -119,3 +119,24 @@ def test_chat_lines_are_claudes_own_words_only(tmp_path):
     out = board.chats(home, [{"key": "BOSS_REBUILD", "name": "BOSS rebuild (core)"}])
     assert out["_untied"] == 1
     assert out["BOSS_REBUILD"][0]["last"] == ["Line two", "[hidden]", "Last line"]
+
+
+def test_checklist_drafts_never_count_until_approved(tmp_path):
+    """Dec 15: EMPIRE_COMMAND/checklists/<LANE>_CHECKLIST_DRAFT.md stays out of the bars even if a map line names it."""
+    d = desk(tmp_path)
+    (d / "EMPIRE_COMMAND" / "checklists").mkdir()
+    for name in ("WEBSITE_DESIGN_CHECKLIST_DRAFT.md", "WEBSITE_DESIGN_CHECKLIST.md"):
+        (d / "EMPIRE_COMMAND" / "checklists" / name).write_text("- [x] **built** · one\n- [ ] **specced** · two\n",
+                                                                encoding="utf-8")
+    m = d / "EMPIRE_COMMAND" / "EMPIRE_MAP.md"
+    draft = m.read_text(encoding="utf-8").replace(
+        "### Website design\n- **Folder:** TO BE FILLED IN.\n- **Checklist:** none yet.",
+        "### Website design\n- **Folder:** TO BE FILLED IN.\n- **Checklist:** `EMPIRE_COMMAND\checklists\WEBSITE_DESIGN_CHECKLIST_DRAFT.md`")
+    m.write_text(draft, encoding="utf-8")
+    cfg = {"desktop": str(d), "claude_home": str(tmp_path / "claude")}
+    by = {c["key"]: c for c in board.read(cfg, today=TODAY)["lanes"]}
+    assert by["WEBSITE_DESIGN"]["no_checklist"] and by["WEBSITE_DESIGN"]["bars"] == []
+    m.write_text(draft.replace("_CHECKLIST_DRAFT.md", "_CHECKLIST.md"), encoding="utf-8")      # Dee approved it
+    by = {c["key"]: c for c in board.read(cfg, today=TODAY)["lanes"]}
+    bar = by["WEBSITE_DESIGN"]["bars"][0]
+    assert (bar["total"], bar["live_waiting"], bar["proven"]) == (2, 1, 0)

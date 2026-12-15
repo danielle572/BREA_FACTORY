@@ -213,7 +213,7 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
 - Stage A deployed 02:23: health 200, sign-in 401 "That's not it." for a wrong password, /support/ 200; switches AFTER identical.
 - [x] Stage A — Brea says when something is off / not connected yet (Dec 15)
 - [x] Stage B — video posts from the online Factory (media volume, agent uploads pinned whole files by SHA-256) (Dec 15)
-- [ ] Stage C — checklist drafts for the 5 lanes without one + one Review room item
+- [x] Stage C — checklist drafts for the 5 lanes without one + one Review room item (Dec 15; the item appears on the next agent restart, see log)
 - [ ] Stage D — CONNECT_BUFFER_CHECKLIST.html
 - [ ] FINAL — STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md, report
 
@@ -245,3 +245,28 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
   (MARKETING_BUFFER still OFF) use the same check; a copy that stops matching = HELD with the reason, never sent.
 - Old wording kept for a file changed on the same machine ("has changed since it was pinned").
 - Tests: switchboard 235, agent 70.
+- Deployed 02:39 (volume "switchboard-volume" at /data, MEDIA_DIR=/data/media): health 200, sign-in 401 for a wrong
+  password; switches BEFORE and AFTER identical (ON = ARCHITECT, BREA_VOICE, DESIGN_ROOM, MARKETING, REVIEW).
+- Agent restarted 02:41 (pre-approved): HOST_OFF → link closed cleanly → old PIDs 42428/46280 ended by PID → HOST_OFF
+  removed → started hidden (PID 72156 → 57116), link connected. Pinned V1 + V4 on the Aurora still match their pins.
+- NOT YET SEEN LIVE: no "media:" line in 2.5 min, i.e. no saved post version uses a video yet (the Factory asks only
+  for videos a saved version points to). The first upload happens when a week with the reel is drafted.
+
+### Stage C log (Dec 15)
+- EXPECTED_ARTIFACT: EMPIRE_COMMAND\checklists\{CUSTOMER_LANE,BREA_EXECUTIVE,AVATAR,MARKETING,WEBSITE_DESIGN}_CHECKLIST_DRAFT.md
+  (EMPIRE_COMMAND 52d1a9e) + app/checklist_review.py + aurora_agent/checklist_drafts.py. VERIFIED by
+  tests/test_overnight_c_checklists.py (3), aurora_agent tests/test_checklist_drafts.py (1) and test_board.py (drafts never
+  count), and a read-only dry run of the agent's reader on the real folder (5 drafts found).
+- Drafted read-only from each lane's own specs, status, handoffs and git log; no lane file touched. Lines: `[ ]` specced,
+  `[x] **built**`, `[x] **proven live**` (only where Dee's own click-through is recorded; when unsure, built). Counts:
+  customer 8/15/3, Brea Executive 7/20/0, avatar 7/12/7, marketing 7/17/0, website design 4/3/0 (specced/built/proven).
+  Dates kept out of open lines (so they don't land on the calendar once approved). Each draft ends with questions.
+- Status board: drafts NEVER count, even if a map line names one (board.is_draft; test). The map's Checklist lines were
+  not changed.
+- Review room: DESIGN-SILENT CHOICE: the online Factory can't read the Aurora's files, so the agent sends the drafts'
+  text (read-only, REVIEW on only, once per link + every 15 min) and the Factory keeps ONE item, "5 checklist drafts to
+  review", showing each draft in full (tap to open; "Open in the file room" when FILE_ROOM is on). Updated in place if
+  the drafts change; a decided set never comes back.
+- NOT YET LIVE: the agent code that sends the drafts needs one more agent restart. Tonight's pre-approved restart was
+  used in Stage B, so it waits for Dee's "safe to restart?". The item appears within seconds of that restart.
+- Tests: switchboard 238, agent 72.

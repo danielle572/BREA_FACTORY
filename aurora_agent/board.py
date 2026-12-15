@@ -117,6 +117,12 @@ def _checklist_path(desktop: Path, lane_folder: Path | None, ref: str) -> Path |
     return (lane_folder / ref) if lane_folder else None
 
 
+def is_draft(ref: str) -> bool:
+    """A checklist DRAFT (e.g. EMPIRE_COMMAND/checklists/<LANE>_CHECKLIST_DRAFT.md) is never counted, even if a map
+    line names it: the status board counts only checklists Dee has approved (renamed without _DRAFT)."""
+    return "DRAFT" in Path(ref.replace("\\", "/")).name.upper()
+
+
 # ── bars: done = proven live (Dee's click-through) ──────────────────────────────────────────────────────────────
 def count_gap_order(text: str) -> dict | None:
     """BOSS rebuild: GAP_BUILD_PROGRESS.md, table "The order". ✅ LIVE with no "pending" = proven; LIVE … pending =
@@ -337,6 +343,8 @@ def read(cfg: dict, today: date | None = None) -> dict:
         card = {"key": l["key"], "name": clean(l["name"], 80), "folder": str(folder) if folder else None,
                 "bars": [], "waiting_on_dee": [], "commits": [], "git": None, "chats": talk.get(l["key"], [])}
         for ref in l["checklists"]:
+            if is_draft(ref):                           # Dec 15: drafts never count until Dee approves them
+                continue
             p = _checklist_path(desktop, folder, ref)
             text = _read(p) if p else ""
             if not text:

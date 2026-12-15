@@ -424,10 +424,11 @@ ACT.copyLink=function(a){copy(location.origin+a)};
 function showApproval(id){inbox().then(function(d){S.cache.review=d;var items=d.items.filter(function(x){return x.kind==="approval"}),i=0;
  items.forEach(function(x,n){if(x.id===id)i=n});var it=items[i],a=it&&it.approval;
  if(!a){sheet('<div class="kicker">Review room</div><h2 id="shT">All clear</h2><div class="voice"><b>Brea:</b> Nothing is waiting for you.</div>');return}
- var draft=a.details&&a.details.draft,rest=Object.assign({},a.details||{});delete rest.draft;
+ var draft=a.details&&a.details.draft,drafts=(a.details&&a.details.drafts)||[],rest=Object.assign({},a.details||{});delete rest.draft;delete rest.drafts;delete rest.fingerprint;
  sheet('<div class="kicker">Review room · item '+a.id+' · '+esc(a.kind)+(a.changes_code?" · changes code: needs your tap":"")+(a.from_lane?" · from "+esc(a.from_lane):"")+'</div><h2 id="shT">'+esc(a.title)+'</h2><div class="voice"><b>Brea:</b> '+esc(a.summary)+'</div>'+
   (a.status==="waiting_tap"?'<p class="stamp">Brea heard “'+esc(a.confirmation_text||"yes")+'” · tap to finish</p>':'')+
   (draft?'<h3>The draft</h3><div class="out">'+esc(draft)+'</div>':'')+
+  (drafts.length?'<h3>The drafts</h3>'+drafts.map(function(d){return '<details class="drf"><summary>'+esc(d.lane||d.name)+' · '+esc(d.name)+'</summary><div class="out">'+esc(d.text)+'</div>'+(on("FILE_ROOM")?'<div class="btns"><button class="btn line small" data-act="openDraft" data-arg="'+esc(d.path)+'">Open in the file room</button></div>':'')+'</details>'}).join(''):'')+
   (a.details&&a.details.link==="/#marketing"?'<div class="btns"><button class="btn gold" data-act="go" data-arg="marketing">Open the post preview</button></div>':'')+
   '<h3>Read-back</h3><p style="font-family:var(--mono);font-size:13px">'+esc(a.readback)+'</p>'+
   (Object.keys(rest).length?'<h3>Details</h3><div class="out">'+esc(JSON.stringify(rest,null,2))+'</div>':'')+
@@ -435,6 +436,7 @@ function showApproval(id){inbox().then(function(d){S.cache.review=d;var items=d.
   '<div class="btns"><button class="btn gold big" data-act="decide" data-arg="'+a.id+':approve">Approve</button><button class="btn line" data-act="close">Not now</button><button class="btn red" data-act="decide" data-arg="'+a.id+':reject">Reject</button></div>'+
   '<div class="btns"><button class="btn line small" data-act="copyLink" data-arg="/r/a'+a.id+'">Copy the link to this item</button>'+(items.length>1?'<button class="btn line small" data-act="openApproval" data-arg="'+items[(i+1)%items.length].id+'">Next waiting ('+(items.length-1)+' more)</button>':'')+'</div>')}).catch(fail)}
 ACT.openApproval=function(id){showApproval(+id)};
+ACT.openDraft=function(p){openFile("EMPIRE_COMMAND",String(p))};
 
 /* ---------- Service bay ---------- */
 function showBusiness(){var d=S.cache.bay||{businesses:[]};

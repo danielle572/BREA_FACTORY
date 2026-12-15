@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # -I leaves this fold
 
 import avatar           # noqa: E402
 import board            # noqa: E402
+import checklist_drafts # noqa: E402
 import collect          # noqa: E402
 import media_upload     # noqa: E402
 import projects         # noqa: E402
@@ -121,6 +122,7 @@ class Agent:
         self.switches: dict = {}
         self.board_due = 0.0                            # STATUS_BOARD: read the lanes every 15 min, or on Refresh
         self.media_task = None                          # Stage B: one whole pinned video upload at a time
+        self.drafts_due = 0.0                           # Stage C: checklist drafts to the Review room (REVIEW on)
 
     async def emit(self, frame: dict) -> None:
         if not await self.send(frame) and frame.get("t") == "bench":
@@ -192,6 +194,7 @@ class Agent:
             log.info("link: could not connect (%s)", type(e).__name__)
             return None, 0
         self.ws, t0 = ws, time.monotonic()
+        self.drafts_due = 0.0                           # each new link sends the drafts once (REVIEW on)
         log.info("link: connected")
         ticker = None
         try:
@@ -224,6 +227,7 @@ class Agent:
             data = await asyncio.to_thread(collect.status, self.cfg, self.runner.running())
             await self.send({"t": "status", "v": 1, "data": data})
             await self.maybe_board()
+            await self.maybe_drafts()
             await asyncio.sleep(self.cfg["status_every_s"])
 
     async def maybe_board(self) -> None:
@@ -237,6 +241,19 @@ class Agent:
             log.info("board: reading failed (%s)", type(e).__name__)
             return
         await self.send({"t": "board", "v": 1, "data": data})
+
+    async def maybe_drafts(self) -> None:
+        """Read-only: the checklist drafts' text for ONE Review room item. REVIEW off = nothing is read."""
+        if not self.switches.get("REVIEW") or time.monotonic() < self.drafts_due:
+            return
+        self.drafts_due = time.monotonic() + checklist_drafts.EVERY_S
+        try:
+            data = await asyncio.to_thread(checklist_drafts.read, self.cfg)
+        except Exception as e:
+            log.info("drafts: reading failed (%s)", type(e).__name__)
+            return
+        if data["files"]:
+            await self.send({"t": "checklist_drafts", "v": 1, "data": data})
 
     async def on_frame(self, text: str) -> None:
         try:

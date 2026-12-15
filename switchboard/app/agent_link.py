@@ -3,7 +3,7 @@ checks only the key's SHA-256 (AGENT_KEY_SHA256; unset = every agent refused). O
 replaces the older (4409). 15 s with no status = offline. Message contents and the key are never logged.
 
 Agent -> switchboard: hello, status, bench (job events), files_reply, launch_result, media_chunk / media_done /
-  media_refused (Stage B: whole pinned videos, see media_store.py)
+  media_refused (Stage B: whole pinned videos, see media_store.py), checklist_drafts (Stage C, checklist_review.py)
 Switchboard -> agent: switches, bench_start, bench_control, files_list, file_get, launch, media_want"""
 import asyncio
 import json
@@ -15,7 +15,7 @@ from psycopg.types.json import Jsonb
 from starlette.concurrency import run_in_threadpool
 from starlette.websockets import WebSocket
 
-from app import activity, alerts, areas, benches, denylist, launchers, media_store, signing, switches
+from app import activity, alerts, areas, benches, checklist_review, denylist, launchers, media_store, signing, switches
 
 log = logging.getLogger("switchboard.agent")
 OFFLINE_AFTER = 15.0
@@ -157,6 +157,8 @@ async def handle(app, ws: WebSocket) -> None:
                 await run_in_threadpool(_launch_result, db, frame)
             elif t == "board":
                 await run_in_threadpool(_store_board, db, frame.get("data") or {})
+            elif t == "checklist_drafts":
+                await run_in_threadpool(_drafts, db, frame.get("data") or {})
             elif t in ("media_chunk", "media_done", "media_refused"):
                 await run_in_threadpool(_media, db, link.media, t, frame)
     except Exception:
@@ -184,6 +186,11 @@ async def ask_media(app) -> None:
 def _media(db, intake, t, frame):
     with db.connection() as conn:
         return {"media_chunk": intake.chunk, "media_done": intake.done, "media_refused": intake.refused}[t](conn, frame)
+
+
+def _drafts(db, data):
+    with db.connection() as conn:
+        return checklist_review.receive(conn, data)
 
 
 def _log(db, kind, detail):
