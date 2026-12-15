@@ -214,7 +214,7 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
 - [x] Stage A — Brea says when something is off / not connected yet (Dec 15)
 - [x] Stage B — video posts from the online Factory (media volume, agent uploads pinned whole files by SHA-256) (Dec 15)
 - [x] Stage C — checklist drafts for the 5 lanes without one + one Review room item (Dec 15; the item appears on the next agent restart, see log)
-- [ ] Stage D — CONNECT_BUFFER_CHECKLIST.html
+- [x] Stage D — CONNECT_BUFFER_CHECKLIST.html (Dec 15)
 - [ ] FINAL — STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md, report
 
 ### Stage A log (Dec 15)
@@ -270,3 +270,19 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
 - NOT YET LIVE: the agent code that sends the drafts needs one more agent restart. Tonight's pre-approved restart was
   used in Stage B, so it waits for Dee's "safe to restart?". The item appears within seconds of that restart.
 - Tests: switchboard 238, agent 72.
+
+### Stage D log (Dec 15)
+- EXPECTED_ARTIFACT: switchboard/CONNECT_BUFFER_CHECKLIST.html. VERIFIED: clicked through all 9 steps in a headless
+  browser at phone size (390x844), no page errors; screenshot checked.
+- One step at a time (Next / Back, remembers where Dee is): Buffer account (free is enough: 1 API key, 600 requests/day)
+  → @thebossapp is a Business account → connect it in Buffer → API key at publish.buffer.com/settings/api → paste into
+  Railway as BUFFER_ACCESS_TOKEN (names only; never in chat) → Claude Code finds the channel (GetOrganizations,
+  GetChannels; key never printed) and sets BUFFER_CHANNEL_ID → one fix (below) → ONE test post as a DRAFT
+  (saveToDraft, never published), Dee checks it in Buffer, then deletePost. Real posts only after Dee turns
+  MARKETING_BUFFER on herself.
+- FOUND while reading Buffer's docs (developers.buffer.com, Dec 15): media is attached by an UPLOADED asset's id, not a
+  url. The Stage 3 sender sends {image|video: {url}}, so it is expected to be refused. Marked in app/buffer.py and as
+  step 7 of the guide: fix before the test post. Nothing can send meanwhile (MARKETING_BUFFER OFF).
+- Unconfirmed, marked on the page: the upload step's exact shape, reels straight from the API, a linked Facebook Page,
+  Instagram's own video limits, Buffer's menu names.
+- Tests unchanged: switchboard 238, agent 72.

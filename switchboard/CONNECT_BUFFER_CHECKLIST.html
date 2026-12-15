@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Buffer · The Factory</title>
+<style>
+  :root{--bg:#0b0b0c;--card:#151517;--hair:#2c2a26;--gold:#d8b45a;--gold2:#f0da8d;--ink:#f4efe4;--soft:#b9b2a3;--warn:#e9a23b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  header{padding:22px 18px 8px;max-width:640px;margin:auto}
+  h1{font:600 22px/1.25 Georgia,serif;color:var(--gold);margin:0 0 6px}
+  .sub{color:var(--soft);font-size:14px;margin:0}
+  main{max-width:640px;margin:auto;padding:8px 14px 120px}
+  .dots{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+  .dot{width:30px;height:30px;border-radius:50%;border:1px solid var(--hair);display:grid;place-items:center;font-size:13px;color:var(--soft);background:none;cursor:pointer}
+  .dot.on{border-color:var(--gold);color:var(--bg);background:var(--gold)}
+  .dot.done{border-color:var(--gold);color:var(--gold)}
+  .card{display:none;background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:18px}
+  .card.on{display:block}
+  .who{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:2px 10px;margin-bottom:8px}
+  h2{font:600 19px/1.3 Georgia,serif;margin:4px 0 10px}
+  ol,ul{padding-left:22px;margin:8px 0}
+  li{margin:6px 0}
+  code{background:#000;border:1px solid var(--hair);border-radius:6px;padding:1px 6px;font-size:14px;color:var(--gold2)}
+  a{color:var(--gold2)}
+  .note{border-left:3px solid var(--warn);background:#1d1810;padding:10px 12px;border-radius:8px;margin:12px 0;font-size:15px}
+  .note b{color:var(--warn)}
+  .ok{border-left:3px solid var(--gold);background:#17150f;padding:10px 12px;border-radius:8px;margin:12px 0;font-size:15px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(11,11,12,.96);border-top:1px solid var(--hair);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .bar div{max-width:640px;margin:auto;display:flex;gap:10px}
+  button.b{flex:1;min-height:48px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}
+  .back{background:none;border:1px solid var(--hair);color:var(--ink)}
+  .next{background:var(--gold);border:0;color:#111}
+  label.tick{display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--hair);border-radius:12px;min-height:48px}
+  label.tick input{width:22px;height:22px;accent-color:var(--gold)}
+  .unc{color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Connect Buffer to The Factory</h1>
+  <p class="sub">One step at a time. Tap <b>Next</b> when a step is done. About 15 minutes. Nothing can post while the
+  switch <code>MARKETING_BUFFER</code> is OFF, and it stays OFF until you turn it on yourself.</p>
+</header>
+<main>
+  <div class="dots" id="dots"></div>
+
+  <section class="card" data-step>
+    <span class="who">You · on your phone</span>
+    <h2>1. Sign in to Buffer (or make an account)</h2>
+    <ol>
+      <li>Open <a href="https://buffer.com/signup" target="_blank" rel="noopener">buffer.com/signup</a> to make an account,
+        or sign in if you already have one.</li>
+      <li>The free plan is enough to start. Buffer's limits page lists 1 API key on Free, and 600 requests a day, which is
+        far more than one post a day needs.</li>
+    </ol>
+    <div class="ok">Use an email you keep for business. Don't send me your Buffer password. I never need it.</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">You · in the Instagram app</span>
+    <h2>2. Check @thebossapp is a professional account</h2>
+    <ol>
+      <li>In Instagram, open <b>@thebossapp</b> → <b>☰ menu</b> → <b>Settings</b> → <b>Account type and tools</b>.</li>
+      <li>It should say <b>Business</b> (or Creator). If it says Personal, switch it to <b>Business</b> there.</li>
+    </ol>
+    <div class="note"><b>Why:</b> Buffer's API docs say an Instagram <i>personal</i> profile is "notification only". Buffer
+      only reminds you to post it by hand, so the Factory couldn't post for you.
+      <span class="unc">Not confirmed in Buffer's API docs:</span> whether a Facebook Page must be linked too. Buffer shows
+      you during step 3 if it needs one.</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">You · in Buffer</span>
+    <h2>3. Connect @thebossapp in Buffer</h2>
+    <ol>
+      <li>In Buffer, choose to connect a new channel, pick <b>Instagram</b>, and sign in as <b>@thebossapp</b>.</li>
+      <li>Allow what Buffer asks for (publishing to that account).</li>
+      <li>When it's done, @thebossapp shows in your Buffer channels list.</li>
+    </ol>
+    <div class="note"><span class="unc">Menu names not confirmed:</span> Buffer's API docs don't describe the app's
+      menus, so the button may say "Connect channel", "+ New channel" or similar.</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">You · in Buffer</span>
+    <h2>4. Make the API key</h2>
+    <ol>
+      <li>Open <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener">publish.buffer.com/settings/api</a>
+        (Settings → API).</li>
+      <li>Tap <b>Create a new API key</b>. Name it <code>The Factory</code>.</li>
+      <li>Copy the key. Keep this tab open for the next step.</li>
+    </ol>
+    <div class="note"><b>Keep it private:</b> the key can post to every channel in your Buffer account. Paste it only
+      into Railway (next step). Never paste it into a chat, a note or a message, not even to me.</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">You · in Railway</span>
+    <h2>5. Paste the key into Railway</h2>
+    <ol>
+      <li>Open <a href="https://railway.com/dashboard" target="_blank" rel="noopener">railway.com</a> → project
+        <b>BREA FACTORY</b> → service <b>switchboard</b> → <b>Variables</b>.</li>
+      <li>Tap <b>New Variable</b>. Name: <code>BUFFER_ACCESS_TOKEN</code>. Value: paste the key.</li>
+      <li>Save. Railway restarts the Factory (about a minute). That's fine: the switches keep their state.</li>
+    </ol>
+    <div class="ok">Then tell Claude Code: <b>"the Buffer key is in"</b>. That's all I need. I only ever see the
+      variable's name, never its value.</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">Claude Code · you watch</span>
+    <h2>6. Claude Code finds the @thebossapp channel</h2>
+    <ol>
+      <li>Claude Code runs a short script that uses the key from Railway without ever printing it. It asks Buffer for
+        your organization and its channels, and picks the Instagram channel named @thebossapp.</li>
+      <li>Claude Code sets <code>BUFFER_CHANNEL_ID</code> on Railway. It's an ID, not a secret.</li>
+      <li>Brea's summary then stops saying "Buffer: not connected yet".</li>
+    </ol>
+    <div class="ok">Buffer's docs show these two lookups exactly (<i>GetOrganizations</i>, then <i>GetChannels</i> for
+      that organization), so this step is confirmed.</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">Claude Code · before any post</span>
+    <h2>7. One fix before the test post</h2>
+    <p>Reading Buffer's docs tonight showed that Buffer attaches a picture or video by the <b>ID of a file first uploaded
+      to Buffer</b>, not by a web link. The Factory's sender currently gives Buffer a link. So before the test post,
+      Claude Code:</p>
+    <ol>
+      <li>reads Buffer's "hosting media" page in full (upload from a link);</li>
+      <li>changes the sender to upload the approved file first, then post with its ID;</li>
+      <li>tests it with stand-ins (no real call), then shows you.</li>
+    </ol>
+    <div class="note"><span class="unc">Unconfirmed until then:</span> the exact upload step, and whether Buffer posts a
+      <b>reel</b> to Instagram straight from the API (the docs list "reel" as a post type, but have no worked reel example).</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">Claude Code · with you</span>
+    <h2>8. The one test post (a draft, never published)</h2>
+    <ol>
+      <li>With you watching, Claude Code sends ONE post to @thebossapp <b>as a draft</b> (Buffer's
+        <code>saveToDraft</code>). A draft is never published: Buffer's docs say it waits until someone schedules it.</li>
+      <li>You open Buffer and check the draft: the picture, the caption, the right account.</li>
+      <li>Claude Code deletes the draft (Buffer's <code>deletePost</code>), and you see it's gone.</li>
+      <li>Only if you then say so, a first real post. The Factory sends real posts only after you turn
+        <code>MARKETING_BUFFER</code> on yourself, and only posts you approved on screen.</li>
+    </ol>
+    <div class="ok">Nothing goes to Instagram in this step. If anything looks wrong, stop: the switch stays OFF.</div>
+  </section>
+
+  <section class="card" data-step>
+    <span class="who">Reference</span>
+    <h2>What's confirmed, and what isn't yet</h2>
+    <p><b>Confirmed in Buffer's developer docs (read Dec 15):</b></p>
+    <ul>
+      <li>One address, <code>https://api.buffer.com</code>, with the key sent as "Bearer". Personal keys come from Settings → API.</li>
+      <li>Finding the organization and channel IDs (step 6).</li>
+      <li>Making a post: <code>createPost</code>, with "post now", "add to queue", "next" or "at a set time". Instagram
+        type post / reel / story, "share to feed".</li>
+      <li>Drafts (<code>saveToDraft</code>) and deleting a post (<code>deletePost</code>).</li>
+      <li>Limits on Free: 150 requests per 15 minutes, 600 a day. Videos up to 1 GB, pictures up to 10 MB.</li>
+    </ul>
+    <p class="unc">Not confirmed yet:</p>
+    <ul>
+      <li>Attaching media: the docs attach by an <b>uploaded file's ID</b>. The Factory's sender uses a link and must be
+        changed (step 7).</li>
+      <li>Reels published straight from the API to Instagram (no worked example in the docs).</li>
+      <li>Whether Instagram needs a linked Facebook Page in Buffer (not in the API docs).</li>
+      <li>Instagram's own limits on video length and shape (the docs say each network checks its own when the post is made).</li>
+      <li>The exact Buffer menu names in steps 1 and 3.</li>
+    </ul>
+    <label class="tick"><input type="checkbox" id="fin"> I've read this. Buffer is connected, or I'll come back to it.</label>
+  </section>
+</main>
+<div class="bar"><div><button class="b back" id="back">Back</button><button class="b next" id="next">Next</button></div></div>
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll("[data-step]")),dots=document.getElementById("dots"),
+      key="factory.connectBuffer.step",i=0,done={};
+  try{i=Math.min(cards.length-1,Math.max(0,+localStorage.getItem(key)||0));done=JSON.parse(localStorage.getItem(key+".done")||"{}")}catch(e){}
+  cards.forEach(function(c,n){var d=document.createElement("button");d.className="dot";d.textContent=n+1;
+    d.setAttribute("aria-label","Step "+(n+1));d.onclick=function(){show(n)};dots.appendChild(d)});
+  function show(n){i=n;cards.forEach(function(c,k){c.classList.toggle("on",k===n)});
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k===n);d.classList.toggle("done",!!done[k]&&k!==n)});
+    document.getElementById("back").disabled=n===0;
+    document.getElementById("next").textContent=n===cards.length-1?"Done":"Next";
+    try{localStorage.setItem(key,n)}catch(e){}window.scrollTo(0,0)}
+  document.getElementById("back").onclick=function(){if(i>0)show(i-1)};
+  document.getElementById("next").onclick=function(){done[i]=1;try{localStorage.setItem(key+".done",JSON.stringify(done))}catch(e){}
+    if(i<cards.length-1)show(i+1);else show(i)};
+  show(i);
+})();
+</script>
+</body>
+</html>

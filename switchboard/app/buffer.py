@@ -11,6 +11,11 @@ Buffer's API (developers.buffer.com, read Dec 13): ONE GraphQL endpoint https://
 answer = PostActionSuccess { post { id } } or MutationError { message }. NOT CONFIRMED from a verbatim example: the asset
 shape ({image: {url}} / {video: {url}}) and the Instagram metadata wrapper ({instagram: {type, shouldShareToFeed}}).
 Check both against the reference when Dee connects Buffer.
+Dec 15 (docs re-read, overnight Stage D): Buffer's examples attach media by an UPLOADED asset's id
+({image: {id}} / {video: {id, metadata: {thumbnailOffset}}}), not by a url. So the asset part below is expected to be
+refused: before the first real post, upload the approved file (hosting-media guide) and post with its id. Instagram
+metadata {instagram: {type: post|reel|story, shouldShareToFeed}} IS confirmed. Drafts: saveToDraft: true. See
+CONNECT_BUFFER_CHECKLIST.html step 7. MARKETING_BUFFER stays OFF until then.
 Variables (names only): BUFFER_ACCESS_TOKEN, BUFFER_CHANNEL_ID (the @thebossapp channel)."""
 import hashlib
 import hmac
