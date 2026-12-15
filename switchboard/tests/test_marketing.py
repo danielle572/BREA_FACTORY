@@ -217,7 +217,7 @@ def test_changed_video_cant_be_approved_or_served(signed_in, db, week, fake_vide
     (fake_videos / "V1.mp4").write_bytes(b"re-cut")             # someone changed the file
     with db.connection() as c:
         tick_all(c)
-        with pytest.raises(Refused, match="changed or isn't on this machine"):
+        with pytest.raises(Refused, match="has changed since it was pinned"):
             show_and_approve(c, posts[0]["id"])
     assert signed_in.get("/api/marketing/media/" + VIDEOS["V1"]["sha256"]).status_code == 404
 

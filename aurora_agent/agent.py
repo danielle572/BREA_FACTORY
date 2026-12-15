@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # -I leaves this fold
 import avatar           # noqa: E402
 import board            # noqa: E402
 import collect          # noqa: E402
+import media_upload     # noqa: E402
 import projects         # noqa: E402
 import rooms            # noqa: E402
 from bench_runner import BenchRunner   # noqa: E402
@@ -54,6 +55,7 @@ DEFAULTS = {
     "bench_timeout_s": 3600,
     "lanes": {"FACTORY_SCRAP": {"folder": "FACTORY_SCRAP", "unlocked": True}},
     "file_roots": ["FACTORY_SCRAP", "EMPIRE_COMMAND"],
+    "media_roots": list(media_upload.DEFAULT_ROOTS),   # Stage B: the only folders whole pinned videos may leave from
 }
 log = logging.getLogger("aurora_agent")
 
@@ -118,6 +120,7 @@ class Agent:
         self.runner = BenchRunner(self.cfg, self.emit)
         self.switches: dict = {}
         self.board_due = 0.0                            # STATUS_BOARD: read the lanes every 15 min, or on Refresh
+        self.media_task = None                          # Stage B: one whole pinned video upload at a time
 
     async def emit(self, frame: dict) -> None:
         if not await self.send(frame) and frame.get("t") == "bench":
@@ -246,6 +249,9 @@ class Agent:
         if t == "switches":
             self.switches = {k: bool(v) for k, v in (f.get("switches") or {}).items()}
             self.save_switches(f.get("switches") or {})
+        elif t == "media_want":                   # Stage B: a whole pinned video, only if its fingerprint still matches
+            if self.media_task is None or self.media_task.done():
+                self.media_task = asyncio.create_task(media_upload.send(self, f))
         elif t == "board_refresh":
             self.board_due = 0.0
         elif t == "bench_start":

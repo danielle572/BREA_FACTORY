@@ -33,6 +33,7 @@ time to go live. Each line says what it's for and how to make it.
 | `DEE_ALERT_PHONE` / `DEE_ALERT_EMAIL` | Where fallback alerts go (switch FALLBACK_ALERTS) | Dee |
 | `BUFFER_ACCESS_TOKEN` | Posts approved posts to @thebossapp through Buffer (switch MARKETING_BUFFER) | Buffer settings → API key (Dee, when she connects Buffer) |
 | `BUFFER_CHANNEL_ID` | Which Buffer channel: the @thebossapp Instagram | Buffer (Dee; Claude Code can look it up once the key is in) |
+| `MEDIA_DIR` | Where whole pinned Brea videos uploaded by the Aurora agent are kept (Stage B, Dec 15). Not a secret. | `/data/media` on the Railway volume mounted at `/data` (Claude Code, Dec 15) |
 | `DOOR_ANSWER_URL_BREA3` / `_BOSS_REBUILD` / `_BREA_EXECUTIVE` | Where Dee's answers go back to each lane (signed, retried) | That lane's address, from its plug-in (not a secret; Claude Code sets it) |
 | `ENVIRONMENT` | `production` on Railway (secure cookies) | Type `production` |
 | `PUBLIC_URL` | The switchboard's own address (for links in alerts) | e.g. `https://factory.<domain>` |

@@ -7,7 +7,8 @@
   dates are set so planned features are done by then; Dee unticks a line if a feature slips. Dee expects the morning
   briefing, contractors and equipment rental at launch (Jan 1), so they are launch lines here even though MASTER_LIST
   still says After launch (note for the BOSS_REBUILD lane in EMPIRE_COMMAND\\handoffs, Dec 5).
-- VIDEOS: finished Brea videos used WHOLE, read where they live (never copied, moved, trimmed or edited), each pinned by
+- VIDEOS: finished Brea videos used WHOLE, read where they live (never moved, trimmed or edited; Dec 15 Stage B: the online
+  Factory keeps an exact whole copy on its media volume, uploaded by the Aurora agent and checked), each pinned by
   its SHA-256 so the wing can tell if a file ever changed.
 - WEEK: the fixed Tuesday batch (no live AI: $0, and it can't misbehave in a demo). ALT = the ready-made second version
   a "Send changes" produces in the demo.

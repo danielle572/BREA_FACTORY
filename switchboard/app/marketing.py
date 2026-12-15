@@ -99,14 +99,18 @@ def _media(kind: str, ref: str) -> dict:
             "label": "PLACEHOLDER — real Brea clip coming" if kind == "placeholder" else ref}
 
 
-def media_problems(media: list) -> list:
+def media_problems(media: list, conn=None) -> list:
+    """Stage B (Dec 15): a pinned video counts if the Aurora's original OR the Factory's uploaded copy matches its pin."""
+    from app import media_store
     out = []
     for m in media:
         if m["kind"] == "placeholder":
             out.append("This is a placeholder (real Brea clip coming), so it can't be approved. Skip it or send it back.")
+        elif m["kind"] == "video":
+            if not media_store.find(m):
+                out.append(media_store.problem(conn, m) + " This version can't be approved or sent until it is.")
         elif file_sha256(m["path"]) != m["sha256"]:
-            out.append(("The video " if m["kind"] == "video" else "The picture ") +
-                       "has changed or isn't on this machine, so this version can't be approved.")
+            out.append("The picture has changed or isn't on this machine, so this version can't be approved.")
     return out
 
 
@@ -114,11 +118,14 @@ def media_path(conn, sha: str) -> str | None:
     """Only files a saved version points to can be served, and only while they still match their SHA-256."""
     if not re.fullmatch(r"[0-9a-f]{64}", sha or ""):
         return None
-    row = conn.execute("SELECT m->>'path' AS path FROM mkt_versions, jsonb_array_elements(media) m"
+    from app import media_store
+    row = conn.execute("SELECT m->>'path' AS path, m->>'kind' AS kind FROM mkt_versions, jsonb_array_elements(media) m"
                        " WHERE m->>'sha256' = %s LIMIT 1", (sha,)).fetchone()
-    if not row or file_sha256(row["path"]) != sha:
+    if not row:
         return None
-    return row["path"]
+    if row["kind"] == "video":
+        return media_store.find({"sha256": sha, "path": row["path"]})
+    return row["path"] if file_sha256(row["path"]) == sha else None
 
 
 def public_media(media: list) -> list:
@@ -267,7 +274,7 @@ def decide(conn, post_id: int, version: int, fp: str, decision: str, who: str, c
     if decision == "approve":
         if not conn.execute("SELECT 1 FROM mkt_shown WHERE post_id = %s AND version = %s", (post_id, version)).fetchone():
             raise Refused(409, "Look at this post first (it hasn't been shown yet).")
-        problems = media_problems(v["media"]) + check(conn, v["caption"], v["hashtags"], v["claims"],
+        problems = media_problems(v["media"], conn) + check(conn, v["caption"], v["hashtags"], v["claims"],
                                                       p["brand"])["approve"]
         if fingerprint(v["post_type"], v["caption"], v["hashtags"], v["media"]) != v["fingerprint"]:
             problems.append("The fingerprint doesn't match the files.")
@@ -365,7 +372,7 @@ def overview(conn, brand: str = "the_boss") -> dict:
         shown = bool(conn.execute("SELECT 1 FROM mkt_shown WHERE post_id = %s AND version = %s",
                                   (p["id"], p["current_version"])).fetchone())
         found = check(conn, v["caption"], v["hashtags"], v["claims"], brand)
-        blockers = media_problems(v["media"]) + found["approve"]
+        blockers = media_problems(v["media"], conn) + found["approve"]
         last = conn.execute("SELECT decision, note, channel, at FROM mkt_decisions WHERE post_id = %s ORDER BY id DESC"
                             " LIMIT 1", (p["id"],)).fetchone()
         posts.append({"id": p["id"], "slot": p["slot"], "theme": p["theme"], "status": p["status"],

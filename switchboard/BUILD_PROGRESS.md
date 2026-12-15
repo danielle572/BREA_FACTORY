@@ -209,9 +209,10 @@ On "continue": read this file, then pick up at the first unchecked part.
 
 ## OVERNIGHT BUILD (Dee, Dec 15). On "continue": resume at the first unchecked stage.
 Rule: NEVER change a switch's state (Dee has turned some on). New switches born OFF. Deploys + one agent restart pre-approved.
-Switch states BEFORE (agent's switches_seen.json, 2026-12-15 02:11): ON = ARCHITECT, BREA_VOICE, DESIGN_ROOM; the other 20 OFF.
+Switch states BEFORE (agent's switches_seen.json, read right before the first deploy, 2026-12-15 02:2x): ON = ARCHITECT, BREA_VOICE, DESIGN_ROOM, MARKETING, REVIEW; the other 18 OFF.
+- Stage A deployed 02:23: health 200, sign-in 401 "That's not it." for a wrong password, /support/ 200; switches AFTER identical.
 - [x] Stage A — Brea says when something is off / not connected yet (Dec 15)
-- [ ] Stage B — video posts from the online Factory (media volume, agent uploads pinned whole files by SHA-256)
+- [x] Stage B — video posts from the online Factory (media volume, agent uploads pinned whole files by SHA-256) (Dec 15)
 - [ ] Stage C — checklist drafts for the 5 lanes without one + one Review room item
 - [ ] Stage D — CONNECT_BUFFER_CHECKLIST.html
 - [ ] FINAL — STATUS.md, DECISION_LOG, FACTORY_CONTINUE_HERE.md, report
@@ -227,3 +228,20 @@ Switch states BEFORE (agent's switches_seen.json, 2026-12-15 02:11): ON = ARCHIT
   from it isn't an all-clear."). Test: a fake "Nothing to report from the watchdog" with WATCHDOG off → "switched off".
 - Persona: one new Honesty line. Support chat untouched (it never reads this summary).
 - Tests: switchboard 229, agent 67.
+
+### Stage B log (Dec 15)
+- EXPECTED_ARTIFACT: app/media_store.py + aurora_agent/media_upload.py + migration 0010_media.sql + Railway volume
+  "switchboard-volume" at /data (MEDIA_DIR=/data/media, not a secret). VERIFIED by tests/test_overnight_b_media.py (6)
+  and aurora_agent/tests/test_media_upload.py (3).
+- The Factory asks the agent (frame media_want) for each PINNED video a saved post version uses and can't find yet;
+  only while MARKETING is on (Dee's switch) and a media volume is set; one at a time; again after 10 min without an
+  answer, after 1 hour if refused. DESIGN-SILENT CHOICE: no new switch; it is part of MARKETING.
+- The agent sends a file only if: MARKETING on; inside its allowed video folders (media_roots, default
+  C:\BREA_UNREAL\expr_test); .mp4/.mov/.m4v; and its SHA-256 is exactly the pin. Whole file, 1 MB pieces, never
+  changed. Otherwise it answers refused (changed / missing / not_allowed / too_big) and logs one line.
+- The Factory writes pieces in order to a .part file and keeps it ONLY if the whole file's SHA-256 and size match;
+  anything else is deleted. Never asked = never accepted. A dropped link throws the half file away.
+- Preview plays from the volume (/api/marketing/media/<sha>, Range requests answer 206). Approve and Buffer
+  (MARKETING_BUFFER still OFF) use the same check; a copy that stops matching = HELD with the reason, never sent.
+- Old wording kept for a file changed on the same machine ("has changed since it was pinned").
+- Tests: switchboard 235, agent 70.

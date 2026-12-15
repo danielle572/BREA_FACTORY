@@ -68,7 +68,7 @@ def _hold(conn, q, why: str, state: str = "held") -> dict:
 def checks_before_posting(conn, q, v, today) -> list[str]:
     """Checked again right before posting: the media, the live list, and (Brea's posts) today's launch wording."""
     from app import marketing_brea
-    bad = marketing.media_problems(v["media"]) + marketing.check(conn, v["caption"], v["hashtags"], v["claims"])["approve"]
+    bad = marketing.media_problems(v["media"], conn) + marketing.check(conn, v["caption"], v["hashtags"], v["claims"])["approve"]
     if v["created_by"] == "brea":
         bad += marketing_brea.wording_problems(v["caption"], today, marketing_brea.offer_on(conn))
     return bad

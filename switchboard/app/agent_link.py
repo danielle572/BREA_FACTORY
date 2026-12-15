@@ -2,8 +2,9 @@
 checks only the key's SHA-256 (AGENT_KEY_SHA256; unset = every agent refused). One agent at a time: a newer one
 replaces the older (4409). 15 s with no status = offline. Message contents and the key are never logged.
 
-Agent -> switchboard: hello, status, bench (job events), files_reply, launch_result
-Switchboard -> agent: switches, bench_start, bench_control, files_list, file_get, launch"""
+Agent -> switchboard: hello, status, bench (job events), files_reply, launch_result, media_chunk / media_done /
+  media_refused (Stage B: whole pinned videos, see media_store.py)
+Switchboard -> agent: switches, bench_start, bench_control, files_list, file_get, launch, media_want"""
 import asyncio
 import json
 import logging
@@ -14,7 +15,7 @@ from psycopg.types.json import Jsonb
 from starlette.concurrency import run_in_threadpool
 from starlette.websockets import WebSocket
 
-from app import activity, alerts, areas, benches, denylist, launchers, signing, switches
+from app import activity, alerts, areas, benches, denylist, launchers, media_store, signing, switches
 
 log = logging.getLogger("switchboard.agent")
 OFFLINE_AFTER = 15.0
@@ -32,6 +33,7 @@ class AgentLink:
         self.ever_online = False            # for the URGENT "agent down" alert
         self.down_since = None
         self.down_alerted = False
+        self.media = media_store.Intake()   # Stage B: one whole pinned video at a time
 
     def online(self) -> bool:
         return self.ws is not None and time.monotonic() - self.last_status < OFFLINE_AFTER
@@ -47,6 +49,7 @@ class AgentLink:
     def detach(self, ws: WebSocket):
         if self.ws is ws:
             self.ws = None
+            self.media._drop()             # a half-sent video is thrown away; asked again later
             for f in self.waiting.values():
                 if not f.done():
                     f.set_exception(ConnectionError("agent offline"))
@@ -139,6 +142,7 @@ async def handle(app, ws: WebSocket) -> None:
                 await run_in_threadpool(_store_status, db, frame.get("data") or {})
                 await link.send(await switch_frame(app))
                 await pump(app)
+                await ask_media(app)
             elif t == "bench":
                 freed = await run_in_threadpool(_bench_event, db, frame)
                 if freed:
@@ -153,12 +157,33 @@ async def handle(app, ws: WebSocket) -> None:
                 await run_in_threadpool(_launch_result, db, frame)
             elif t == "board":
                 await run_in_threadpool(_store_board, db, frame.get("data") or {})
+            elif t in ("media_chunk", "media_done", "media_refused"):
+                await run_in_threadpool(_media, db, link.media, t, frame)
     except Exception:
         pass                                     # a dropped link is normal (Aurora asleep, redeploy)
     finally:
         link.detach(ws)
         if link.ws is None:
             await run_in_threadpool(_log, db, "agent.disconnected", {})
+
+
+async def ask_media(app) -> None:
+    """Ask the agent for the next pinned video a saved post needs (MARKETING on + a media volume; one at a time)."""
+    link: AgentLink = app.state.agent
+    if link.media.busy or not link.online():
+        return
+
+    def work():
+        with app.state.db.connection() as conn:
+            return media_store.next_ask(conn)
+    frame = await run_in_threadpool(work)
+    if frame:
+        await link.send(frame)
+
+
+def _media(db, intake, t, frame):
+    with db.connection() as conn:
+        return {"media_chunk": intake.chunk, "media_done": intake.done, "media_refused": intake.refused}[t](conn, frame)
 
 
 def _log(db, kind, detail):
