@@ -286,3 +286,14 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
 - Unconfirmed, marked on the page: the upload step's exact shape, reels straight from the API, a linked Facebook Page,
   Instagram's own video limits, Buffer's menu names.
 - Tests unchanged: switchboard 238, agent 72.
+
+## After the overnight build (Dec 15–16)
+- [x] Agent restarted Dec 15 19:35 (Dee: "safe to restart"); Review room item "5 checklist drafts to review" created on
+  Railway (pending); switches unchanged. Agent log: V1 and V4 uploaded whole to the media volume Dec 15 10:00.
+- [ ] **LATER STEP: re-pin the marketing videos to Brea's new look.** Dee (Dec 15): every Brea video is re-rendered with
+  her current look by the avatar lane (`EMPIRE_COMMAND\handoffs\NOTE_FOR_AVATAR_FROM_MASTER_NEW_LOOK_2026-12-15.md`).
+  When the avatar lane's note says the new takes of V1 (Meet Brea social, 76.4 s, tall 1080x1920, sound) and V4 (idle
+  loop, 45.3 s, tall, no sound) have landed: update `app/marketing_content.py` VIDEOS (path, sha256, bytes, w, h,
+  seconds) to the new files, add the new folder to the agent's `media_roots` if it is outside `C:\BREA_UNREAL\expr_test`,
+  run the tests, deploy, and let the agent upload the new copies (fingerprint-checked). Old pins stop matching, so posts
+  using them are held until re-pinned. Not started.
