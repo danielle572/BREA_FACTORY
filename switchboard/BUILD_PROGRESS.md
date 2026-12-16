@@ -295,5 +295,5 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
   When the avatar lane's note says the new takes of V1 (Meet Brea social, 76.4 s, tall 1080x1920, sound) and V4 (idle
   loop, 45.3 s, tall, no sound) have landed: update `app/marketing_content.py` VIDEOS (path, sha256, bytes, w, h,
   seconds) to the new files, add the new folder to the agent's `media_roots` if it is outside `C:\BREA_UNREAL\expr_test`,
-  run the tests, deploy, and let the agent upload the new copies (fingerprint-checked). Old pins stop matching, so posts
-  using them are held until re-pinned. Not started.
+  run the tests, deploy, and let the agent upload the new copies (fingerprint-checked). Until then, posts use the old-look files
+  (their pins still match). Not started.
