@@ -56,9 +56,11 @@ TOOLS = [
                                                                                 "maximum": 60}}}},
     {"name": "read_file", "description": "Read ONE named text file (a spec, the decision log, a handoff, a checklist) "
      "from a lane folder, read-only, through the file room. Never .env, keys or secrets (refused). Use lane "
-     "'EMPIRE_COMMAND' for the empire's shared files.", "input_schema": {
+     "'EMPIRE_COMMAND' for the empire's shared files, 'BREA_FACTORY' for the Factory's own build notes. Add find= "
+     "to get only the parts about one topic (cheaper for big files like STATUS.md).", "input_schema": {
          "type": "object", "required": ["lane", "path"],
-         "properties": {"lane": {"type": "string"}, "path": {"type": "string", "description": "e.g. decisions/DECISION_LOG.md"}}}},
+         "properties": {"lane": {"type": "string"}, "path": {"type": "string", "description": "e.g. decisions/DECISION_LOG.md"},
+                        "find": {"type": "string", "description": "only the parts mentioning this word, e.g. Buffer"}}}},
     {"name": "search_ideas", "description": "Search Danny's idea pad (newest first). Read-only.",
      "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}}},
     {"name": "send_to_review_room", "description": "Your ONLY way to make something: put a draft or proposal in the "
@@ -131,6 +133,23 @@ def _block(b) -> dict:
     return {"type": "text", "text": getattr(b, "text", "")}
 
 
+def _find(text: str, word: str, around: int = 6, cap: int = 12_000) -> str:
+    """Only the parts of a file that mention a word (with a few lines around each), in order."""
+    lines, keep = text.splitlines(), set()
+    for i, l in enumerate(lines):
+        if word.lower() in l.lower():
+            keep.update(range(max(0, i - around), min(len(lines), i + around + 1)))
+    if not keep:
+        return f"Nothing in this file mentions '{word}'."
+    out, last = [], -2
+    for i in sorted(keep):
+        if i != last + 1:
+            out.append("…")
+        out.append(lines[i])
+        last = i
+    return "\n".join(out)[:cap]
+
+
 def _gap(conn, what: str, why: str) -> str:
     """Couldn't read it: plain words for her, and (BREA_SEES_ALL on) a line on Brea's gaps list for Dee."""
     from app import brea_sight
@@ -139,14 +158,14 @@ def _gap(conn, what: str, why: str) -> str:
     return f"CAN'T SEE: {what}. Why: {why}. Tell Danny exactly that; don't guess."
 
 
-def run_tool(conn, name: str, args: dict, actor: str, read_file=None) -> tuple[str, int | None]:
+def run_tool(conn, name: str, args: dict, actor: str, read_file=None, io: dict | None = None) -> tuple[str, int | None]:
     """(result text for her, review item id if one was made). Everything except send_to_review_room is read-only."""
     args = args if isinstance(args, dict) else {}
     if hardrule.is_forbidden(args)[0]:
         return "Refused: that names a key, password, credential or .env file. Never touched.", None
     from app import brea_sight
     if name in brea_sight.NAMES:                            # Dec 17: read what Dee sees (BREA_SEES_ALL), read-only
-        return brea_sight.run(conn, name, args), None
+        return brea_sight.run(conn, name, args, io), None
     if name == "read_activity":
         try:
             n = max(1, min(int(args.get("limit") or 20), 60))
@@ -170,6 +189,9 @@ def run_tool(conn, name: str, args: dict, actor: str, read_file=None) -> tuple[s
         except Exception as e:
             why = str(getattr(e, "detail", None) or getattr(e, "message", None) or type(e).__name__)
             return _gap(conn, f"the file {where}", why), None
+        find = str(args.get("find") or "").strip()
+        if find:                                            # one topic only: keeps a big file (e.g. STATUS.md) cheap
+            text = _find(text, find)
         return text[:FILE_CHARS] + ("\n…(cut here)" if len(text) > FILE_CHARS else ""), None
     if name == "send_to_review_room":
         title = str(args.get("title") or "").strip()[:200] or "A draft from Brea"
@@ -182,7 +204,7 @@ def run_tool(conn, name: str, args: dict, actor: str, read_file=None) -> tuple[s
 
 
 def chat(conn, cfg, message: str, history, actor: str, caller=None, deep: bool = False, read_file=None,
-         voice: bool = False, item: int | None = None) -> dict:
+         voice: bool = False, item: int | None = None, screen: dict | None = None, io: dict | None = None) -> dict:
     if not switches.is_on(conn, "ARCHITECT"):
         return {"off": True, "reply": OFF_REPLY, "offers": ["approvals", "summary"]}
     message = (message or "").strip()
@@ -214,12 +236,18 @@ def chat(conn, cfg, message: str, history, actor: str, caller=None, deep: bool =
     from app import brea_sight
     sees = brea_sight.on(conn)
     if sees:
-        rules += "\n\n" + brea_sight.RULES
+        from app import brea_knows
+        k = brea_knows.current(conn)
+        rules += "\n\n" + brea_sight.RULES + "\n\n" + (k["text"] if k else
+                                                         "WHAT YOU ALREADY KNOW: not built yet; look things up.")
     system = [{"type": "text", "text": rules, "cache_control": {"type": "ephemeral"}},
               {"type": "text", "text": "**The short summary (the Factory's records right now; facts you may use)**\n" + facts}]
     if sees and item:                                       # "Ask Brea about this" on a Review room item
         system.append({"type": "text", "text": "**Danny opened you from this Review room item (read_review_item with "
                        "part=N for one part in full):**\n" + brea_sight.review_item(conn, item)})
+    if sees and screen:                                     # which screen (and panel) Danny has open right now
+        system.append({"type": "text", "text": brea_sight.screen_context(conn, screen)})
+    io = {**(io or {}), "cfg": cfg, "caller": caller}
     tools = TOOLS + brea_sight.tools(conn)
     call = caller or _call
     cost, made, resp = 0.0, [], None
@@ -233,7 +261,7 @@ def chat(conn, cfg, message: str, history, actor: str, caller=None, deep: bool =
         for b in resp.content:
             if getattr(b, "type", "") != "tool_use":
                 continue
-            out, aid = run_tool(conn, b.name, b.input, actor, read_file)
+            out, aid = run_tool(conn, b.name, b.input, actor, read_file, io)
             if aid:
                 made.append(aid)
             activity.log(conn, "brea", "brea.sent_to_review" if aid else "brea.looked", "brea", tool=b.name)

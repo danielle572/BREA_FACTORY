@@ -327,3 +327,26 @@ activity log line.
   `brea_gaps`, `/api/brea/gaps`, a button in Brea's panel). File-room failures go on it too.
 - [x] **built** · Never for customers: support_chat.py keeps its own tools and persona (tested).
 - Tests: switchboard 253 (stand-ins only), agent 72 (unchanged).
+
+## Brea knows everything (Dee, Dec 17) · all behind BREA_SEES_ALL (no new switch)
+- [x] **built** · `app/brea_explain.py`: plain English for EVERY switch (what turning it on does, what it needs first,
+  safe now? from the real records, setting NAMES only) and every kind of Review room item (what it is, why it needs
+  Dee, what Approve / Not now / Reject change). Shown on the Review room item ("In plain English"), in the "Turn X on?"
+  dialog, and to Brea (explain_switch, read_review_room / read_review_item).
+- [x] **built** · `app/brea_knows.py`: "what Brea already knows", built by code ($0, at most 9,000 characters) from the
+  status board, Review room, switches and, through the file room, EMPIRE_MAP.md, MASTER_CHAT_CATCHUP.md, the decision
+  log and FACTORY_CONTINUE_HERE.md (files it can't read are named, never guessed). Loaded (cached) at the start of every
+  chat. Rebuilt when missing, over 6 hours old, nightly after 3 AM Toronto, within an hour of a new board reading,
+  5 minutes after a new Review room item, or on "Rebuild it now" (Brea's panel, "What Brea knows"). Migration 0013.
+- [x] **built** · New read tools: read_overnight, list_files (file room), read_file find= (one topic of a big file),
+  describe_design (a saved text description per design room picture, made once per fingerprint, inside the cap).
+  Status board reading now includes recent commits and lane chats.
+- [x] **built** · Brea knows the screen and panel Dee has open; "Ask Brea" button in the top bar on every screen
+  (ARCHITECT on) plus "Ask Brea about this" on every Review room item.
+- [x] **built** · Every message to Brea 3 carries `explain` (what / why / choices) while BREA_SEES_ALL is on.
+- [x] **built** · Signed read-only door for Brea 3: `POST /brea/v1/item` (BREA3_TO_FACTORY_SECRET; needs ALERTS_TO_BREA
+  + BREA_SEES_ALL), one Review room item in full.
+- [x] **built** · Brea 3 side on a Factory branch, NOT merged: brea3 `factory/explain-item-2026-12-17` (`6fffb25`),
+  tool `factory_item`; 13 Brea 3 tests pass. Merge = a Review room item for Dee's tap; then the Brea 3 lane merges and
+  copies FACTORY_DECISION_SECRET Railway-to-Railway.
+- Tests: switchboard 266 (stand-ins only, Dee's 5 questions included), agent 72 (unchanged).

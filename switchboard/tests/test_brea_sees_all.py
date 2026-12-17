@@ -11,7 +11,7 @@ from app import approvals, brea, brea_sight, checklist_review, support_chat, swi
 from tests.conftest import make_cfg, turn_on
 from tests.test_overnight_c_checklists import FIVE
 
-HDR = {"X-Requested-With": "switchboard"}
+HDR = {"X-Switchboard": "1"}
 
 
 def draft_text(lane, extra=""):

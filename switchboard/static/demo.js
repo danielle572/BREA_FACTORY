@@ -131,6 +131,8 @@ window.DEMO_API=function(method,path,body){
   if(p==="/api/ideas"){need("STATUS_BOARD");var iq=(q.get("q")||"").toLowerCase();return D.ideas.filter(function(i){return !iq||i.text.toLowerCase().indexOf(iq)>=0}).slice().reverse()}
   if(p==="/api/brea/spend")return {brain_on:on("ARCHITECT"),voice_on:false,cap_usd:40,support_reserve_usd:10,talk_limit_usd:30,spent_usd:0,by_kind:{},everyday_model:"claude-sonnet-5-5",deep_model:"claude-opus-5-5"};
   if(p==="/api/brea/gaps")return {on:on("BREA_SEES_ALL"),gaps:[]};
+  if(p==="/api/brea/knows")return {on:on("BREA_SEES_ALL"),knows:null};
+  if(p.indexOf("/api/switches/")===0&&p.slice(-8)==="/explain")return {on:on("BREA_SEES_ALL"),text:""};
   if(p==="/api/support/businesses"){need("SUPPORT");return D.businesses}
   if(p==="/api/support/cases"){need("SUPPORT");return D.cases[q.get("business")]||[]}
   if(p==="/api/support/playbook")return D.playbook;

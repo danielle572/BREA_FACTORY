@@ -288,7 +288,7 @@ function load(k){
  var p=(r.load&&(!r.sw||on(r.sw)))?r.load():Promise.resolve(null);
  return p.then(function(d){S.cache[k]=d;paint(k)}).catch(function(e){if(e&&e.status===401&&MODE==="live")return signIn();if(!(e&&e.status===409))toast(e.message||"Couldn't load");paint(k)});
 }
-function refreshState(){return GET("/api/state").then(function(s){S.state=s;renderTabs()}).catch(function(e){if(e&&e.status===401&&MODE==="live")signIn();else if(MODE==="live")toast("The switchboard isn't answering.")})}
+function refreshState(){return GET("/api/state").then(function(s){S.state=s;renderTabs();var ab=$("#askBreaBtn");if(ab)ab.hidden=!on("ARCHITECT")}).catch(function(e){if(e&&e.status===401&&MODE==="live")signIn();else if(MODE==="live")toast("The switchboard isn't answering.")})}
 
 /* ---------- sizing + panning (from switchboard_painted) ---------- */
 function size(){
@@ -397,7 +397,8 @@ function showSwitches(){var sw=(S.state&&S.state.switches)||{};
  sheet('<div class="kicker">'+(MODE==="demo"?"DEMO · pretend switches":"LIVE · every switch starts OFF")+'</div><h2 id="shT">Switches</h2>'+Object.keys(SW_NOTE).map(function(k){var o=sw[k]&&sw[k].on;
   return '<div class="row2"><div class="l"><b>'+k+'</b><span>'+esc(SW_NOTE[k])+'</span></div><button class="sw" role="switch" aria-checked="'+!!o+'" aria-label="'+k+'" data-act="toggle" data-arg="'+k+'"></button></div>'}).join(""))}
 function askToggle(k){var o=on(k);
- if(MODE==="live"&&!o){sheet('<div class="kicker">LIVE</div><h2 id="shT">Turn '+esc(k)+' on?</h2><p>'+esc(SW_NOTE[k]||"")+'.</p><div class="btns"><button class="btn gold" data-act="flip" data-arg="'+k+':1">Turn on</button><button class="btn line" data-act="switches">Not now</button></div>');return}
+ if(MODE==="live"&&!o){sheet('<div class="kicker">LIVE</div><h2 id="shT">Turn '+esc(k)+' on?</h2><p>'+esc(SW_NOTE[k]||"")+'.</p><p class="fine" id="swWhy"></p><div class="btns"><button class="btn gold" data-act="flip" data-arg="'+k+':1">Turn on</button><button class="btn line" data-act="switches">Not now</button></div>');
+  if(on("BREA_SEES_ALL"))GET("/api/switches/"+k+"/explain").then(function(r){var p=$("#swWhy");if(p&&r.text)p.textContent=r.text}).catch(function(){});return}
  flip(k,!o)}
 ["studio","liveList","mktDraft","mktInfo"].forEach(function(k){ACT[k]=function(a,b){if(window.MKT)window.MKT[k](a,b)}});
 ACT.flip=function(a){var p=a.split(":");flip(p[0],p[1]==="1")};
@@ -428,6 +429,7 @@ function showApproval(id){inbox().then(function(d){S.cache.review=d;var items=d.
  var draft=a.details&&a.details.draft,drafts=(a.details&&a.details.drafts)||[],rest=Object.assign({},a.details||{});delete rest.draft;delete rest.drafts;delete rest.fingerprint;
  sheet('<div class="kicker">Review room · item '+a.id+' · '+esc(a.kind)+(a.changes_code?" · changes code: needs your tap":"")+(a.from_lane?" · from "+esc(a.from_lane):"")+'</div><h2 id="shT">'+esc(a.title)+'</h2><div class="voice"><b>Brea:</b> '+esc(a.summary)+'</div>'+
   (a.status==="waiting_tap"?'<p class="stamp">Brea heard “'+esc(a.confirmation_text||"yes")+'” · tap to finish</p>':'')+
+  (it.explain?'<h3>In plain English</h3><div class="out">'+esc("What it is: "+it.explain.what+"\nWhy it needs you: "+it.explain.why+"\nApprove: "+it.explain.approve+"\n"+it.explain.not_now+"\nReject: "+it.explain.reject)+'</div>':'')+
   (draft?'<h3>The draft</h3><div class="out">'+esc(draft)+'</div>':'')+
   (drafts.length?'<h3>The drafts</h3>'+drafts.map(function(d){return '<details class="drf"><summary>'+esc(d.lane||d.name)+' · '+esc(d.name)+'</summary><div class="out">'+esc(d.text)+'</div>'+(on("FILE_ROOM")?'<div class="btns"><button class="btn line small" data-act="openDraft" data-arg="'+esc(d.path)+'">Open in the file room</button></div>':'')+'</details>'}).join(''):'')+
   (a.details&&a.details.link==="/#marketing"?'<div class="btns"><button class="btn gold" data-act="go" data-arg="marketing">Open the post preview</button></div>':'')+
@@ -616,11 +618,12 @@ var BREA={log:[],busy:false};
  b.onclick=function(){showBrea()};
 })();
 function voiceReady(){return on("BREA_VOICE")&&on("ARCHITECT")&&MODE==="live"&&!!window.BREA_VOICE}
-function showBrea(full){BREA.full=!!full;
+function breaCtx(){var t=sheetOn&&$("#shT")?$("#shT").textContent:"";return {room:cur||"",name:(R[cur]&&R[cur].n)||"",panel:t==="Brea"?"":t}}
+function showBrea(full){BREA.full=!!full;if(!(sheetOn&&$("#bChat")))BREA.ctx=breaCtx();
  sheet('<div class="breahead"><span class="face small"><img src="brea/brea-still.webp" alt=""></span><div><div class="kicker">'+(full?"Dee's office":"In the factory")+'</div><h2 id="shT">Brea</h2></div><span class="pill static" id="bModel">'+(BREA.deep?"Opus · thinking deeper":"Sonnet · everyday")+'</span></div><div class="chat'+(full?" full":"")+'" id="bChat" aria-live="polite"></div>'+
   '<div class="say"><input id="bMsg" maxlength="4000" autocomplete="off" placeholder="Ask Brea" aria-label="Ask Brea"><button class="btn line mic" id="bMic" aria-label="Hold to talk to Brea" title="Hold to talk"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn gold" data-act="breaSay">Send</button></div>'+
   '<p class="fine">'+(voiceReady()?"Hold the mic and talk; let go when you're done. ":"Voice is off (BREA_VOICE). ")+'Say “think it through properly” for deeper talk. Anything I make waits in the Review room for your tap.</p>'+
-  '<div class="btns"><button class="btn line small" data-act="ideas">Idea pad</button>'+(full?'':'<button class="btn line small" data-act="breaOffice">Full page</button>')+'<button class="btn line small" data-act="breaSpend">This month\'s spend</button>'+(on("BREA_SEES_ALL")?'<button class="btn line small" data-act="breaGaps">Brea\'s gaps</button>':'')+'</div>',function(){if(window.BREA_VOICE)window.BREA_VOICE.stopAll()});
+  '<div class="btns"><button class="btn line small" data-act="ideas">Idea pad</button>'+(full?'':'<button class="btn line small" data-act="breaOffice">Full page</button>')+'<button class="btn line small" data-act="breaSpend">This month\'s spend</button>'+(on("BREA_SEES_ALL")?'<button class="btn line small" data-act="breaGaps">Brea\'s gaps</button><button class="btn line small" data-act="breaKnows">What Brea knows</button>':'')+'</div>',function(){if(window.BREA_VOICE)window.BREA_VOICE.stopAll()});
  $("#sheet").classList.toggle("wide",!!full);
  if(!BREA.log.length)BREA.log.push({role:"assistant",text:"Hey Danny. What are we working on?"});drawBrea();
  $("#bMsg").addEventListener("keydown",function(e){if(e.key==="Enter")ACT.breaSay()});
@@ -639,12 +642,18 @@ function drawBrea(){var c=$("#bChat");if(!c)return;
  c.scrollTop=c.scrollHeight}
 function breaSend(t,spoken,item){if(BREA.busy)return;var hist=BREA.log.slice(-12).map(function(m){return {role:m.role,text:m.text}});
  BREA.log.push({role:"user",text:t});BREA.busy=true;drawBrea();
- POST("/api/brea/chat",{message:t,history:hist,deep:!!BREA.deep,voice:!!spoken,item:item||null}).then(function(r){BREA.busy=false;BREA.deep=!!r.deep;
+ POST("/api/brea/chat",{message:t,history:hist,deep:!!BREA.deep,voice:!!spoken,item:item||null,screen:BREA.ctx||breaCtx()}).then(function(r){BREA.busy=false;BREA.deep=!!r.deep;
   var m={role:"assistant",text:r.reply,offers:r.offers||[],items:r.review_items||[]};BREA.log.push(m);
   if(spoken&&!r.off&&!r.capped&&voiceReady()){m.shown="";drawBrea();window.BREA_VOICE.say(r.reply,function(sofar){m.shown=sofar;drawBrea()},function(){m.shown=null;drawBrea()},function(msg){m.shown=null;drawBrea();toast(msg)})}
   else drawBrea()}).catch(function(e){BREA.busy=false;drawBrea();fail(e)})}
 ACT.breaSay=function(){var i=$("#bMsg"),t=i.value.trim();if(!t||BREA.busy)return;i.value="";breaSend(t,false)};
 ACT.breaOffice=function(){showBrea(true)};
+ACT.breaKnows=function(){GET("/api/brea/knows").then(function(r){var k=r.knows;
+ sheet('<div class="kicker">Brea · read-only</div><h2 id="shT">What Brea already knows</h2><p class="fine">Built by the Factory from its own records (no AI). She reads it at the start of every chat'+(k?' · built '+esc(when(k.built_at))+' ('+esc(k.reason)+')':'')+'.</p>'+
+  (k?'<div class="out">'+esc(k.text)+'</div>':'<div class="voice"><b>Brea:</b> Not built yet.</div>')+
+  '<div class="btns"><button class="btn gold small" data-act="breaKnowsNow">Rebuild it now</button></div>')}).catch(fail)};
+ACT.breaKnowsNow=function(){POST("/api/brea/knows/refresh",{}).then(function(){toast("Rebuilt");ACT.breaKnows()}).catch(fail)};
+ACT.askBreaHere=function(){BREA.ctx=breaCtx();showBrea()};
 ACT.breaGaps=function(){GET("/api/brea/gaps").then(function(r){
  sheet('<div class="kicker">Brea · read-only</div><h2 id="shT">Brea\'s gaps</h2><p class="fine">What you asked Brea about that she couldn\'t see, and why. She never guesses instead.</p>'+
   (r.gaps.length?r.gaps.map(function(g){return '<div class="row2"><div class="l"><b>'+esc(g.what)+'</b><span>'+esc(when(g.at)+" · "+g.why)+'</span></div></div>'}).join(""):'<div class="voice"><b>Brea:</b> No gaps so far.</div>'))}).catch(fail)};
@@ -740,6 +749,7 @@ $("#listBody").addEventListener("click",function(e){var b=e.target.closest(".it"
  if(["benchScreen","queue","shelf","case","lead","reviewJob","inboxItem","launch"].indexOf(act)>=0){closeList();go(room);load(room).then(function(){ACT[act](b.getAttribute("data-larg"))});return}
  ACT[act](b.getAttribute("data-larg"))});
 $("#switchBtn").onclick=showSwitches;
+$("#askBreaBtn").onclick=function(){ACT.askBreaHere()};
 $("#modeBtn").onclick=function(){ACT.modeSwitch()};
 function updateMode(){var m=$("#modeBtn");m.textContent=MODE==="demo"?"DEMO":"LIVE";m.classList.toggle("live",MODE==="live");}
 

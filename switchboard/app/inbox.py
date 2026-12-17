@@ -2,7 +2,7 @@
 waits for Dee is here: approvals (launchers, case steps, Brea's drafts, items from other lanes' signed doors) and
 finished bench jobs. Voice read-back (through Brea 3) still works for approvals; anything that changes code still
 needs her tap on screen. Each item has a link that opens exactly that item: /r/a<id> (approval) or /r/j<id> (job)."""
-from app import approvals, benches, switches
+from app import approvals, benches, brea_explain, switches
 
 
 def link(kind: str, item_id: int) -> str:
@@ -14,7 +14,8 @@ def items(conn) -> list[dict]:
     for a in approvals.pending(conn):
         out.append({"kind": "approval", "id": a["id"], "title": a["title"], "summary": a["summary"],
                     "from": a.get("from_lane") or a["created_by"], "changes_code": a["changes_code"],
-                    "status": a["status"], "at": a["created_at"], "link": link("approval", a["id"]), "approval": a})
+                    "status": a["status"], "at": a["created_at"], "link": link("approval", a["id"]), "approval": a,
+                    "explain": brea_explain.item(a) if switches.is_on(conn, "BREA_SEES_ALL") else None})
     if switches.is_on(conn, "BENCHES"):
         for j in benches.board(conn)["review"]:
             out.append({"kind": "job", "id": j["id"], "title": j["title"], "summary": (j.get("report") or "")[:300],

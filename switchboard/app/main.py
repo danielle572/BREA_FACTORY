@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, buffer, denylist,
+from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, brea_sight, buffer, denylist,
                  design_room, notify, support_chat, watchdog,
                  doors, ideas, inbox, intake, launchers, marketing, marketing_brea, signing, support, switches, vault, voice)
 from app.config import Config, from_env
@@ -200,6 +200,14 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
         await agent_link.pump(app)
         return out
 
+    @app.post("/brea/v1/item")
+    async def brea_item(request: Request):
+        """Brea 3 (Dee's own Brea) asks for ONE Review room item in full: signed with BREA3_TO_FACTORY_SECRET,
+        read-only, only while ALERTS_TO_BREA and BREA_SEES_ALL are on (Dee, Dec 17)."""
+        body = await request.body()
+        with conn() as c:
+            return brea_sight.item_for_brea3(c, cfg, request.headers.get("factory-door-signature"), body)
+
     # ── SUPPORT ───────────────────────────────────────────────────────────────────────────────────────────────
     @app.get("/api/support/businesses")
     def support_businesses(who: str = Depends(owner)):
@@ -362,6 +370,73 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             activity.log(c, "brea", "file.read_by_brea", f"file:{root}/{path[:200]}")
         return base64.b64decode(reply.get("data") or b"").decode("utf-8", errors="replace")
 
+    async def lane_raw(root: str, path: str, t: str) -> dict:
+        """One file-room request for Brea (FILE_ROOM on, deny list, agent online), read-only."""
+        with conn() as c:
+            switches.require(c, "FILE_ROOM")
+            folder = _root(c, root)
+        if path and denylist.denied_path(path):
+            raise HTTPException(403, "That one is never shown.")
+        try:
+            reply = await app.state.agent.request({"t": t, "folder": folder, "path": path})
+        except (ConnectionError, asyncio.TimeoutError):
+            raise HTTPException(503, "The Aurora agent is offline.")
+        if reply.get("error"):
+            raise HTTPException(400, str(reply["error"])[:200])
+        return reply
+
+    async def lane_list(root: str, path: str) -> list:
+        return agent_link.clean_listing((await lane_raw(root, path, "files_list")).get("entries"))
+
+    async def lane_bytes(root: str, path: str) -> bytes:
+        data = base64.b64decode((await lane_raw(root, path, "file_get")).get("data") or b"")
+        with conn() as c:
+            activity.log(c, "brea", "file.read_by_brea", f"file:{root}/{path[:200]}")
+        return data
+
+    async def rebuild_knowledge(reason: str) -> bool:
+        """What Brea already knows: the empire's own files through the file room, then built by code ($0)."""
+        from app import brea_knows
+        with conn() as c:
+            if not switches.is_on(c, "BREA_SEES_ALL"):
+                return False
+        files, missing = {}, []
+        for key, (root, path) in brea_knows.FILES.items():
+            try:
+                files[key] = await read_lane_file(root, path)
+            except Exception:
+                missing.append(f"{root}/{path}")
+
+        def work():
+            with conn() as c:
+                brea_knows.save(c, brea_knows.build(c, files, missing), reason, sorted(files))
+                activity.log(c, "factory", "brea.knowledge_rebuilt", "brea", reason=reason, missing=len(missing))
+        await run_in_threadpool(work)
+        return True
+    app.state.rebuild_knowledge = rebuild_knowledge
+
+    @app.get("/api/switches/{key}/explain")
+    def switch_explain(key: str, who: str = Depends(owner)):
+        """Plain English for one switch: what turning it on does, what it needs, safe now? (BREA_SEES_ALL)."""
+        from app import brea_explain
+        with conn() as c:
+            if not switches.is_on(c, "BREA_SEES_ALL"):
+                return {"on": False, "text": ""}
+            return {"on": True, "text": brea_explain.switch(c, key)}
+
+    @app.get("/api/brea/knows")
+    def brea_knows_view(who: str = Depends(owner)):
+        from app import brea_knows
+        with conn() as c:
+            return {"on": switches.is_on(c, "BREA_SEES_ALL"), "knows": brea_knows.current(c)}
+
+    @app.post("/api/brea/knows/refresh")
+    async def brea_knows_refresh(who: str = Depends(owner)):
+        with conn() as c:
+            switches.require(c, "BREA_SEES_ALL")
+        await rebuild_knowledge("Dee asked")
+        return {"ok": True}
+
     @app.post("/api/brea/chat")
     async def brea_chat(request: Request, who: str = Depends(owner)):
         b = await request.json()
@@ -370,12 +445,20 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
         def read_file(root, path):
             return asyncio.run_coroutine_threadsafe(read_lane_file(root, path), loop).result(30)
 
+        def list_dir(root, path):
+            return asyncio.run_coroutine_threadsafe(lane_list(root, path), loop).result(30)
+
+        def raw(root, path):
+            return asyncio.run_coroutine_threadsafe(lane_bytes(root, path), loop).result(60)
+
         def work():
             with conn() as c:
-                item = b.get("item")
+                item, screen = b.get("item"), b.get("screen")
                 return brea.chat(c, cfg, str(b.get("message", "")), b.get("history") or [], who,
                                  deep=bool(b.get("deep")), read_file=read_file, voice=bool(b.get("voice")),
-                                 item=int(item) if str(item or "").isdigit() else None)
+                                 item=int(item) if str(item or "").isdigit() else None,
+                                 screen=screen if isinstance(screen, dict) else None,
+                                 io={"list": list_dir, "bytes": raw})
         return await run_in_threadpool(work)
 
     @app.get("/api/brea/gaps")
@@ -917,6 +1000,15 @@ def _daily(app):
         notify.fallback(conn, app.state.cfg.public_url)     # FALLBACK_ALERTS off = nothing
 
 
+async def maybe_rebuild_knowledge(app) -> str | None:
+    from app import brea_knows
+    with app.state.db.connection() as conn:
+        why = brea_knows.due(conn)
+    if why and getattr(app.state, "rebuild_knowledge", None):
+        await app.state.rebuild_knowledge(why)
+    return why
+
+
 def check_agent_down(app, now: float | None = None) -> bool:
     """URGENT once per outage: the agent was online, then nothing for AGENT_DOWN_MIN minutes."""
     import time
@@ -938,13 +1030,20 @@ def check_agent_down(app, now: float | None = None) -> bool:
 
 
 async def _alert_loop(app):
+    n = 0
     while True:
         await asyncio.sleep(10)
+        n += 1
         try:
             await run_in_threadpool(_daily, app)
             await run_in_threadpool(check_agent_down, app)
         except Exception as e:
             log.warning("briefing/urgent check: %s", type(e).__name__)
+        if n % 6 == 0:                                  # once a minute: is "what Brea already knows" due? (BREA_SEES_ALL)
+            try:
+                await maybe_rebuild_knowledge(app)
+            except Exception as e:
+                log.warning("brea knowledge: %s", type(e).__name__)
         await run_in_threadpool(alerts.send_pending, app.state.db, app.state.cfg)
 
 

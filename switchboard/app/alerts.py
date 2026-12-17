@@ -43,6 +43,8 @@ def emit(conn, event_id: str, kind: str, level: str, summary: str, details: dict
     payload = {"id": event_id, "type": kind, "level": level, "push": level == "urgent",
                "briefing": level in ("needs_you", "fyi"), "occurred_at": datetime.now(timezone.utc).isoformat(),
                "summary": summary, "details": details or {}, **(extra or {})}
+    if "explain" not in payload and switches.is_on(conn, "BREA_SEES_ALL"):
+        payload["explain"] = explain_for(kind, level, summary)
     row = conn.execute("INSERT INTO outbox (event_id, kind, payload, approval_id, level) VALUES (%s, %s, %s, %s, %s)"
                        " ON CONFLICT (event_id) DO NOTHING RETURNING id",
                        (event_id, kind, Jsonb(payload), approval_id, level)).fetchone()
@@ -51,12 +53,31 @@ def emit(conn, event_id: str, kind: str, level: str, summary: str, details: dict
     return bool(row)
 
 
+def explain_for(kind: str, level: str, summary: str) -> dict:
+    """Plain English for Brea 3 on a message that isn't a Review room item (Dee, Dec 17)."""
+    why = {"urgent": "Something is broken or at risk and needs you now.",
+           "needs_you": "It's waiting for your decision in the Factory.",
+           "fyi": "Just so you know: nothing to do."}[level]
+    choices = ("Open it in the Factory to see it and decide; nothing happens until you do." if level != "fyi"
+               else "Nothing to choose: it's for your briefing.")
+    if kind == "marketing.review_ready":
+        choices = ("Open the post preview: each post needs your tap before it can be posted; skipping one means it "
+                   "isn't posted.")
+    return {"what": " ".join(str(summary or "").split())[:300], "why": why, "choices": choices}
+
+
 def on_approval_created(conn, row) -> None:
     if row["subject_type"] == "marketing_week":       # its own heads-up (marketing.review_ready) is the one alert
         return
+    extra = {"approval_id": row["id"], "approval_kind": row["kind"], "readback": row["readback"],
+             "needs_screen_tap": row["changes_code"], "link": f"/r/a{row['id']}"}
+    if switches.is_on(conn, "BREA_SEES_ALL"):
+        from app import brea_explain
+        e = brea_explain.item(row)
+        extra["explain"] = {"what": e["what"], "why": e["why"],
+                            "choices": f"Approve: {e['approve']} {e['not_now']} Reject: {e['reject']}"}
     emit(conn, f"fsb-approval-{row['id']}", "approval.needed", "needs_you", row["summary"], row["details"],
-         approval_id=row["id"], extra={"approval_id": row["id"], "approval_kind": row["kind"], "readback": row["readback"],
-                                       "needs_screen_tap": row["changes_code"], "link": f"/r/a{row['id']}"})
+         approval_id=row["id"], extra=extra)
 
 
 approvals.ON_CREATE.append(on_approval_created)

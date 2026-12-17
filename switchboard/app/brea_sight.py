@@ -24,7 +24,7 @@ import json
 import re
 from datetime import timedelta
 
-from app import approvals, switches
+from app import approvals, brea_explain, switches
 
 SWITCH = "BREA_SEES_ALL"
 FULL_CAP = 24_000          # characters: an item longer than this comes back as an outline first
@@ -53,6 +53,19 @@ TOOLS = [
     {"name": "read_marketing_queue", "description": "The marketing posts: planned time, theme, type, status, and the "
      "posting queue's state (in the Factory, posted, held, failed) with the reason.", "input_schema": {
          "type": "object", "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 40}}}},
+    {"name": "explain_switch", "description": "Explain one Factory switch in plain English: what turning it on does, what "
+     "it needs first, and whether it's safe to turn on now (checked against the real records).", "input_schema": {
+         "type": "object", "required": ["name"], "properties": {"name": {"type": "string", "description": "e.g. ALERTS_TO_BREA"}}}},
+    {"name": "read_overnight", "description": "What happened in the Factory since yesterday evening (or the last N hours): "
+     "the daily summary lines and the activity log grouped into plain lines.", "input_schema": {
+         "type": "object", "properties": {"hours": {"type": "integer", "minimum": 1, "maximum": 72}}}},
+    {"name": "list_files", "description": "List one folder through the file room (read-only), to find a file to read_file. "
+     "Lanes include EMPIRE_COMMAND (STATUS.md, EMPIRE_MAP.md, MASTER_CHAT_CATCHUP.md, decisions/, handoffs/, checklists/) "
+     "and BREA_FACTORY (switchboard/BUILD_PROGRESS.md, switchboard/ENV_VARIABLES.md: names only).", "input_schema": {
+         "type": "object", "required": ["lane"], "properties": {"lane": {"type": "string"}, "path": {"type": "string"}}}},
+    {"name": "describe_design", "description": "A plain-text description of one design room picture (png/jpg/webp), made "
+     "once and saved. Use the lane and path the design room lists.", "input_schema": {
+         "type": "object", "required": ["lane", "path"], "properties": {"lane": {"type": "string"}, "path": {"type": "string"}}}},
     {"name": "note_gap", "description": "Use when you could NOT see something Danny asked about: say exactly what and why. "
      "It goes on Brea's gaps list for Danny. Never guess instead.", "input_schema": {
          "type": "object", "required": ["what", "why"],
@@ -60,10 +73,13 @@ TOOLS = [
 ]
 NAMES = {t["name"] for t in TOOLS}
 RULES = ("You can READ what Danny sees in the Factory: the Review room (read_review_room, read_review_item), the status "
-         "board (read_status_board), the calendar (read_calendar), the switches (read_switches) and the marketing queue "
-         "(read_marketing_queue). Look things up before answering about them. You can never approve, reject, change a "
-         "switch or edit anything. If a tool says you can't see something, tell Danny exactly what you couldn't reach "
-         "and why, in one plain line, and never fill the gap with a guess.")
+         "board (read_status_board), the calendar (read_calendar), the switches (read_switches, explain_switch), the "
+         "marketing queue (read_marketing_queue), what happened overnight (read_overnight), the empire's and the Factory's "
+         "own files (list_files, read_file with find= for one topic) and the design room pictures (describe_design). "
+         "Start from WHAT YOU ALREADY KNOW, then look things up before answering. Explain in plain English: what a thing "
+         "is, why it needs Danny, and what each choice changes. You can never approve, reject, change a switch or edit "
+         "anything. If a tool says you can't see something, tell Danny exactly what you couldn't reach and why, in one "
+         "plain line, and never fill the gap with a guess.")
 
 
 def on(conn) -> bool:
@@ -103,13 +119,15 @@ def review_room(conn, which: str = "waiting", limit: int = 20) -> str:
     if not switches.is_on(conn, "REVIEW"):
         return _cant(conn, "the Review room", "the REVIEW switch is off, so Danny can't see it either")
     where = {"waiting": "status IN ('pending', 'waiting_tap')", "past": "status IN ('approved', 'rejected')"}.get(which, "TRUE")
-    rows = conn.execute(f"SELECT id, status, subject_type, title, created_by, created_at, decided_at FROM approvals"
-                        f" WHERE {where} ORDER BY id DESC LIMIT %s", (max(1, min(int(limit or 20), 50)),)).fetchall()
+    rows = conn.execute(f"SELECT id, status, subject_type, title, created_by, created_at, decided_at, changes_code"
+                        f" FROM approvals WHERE {where} ORDER BY id DESC LIMIT %s",
+                        (max(1, min(int(limit or 20), 50)),)).fetchall()
     if not rows:
         return f"No {which} items in the Review room."
+    from app import brea_explain
     return "\n".join(f"#{r['id']} · {r['status']} · {r['subject_type']} · {r['title']} · from {r['created_by']} "
                      f"{_when(r['created_at'])}" + (f" · decided {_when(r['decided_at'])}" if r["decided_at"] else "")
-                     for r in rows)
+                     + f"\n    why it needs Danny: {brea_explain.item(r)['why']}" for r in rows)
 
 
 def _parts(details: dict) -> list[dict]:
@@ -157,7 +175,8 @@ def review_item(conn, item_id, part: int | None = None) -> str:
     head = (f"Review room item {a['id']} · {a['status']} · {a['subject_type']} · made by {a['created_by']} "
             f"{_when(a['created_at'])}" + (f" · decided {_when(a.get('decided_at'))} by {a.get('decided_by')}"
                                            if a.get("decided_at") else "") +
-            f"\nTitle: {a['title']}\nBrea's summary: {a['summary']}\nRead-back: {a.get('readback') or ''}")
+            f"\nTitle: {a['title']}\nBrea's summary: {a['summary']}\nRead-back: {a.get('readback') or ''}"
+            f"\nIn plain English: {brea_explain.item_text(a)}")
     rest = {k: v for k, v in details.items() if k not in ("draft", "drafts", "fingerprint")}
     extra = ("\nDetails: " + json.dumps(rest, default=str)[:DETAILS_CAP]) if rest else ""
     total = sum(len(p["text"]) for p in parts)
@@ -190,6 +209,10 @@ def status_board(conn) -> str:
             out.append(f"  waiting on Danny: {w.get('line')} ({w.get('file')})")
         for n in (c.get("unconfirmed") or [])[:6]:
             out.append(f"  handoff note not confirmed yet: {n.get('title')}")
+        for m in (c.get("commits") or [])[:5]:
+            out.append(f"  commit {m.get('sha')} {str(m.get('at'))[:16]}: {m.get('subject')}")
+        for ch in (c.get("chats") or [])[:3]:
+            out.append(f"  chat '{ch.get('name')}' ({ch.get('status')})")
     return "\n".join(out)
 
 
@@ -230,8 +253,132 @@ def marketing_queue(conn, limit: int = 20) -> str:
                      for r in rows)
 
 
-def run(conn, name: str, args: dict) -> str:
-    """One read tool. Everything here is read-only except note_gap (Brea's own gaps list)."""
+def overnight(conn, hours: int = 14) -> str:
+    from app import activity, alerts
+    hours = max(1, min(int(hours or 14), 72))
+    lines = [f"Since {hours} hours ago:"] + ["- " + l for l in alerts.daily_summary(conn)["lines"]]
+    rows = conn.execute("SELECT kind, count(*) AS n, max(at) AS last FROM activity_log WHERE at > now() - %s::interval"
+                        " GROUP BY kind ORDER BY n DESC LIMIT 25", (f"{hours} hours",)).fetchall()
+    if rows:
+        lines.append("Activity, by kind (count, latest): " + "; ".join(f"{r['kind']} x{r['n']} ({_when(r['last'])})"
+                                                                     for r in rows))
+    else:
+        lines.append("No activity logged in that time.")
+    return "\n".join(lines)
+
+
+def list_files(conn, args: dict, io: dict) -> str:
+    lane, path = str(args.get("lane") or ""), str(args.get("path") or "")
+    if not io.get("list"):
+        return _cant(conn, f"the folder {lane}/{path}", "the file room isn't reachable from here")
+    try:
+        entries = io["list"](lane, path)
+    except switches.SwitchOff as e:
+        return _cant(conn, f"the folder {lane}/{path}", f"the {e.key} switch is off")
+    except Exception as e:
+        return _cant(conn, f"the folder {lane}/{path}", str(getattr(e, "detail", None) or type(e).__name__))
+    return "\n".join(("[folder] " if e.get("dir") else "") + str(e.get("name")) for e in entries[:200]) or "Empty folder."
+
+
+IMAGE = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+
+
+def describe_design(conn, args: dict, io: dict) -> str:
+    """A saved description of one design picture: made once per fingerprint with the everyday model (inside the cap)."""
+    import base64
+    import hashlib
+    from pathlib import PurePosixPath
+    lane, path = str(args.get("lane") or ""), str(args.get("path") or "")
+    kind = IMAGE.get(PurePosixPath(path).suffix.lower())
+    if not kind:
+        return f"{path} isn't a picture (png, jpg or webp). If it's a page or a spec, read it with read_file."
+    if not io.get("bytes"):
+        return _cant(conn, f"the picture {lane}/{path}", "the file room isn't reachable from here")
+    try:
+        data = io["bytes"](lane, path)
+    except switches.SwitchOff as e:
+        return _cant(conn, f"the picture {lane}/{path}", f"the {e.key} switch is off")
+    except Exception as e:
+        return _cant(conn, f"the picture {lane}/{path}", str(getattr(e, "detail", None) or type(e).__name__))
+    if len(data) > 5 * 1024 * 1024:
+        return _cant(conn, f"the picture {lane}/{path}", "it's over 5 MB")
+    sha = hashlib.sha256(data).hexdigest()
+    row = conn.execute("SELECT text FROM design_notes WHERE lane = %s AND path = %s AND sha256 = %s",
+                       (lane, path, sha)).fetchone()
+    if row:
+        return f"(saved description) {row['text']}"
+    from app import architect, brea
+    ok, why = architect.talk_allowed(conn)
+    if not ok:
+        return _cant(conn, f"a description of {lane}/{path}", why)
+    cfg, call = io.get("cfg"), io.get("caller") or brea._call
+    msgs = [{"role": "user", "content": [
+        {"type": "image", "source": {"type": "base64", "media_type": kind, "data": base64.b64encode(data).decode()}},
+        {"type": "text", "text": "Describe this design for someone who can't see it, in under 120 words: what page or "
+                                 "screen it is, the layout top to bottom, colours, fonts, buttons and any words on it."}]}]
+    resp = call(getattr(cfg, "anthropic_api_key", ""), "You describe website and app designs plainly and exactly.", msgs,
+                model=brea.EVERYDAY)
+    architect.record_cost(conn, resp, brea.EVERYDAY, "talk")
+    text = "".join(getattr(b, "text", "") for b in resp.content if getattr(b, "type", "") == "text").strip()[:1500]
+    if not text:
+        return _cant(conn, f"a description of {lane}/{path}", "the model gave no words")
+    conn.execute("INSERT INTO design_notes (lane, path, sha256, text) VALUES (%s, %s, %s, %s) ON CONFLICT (lane, path)"
+                 " DO UPDATE SET sha256 = EXCLUDED.sha256, text = EXCLUDED.text, made_at = now()", (lane, path, sha, text))
+    return text
+
+
+SCREENS = {"review": ("Review room", lambda c: review_room(c, "waiting", 10)),
+           "marketing": ("Marketing wing", lambda c: marketing_queue(c, 8)),
+           "floor": ("Main floor", None), "entrance": ("Entrance", None), "dock": ("Loading dock", None),
+           "bay": ("Service bay", None), "bench": ("Workshop", None), "launcher": ("Launcher room", None),
+           "office": ("Dee's office", lambda c: status_board(c)), "storage": ("File room", None),
+           "vault": ("The Vault", None), "night": ("Night shift", None), "projects": ("Projects", None),
+           "architect": ("Architect desk", None), "design": ("Design room", None)}
+
+
+def screen_context(conn, screen: dict) -> str:
+    """'Danny has <screen> open (and the <panel> panel)', plus that screen's own reading when it's cheap."""
+    key = str((screen or {}).get("room") or "")
+    name, reader = SCREENS.get(key, (str((screen or {}).get("name") or key or "an unknown screen")[:60], None))
+    panel = " ".join(str((screen or {}).get("panel") or "").split())[:120]
+    out = f"**Danny has the {name} screen open" + (f", with the panel '{panel}' showing" if panel else "") + \
+          ".** When she says 'this' or 'here', she means that."
+    if reader:
+        try:
+            out += f"\nWhat that screen shows right now:\n{reader(conn)[:4000]}"
+        except Exception:
+            out += "\n(Its contents couldn't be read just now.)"
+    return out
+
+
+def item_for_brea3(conn, cfg, signature: str | None, body: bytes) -> dict:
+    """Brea 3 asks for ONE Review room item (Dee-only: Brea 3's Factory plug-in is on for Dee only). Signed with
+    BREA3_TO_FACTORY_SECRET; read-only; ALERTS_TO_BREA and BREA_SEES_ALL must both be on."""
+    import json as _json
+    from app import signing
+    switches.require(conn, "ALERTS_TO_BREA")
+    switches.require(conn, SWITCH)
+    signing.check(signature, body, cfg.brea3_to_factory_secret)
+    try:
+        ask = _json.loads(body)
+        raw = str(ask.get("item") if isinstance(ask, dict) else "").strip().lower().lstrip("#").removeprefix("a")
+        item_id = int(raw)
+    except (ValueError, TypeError, AttributeError):
+        raise approvals.Refused(400, "item must be a Review room item number, e.g. 12 or a12")
+    a = approvals.get(conn, item_id)
+    if not a:
+        raise approvals.Refused(404, "no such item")
+    from app import activity
+    activity.log(conn, "brea3", "brea3.read_item", f"approval:{item_id}")
+    e = brea_explain.item(a)
+    return {"id": a["id"], "title": a["title"], "status": a["status"], "kind": a["subject_type"],
+            "made_by": a["created_by"], "made_at": str(a["created_at"])[:16], "summary": a["summary"],
+            "explain": e, "link": f"/r/a{a['id']}", "content": review_item(conn, item_id)[:12_000]}
+
+
+def run(conn, name: str, args: dict, io: dict | None = None) -> str:
+    """One read tool. Everything here is read-only except note_gap (Brea's own gaps list) and the saved design notes."""
+    io = io or {}
     if not on(conn):
         return _cant(conn, "that screen", "the BREA_SEES_ALL switch is off")
     args = args if isinstance(args, dict) else {}
@@ -248,6 +395,15 @@ def run(conn, name: str, args: dict) -> str:
             return switch_list(conn)
         if name == "read_marketing_queue":
             return marketing_queue(conn, args.get("limit") or 20)
+        if name == "explain_switch":
+            from app import brea_explain
+            return brea_explain.switch(conn, args.get("name"))
+        if name == "read_overnight":
+            return overnight(conn, args.get("hours") or 14)
+        if name == "list_files":
+            return list_files(conn, args, io)
+        if name == "describe_design":
+            return describe_design(conn, args, io)
         if name == "note_gap":
             log_gap(conn, args.get("what"), args.get("why"))
             return "Noted on Brea's gaps list for Danny."
