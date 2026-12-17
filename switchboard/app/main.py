@@ -372,9 +372,18 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
 
         def work():
             with conn() as c:
+                item = b.get("item")
                 return brea.chat(c, cfg, str(b.get("message", "")), b.get("history") or [], who,
-                                 deep=bool(b.get("deep")), read_file=read_file, voice=bool(b.get("voice")))
+                                 deep=bool(b.get("deep")), read_file=read_file, voice=bool(b.get("voice")),
+                                 item=int(item) if str(item or "").isdigit() else None)
         return await run_in_threadpool(work)
+
+    @app.get("/api/brea/gaps")
+    def brea_gaps(who: str = Depends(owner)):
+        """Brea's gaps: what she was asked about but couldn't reach, and why (BREA_SEES_ALL). Dee only."""
+        from app import brea_sight
+        with conn() as c:
+            return {"on": brea_sight.on(c), "gaps": brea_sight.gaps(c)}
 
     @app.get("/api/brea/spend")
     def brea_spend(who: str = Depends(owner)):

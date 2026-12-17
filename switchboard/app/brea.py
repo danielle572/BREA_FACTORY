@@ -6,7 +6,9 @@
   Sonnet 5.5 for everyday talk. Opus 5.5 only when Dee asks for deeper talk ("think it through properly"); she says
   when she switches, and goes back when Dee says "back to normal".
 - She reads the short summary + her persona every time, and looks more up only when needed, read-only: the activity
-  log, one named file through the file room (deny list), the idea pad. Her only "write" tool is send_to_review_room.
+  log, one named file through the file room (deny list), the idea pad; with BREA_SEES_ALL on (Dec 17) also the Review
+  room in full, status board, calendar, switches and marketing queue (brea_sight.py). Her only "write" tool is
+  send_to_review_room.
 - One monthly cap (architect_monthly_cap_usd, $40 by Dee's choice): Dee's talk stops at the cap less the $10 support
   reserve; one heads-up at 80%. The chat itself is not saved; the activity log gets the cost, never the words.
 - With Dee: brea_persona.md (the same Brea as Brea 3, swearing included). Customers: brea_support_persona.md only
@@ -129,11 +131,22 @@ def _block(b) -> dict:
     return {"type": "text", "text": getattr(b, "text", "")}
 
 
+def _gap(conn, what: str, why: str) -> str:
+    """Couldn't read it: plain words for her, and (BREA_SEES_ALL on) a line on Brea's gaps list for Dee."""
+    from app import brea_sight
+    if brea_sight.on(conn):
+        brea_sight.log_gap(conn, what, why)
+    return f"CAN'T SEE: {what}. Why: {why}. Tell Danny exactly that; don't guess."
+
+
 def run_tool(conn, name: str, args: dict, actor: str, read_file=None) -> tuple[str, int | None]:
     """(result text for her, review item id if one was made). Everything except send_to_review_room is read-only."""
     args = args if isinstance(args, dict) else {}
     if hardrule.is_forbidden(args)[0]:
         return "Refused: that names a key, password, credential or .env file. Never touched.", None
+    from app import brea_sight
+    if name in brea_sight.NAMES:                            # Dec 17: read what Dee sees (BREA_SEES_ALL), read-only
+        return brea_sight.run(conn, name, args), None
     if name == "read_activity":
         try:
             n = max(1, min(int(args.get("limit") or 20), 60))
@@ -147,12 +160,16 @@ def run_tool(conn, name: str, args: dict, actor: str, read_file=None) -> tuple[s
         found = ideas.search(conn, str(args.get("query") or ""), limit=20)
         return "\n".join(f"#{i['id']} ({str(i['created_at'])[:16]}): {i['text']}" for i in found) or "No ideas match.", None
     if name == "read_file":
+        where = f"{args.get('lane') or '?'}/{args.get('path') or '?'}"
         if read_file is None:
-            return "The file room isn't reachable from here right now.", None
+            return _gap(conn, f"the file {where}", "the file room isn't reachable from here"), None
         try:
             text = read_file(str(args.get("lane") or ""), str(args.get("path") or ""))
+        except switches.SwitchOff as e:
+            return _gap(conn, f"the file {where}", f"the {e.key} switch is off"), None
         except Exception as e:
-            return f"Couldn't read it: {getattr(e, 'detail', None) or getattr(e, 'message', None) or type(e).__name__}", None
+            why = str(getattr(e, "detail", None) or getattr(e, "message", None) or type(e).__name__)
+            return _gap(conn, f"the file {where}", why), None
         return text[:FILE_CHARS] + ("\n…(cut here)" if len(text) > FILE_CHARS else ""), None
     if name == "send_to_review_room":
         title = str(args.get("title") or "").strip()[:200] or "A draft from Brea"
@@ -165,7 +182,7 @@ def run_tool(conn, name: str, args: dict, actor: str, read_file=None) -> tuple[s
 
 
 def chat(conn, cfg, message: str, history, actor: str, caller=None, deep: bool = False, read_file=None,
-         voice: bool = False) -> dict:
+         voice: bool = False, item: int | None = None) -> dict:
     if not switches.is_on(conn, "ARCHITECT"):
         return {"off": True, "reply": OFF_REPLY, "offers": ["approvals", "summary"]}
     message = (message or "").strip()
@@ -194,12 +211,20 @@ def chat(conn, cfg, message: str, history, actor: str, caller=None, deep: bool =
     rules = persona() + ("\n\nShe is talking to you by VOICE: answer in a few short spoken sentences, no lists, no "
                          "markdown." if voice else "")
     facts = "\n".join("- " + l for l in short_summary(conn))
+    from app import brea_sight
+    sees = brea_sight.on(conn)
+    if sees:
+        rules += "\n\n" + brea_sight.RULES
     system = [{"type": "text", "text": rules, "cache_control": {"type": "ephemeral"}},
               {"type": "text", "text": "**The short summary (the Factory's records right now; facts you may use)**\n" + facts}]
+    if sees and item:                                       # "Ask Brea about this" on a Review room item
+        system.append({"type": "text", "text": "**Danny opened you from this Review room item (read_review_item with "
+                       "part=N for one part in full):**\n" + brea_sight.review_item(conn, item)})
+    tools = TOOLS + brea_sight.tools(conn)
     call = caller or _call
     cost, made, resp = 0.0, [], None
     for _ in range(MAX_ROUNDS):
-        resp = call(cfg.anthropic_api_key, system, msgs, model=model, tools=TOOLS, deep=deep)
+        resp = call(cfg.anthropic_api_key, system, msgs, model=model, tools=tools, deep=deep)
         cost += architect.record_cost(conn, resp, model, "deep" if deep else "talk")
         if getattr(resp, "stop_reason", None) != "tool_use":
             break

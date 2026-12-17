@@ -310,3 +310,20 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
 - [x] **built** · New variable name `BUFFER_ORGANIZATION_ID`; CONNECT_BUFFER_CHECKLIST.html steps 6-8 updated.
 - [ ] specced · Proved by the draft test with Dee: key may upload, reel accepted, delete works.
 - Tests: switchboard 245 (stand-in Buffer only, no network), agent 72 (unchanged).
+
+## Brea sees what Dee sees (Dee, Dec 17) · switch BREA_SEES_ALL (born OFF)
+Found: Brea's tools were read_activity, read_file (file room), search_ideas, send_to_review_room. The Review room's
+full content (e.g. item 2's 5 drafts) is online in `approvals.details`, but no tool read it, so she saw only the
+activity log line.
+- [x] **built** · `app/brea_sight.py`: read_review_room (waiting / past / all), read_review_item (full content and
+  attachments; over 24,000 characters = an outline with counts and the questions, then part=N in full),
+  read_status_board, read_calendar, read_switches (names + on/off only), read_marketing_queue, note_gap. Each follows
+  the switch of the screen it mirrors (REVIEW, STATUS_BOARD, MARKETING). Checklist text stays on the Aurora and is read
+  through the file room (FILE_ROOM, deny list).
+- [x] **built** · Read-only: no tool approves, rejects, changes a switch, a date or a post.
+- [x] **built** · "Ask Brea about this" on every Review room item (ARCHITECT + BREA_SEES_ALL on): opens Brea with
+  that item loaded.
+- [x] **built** · Can't see = "CAN'T SEE: what. Why: …" (no guessing) + "Brea's gaps" list (migration 0012
+  `brea_gaps`, `/api/brea/gaps`, a button in Brea's panel). File-room failures go on it too.
+- [x] **built** · Never for customers: support_chat.py keeps its own tools and persona (tested).
+- Tests: switchboard 253 (stand-ins only), agent 72 (unchanged).
