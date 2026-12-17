@@ -102,6 +102,7 @@ def test_stored_copy_that_stops_matching_is_held_not_sent(db, aurora_only, monke
     posts, away = aurora_only
     monkeypatch.setenv("BUFFER_ACCESS_TOKEN", "buf-test")
     monkeypatch.setenv("BUFFER_CHANNEL_ID", "chan-1")
+    monkeypatch.setenv("BUFFER_ORGANIZATION_ID", "org-1")
     cfg = make_cfg(db.url, public_url="https://factory.example")
     intake = media_store.Intake()
     with db.connection() as c:

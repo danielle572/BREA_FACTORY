@@ -113,9 +113,11 @@
     <span class="who">Claude Code · you watch</span>
     <h2>6. Claude Code finds the @thebossapp channel</h2>
     <ol>
-      <li>Claude Code runs a short script that uses the key from Railway without ever printing it. It asks Buffer for
-        your organization and its channels, and picks the Instagram channel named @thebossapp.</li>
-      <li>Claude Code sets <code>BUFFER_CHANNEL_ID</code> on Railway. It's an ID, not a secret.</li>
+      <li>Claude Code runs a short script on the online Factory (<code>tools/buffer_connect.py ids</code>) that uses the key
+        from Railway without ever printing it. It asks Buffer for your organization and its channels, and picks the
+        Instagram channel named @thebossapp.</li>
+      <li>Claude Code sets <code>BUFFER_ORGANIZATION_ID</code> (uploads need it) and <code>BUFFER_CHANNEL_ID</code> on
+        Railway. They're IDs, not secrets. Railway restarts the Factory once more (about a minute).</li>
       <li>Brea's summary then stops saying "Buffer: not connected yet".</li>
     </ol>
     <div class="ok">Buffer's docs show these two lookups exactly (<i>GetOrganizations</i>, then <i>GetChannels</i> for
@@ -124,27 +126,25 @@
 
   <section class="card" data-step>
     <span class="who">Claude Code · before any post</span>
-    <h2>7. One fix before the test post</h2>
-    <p>Reading Buffer's docs tonight showed that Buffer attaches a picture or video by the <b>ID of a file first uploaded
-      to Buffer</b>, not by a web link. The Factory's sender currently gives Buffer a link. So before the test post,
-      Claude Code:</p>
-    <ol>
-      <li>reads Buffer's "hosting media" page in full (upload from a link);</li>
-      <li>changes the sender to upload the approved file first, then post with its ID;</li>
-      <li>tests it with stand-ins (no real call), then shows you.</li>
-    </ol>
-    <div class="note"><span class="unc">Unconfirmed until then:</span> the exact upload step, and whether Buffer posts a
-      <b>reel</b> to Instagram straight from the API (the docs list "reel" as a post type, but have no worked reel example).</div>
+    <h2>7. The upload fix (DONE Dec 17)</h2>
+    <p>Buffer attaches a picture or video by the <b>ID of a file first uploaded to Buffer</b>, not by a web link. Since
+      Dec 17 the Factory uploads each approved file to Buffer first (checked against its approved fingerprint right
+      before), keeps the ID, and posts with it. Each file is uploaded only once. Tested with stand-ins and deployed with
+      <code>MARKETING_BUFFER</code> OFF. Nothing for you to do here: tap Next.</p>
+    <div class="note"><span class="unc">Proved only by the draft test (step 8):</span> that your key is allowed to upload
+      files, that Buffer takes a <b>reel</b> from the API, and that deleting the draft works.</div>
   </section>
 
   <section class="card" data-step>
     <span class="who">Claude Code · with you</span>
     <h2>8. The one test post (a draft, never published)</h2>
     <ol>
-      <li>With you watching, Claude Code sends ONE post to @thebossapp <b>as a draft</b> (Buffer's
-        <code>saveToDraft</code>). A draft is never published: Buffer's docs say it waits until someone schedules it.</li>
+      <li>With you watching, Claude Code runs <code>tools/buffer_connect.py draft-test</code> on the online Factory. It
+        uploads the files of ONE approved post (a reel first, if there is one) and sends it to @thebossapp <b>as a
+        draft</b> (Buffer's <code>saveToDraft</code>). A draft is never published: it waits until someone schedules it.</li>
       <li>You open Buffer and check the draft: the picture, the caption, the right account.</li>
-      <li>Claude Code deletes the draft (Buffer's <code>deletePost</code>), and you see it's gone.</li>
+      <li>Claude Code deletes the draft (<code>tools/buffer_connect.py delete</code>), and you see it's gone. If Buffer
+        refuses the delete, you delete the draft in Buffer by hand.</li>
       <li>Only if you then say so, a first real post. The Factory sends real posts only after you turn
         <code>MARKETING_BUFFER</code> on yourself, and only posts you approved on screen.</li>
     </ol>
@@ -154,7 +154,7 @@
   <section class="card" data-step>
     <span class="who">Reference</span>
     <h2>What's confirmed, and what isn't yet</h2>
-    <p><b>Confirmed in Buffer's developer docs (read Dec 15):</b></p>
+    <p><b>Confirmed in Buffer's developer docs (read Dec 15 and Dec 17):</b></p>
     <ul>
       <li>One address, <code>https://api.buffer.com</code>, with the key sent as "Bearer". Personal keys come from Settings → API.</li>
       <li>Finding the organization and channel IDs (step 6).</li>
@@ -165,8 +165,9 @@
     </ul>
     <p class="unc">Not confirmed yet:</p>
     <ul>
-      <li>Attaching media: the docs attach by an <b>uploaded file's ID</b>. The Factory's sender uses a link and must be
-        changed (step 7).</li>
+      <li>Attaching media: fixed Dec 17 (upload first, then the file's ID). Proved for real by the draft test.</li>
+      <li>That your API key may upload files (Buffer calls it assets:write).</li>
+      <li>The exact way <code>deletePost</code> takes the post's ID.</li>
       <li>Reels published straight from the API to Instagram (no worked example in the docs).</li>
       <li>Whether Instagram needs a linked Facebook Page in Buffer (not in the API docs).</li>
       <li>Instagram's own limits on video length and shape (the docs say each network checks its own when the post is made).</li>

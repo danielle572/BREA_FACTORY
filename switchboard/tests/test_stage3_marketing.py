@@ -1,5 +1,7 @@
 """Stage 3 (Dee, Dec 13): Brea writes the week from the CONFIRMED brand file, checked by code; one Review room item per
 week; Buffer sending behind MARKETING_BUFFER (OFF), posted / held / failed reported back. No network: fakes only."""
+import base64
+import hashlib
 import json
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
@@ -111,6 +113,28 @@ def approved_card(db, c):
     return posts[1]
 
 
+def fake_buffer(seen, create=None, upload=None):
+    """A stand-in Buffer: the upload service (tus) and the GraphQL API. Records every request."""
+    def api(request):
+        seen.append(request)
+        assert request.headers["authorization"] == "Bearer buf-test"
+        if request.url.host == "uploads.buffer.com":
+            if upload:
+                return upload(request)
+            return httpx.Response(201, json={"id": f"asset-{len(seen)}", "status": "ready", "type": "image",
+                                             "size": int(request.headers["upload-length"])})
+        if create:
+            return create(request)
+        return httpx.Response(200, json={"data": {"createPost": {"post": {"id": "bp1", "dueAt": None}}}})
+    return httpx.Client(transport=httpx.MockTransport(api))
+
+
+def connect(monkeypatch):
+    monkeypatch.setenv("BUFFER_ACCESS_TOKEN", "buf-test")
+    monkeypatch.setenv("BUFFER_ORGANIZATION_ID", "org-1")
+    monkeypatch.setenv("BUFFER_CHANNEL_ID", "chan-1")
+
+
 def test_buffer_off_sends_nothing_then_holds_reports_and_posts(db, week, monkeypatch):
     cfg = make_cfg(db.url, public_url="https://factory.example")
     never = httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("must not send")))
@@ -121,40 +145,109 @@ def test_buffer_off_sends_nothing_then_holds_reports_and_posts(db, week, monkeyp
     turn_on(db, "MARKETING_BUFFER")
     held = buffer.send_due(db, cfg, never, late)
     assert held[0]["state"] == "held" and "BUFFER_ACCESS_TOKEN" in held[0]["why"]
-    monkeypatch.setenv("BUFFER_ACCESS_TOKEN", "buf-test")
-    monkeypatch.setenv("BUFFER_CHANNEL_ID", "chan-1")
+    assert "BUFFER_ORGANIZATION_ID" in held[0]["why"]
+    connect(monkeypatch)
     with db.connection() as c:
         c.execute("UPDATE mkt_queue SET state = 'in_factory'")
     seen = []
-
-    def api(request):
-        seen.append(json.loads(request.content))
-        assert request.headers["authorization"] == "Bearer buf-test"
-        return httpx.Response(200, json={"data": {"createPost": {"post": {"id": "bp1", "dueAt": None}}}})
-    assert buffer.send_due(db, cfg, httpx.Client(transport=httpx.MockTransport(api)), late)[0]["state"] == "posted"
-    inp = seen[0]["variables"]["input"]
+    assert buffer.send_due(db, cfg, fake_buffer(seen), late)[0]["state"] == "posted"
+    up, gql = seen[0], seen[1]
+    assert up.url == httpx.URL(buffer.UPLOAD_URL) and up.method == "POST"           # 1. the file's bytes, uploaded
+    assert up.headers["tus-resumable"] == "1.0.0" and up.headers["content-type"] == "application/offset+octet-stream"
+    with db.connection() as c:
+        ver = c.execute("SELECT media FROM mkt_versions WHERE post_id = %s", (p["id"],)).fetchone()["media"]
+        path = marketing.media_path(c, ver[0]["sha256"])
+    assert up.content == open(path, "rb").read() and up.headers["upload-length"] == str(len(up.content))
+    meta = dict(x.split(" ") for x in up.headers["upload-metadata"].split(","))
+    assert base64.b64decode(meta["organizationId"]).decode() == "org-1" and "filename" in meta
+    body = json.loads(gql.content)                                                   # 2. the post, by that id
+    inp = body["variables"]["input"]
     assert inp["channelId"] == "chan-1" and inp["mode"] == "shareNow" and inp["schedulingType"] == "automatic"
-    url = inp["assets"][0]["image"]["url"]
-    assert url.startswith("https://factory.example/m/") and "createPost" in seen[0]["query"]
+    assert inp["assets"] == [{"image": {"id": "asset-1"}}] and "saveToDraft" not in inp
+    assert "createPost" in body["query"] and "url" not in json.dumps(inp["assets"])
     with db.connection() as c:
         q = c.execute("SELECT state, buffer_post_id FROM mkt_queue").fetchone()
+        kept = c.execute("SELECT asset_id, kind FROM buffer_assets").fetchall()
     assert q["state"] == "posted" and q["buffer_post_id"] == "bp1"
-    sha, rest = url.split("/m/")[1].split("?")
-    e, s = rest.split("&")
-    assert buffer.link_ok(cfg, sha, e[2:], s[2:]) and not buffer.link_ok(cfg, sha, e[2:], "0" * 32)
+    assert [(r["asset_id"], r["kind"]) for r in kept] == [("asset-1", "image")]
 
 
 def test_buffer_errors_retry_then_fail(db, week, monkeypatch):
-    monkeypatch.setenv("BUFFER_ACCESS_TOKEN", "buf-test")
-    monkeypatch.setenv("BUFFER_CHANNEL_ID", "chan-1")
+    connect(monkeypatch)
     cfg = make_cfg(db.url, public_url="https://factory.example")
     with db.connection() as c:
         approved_card(db, c)
     turn_on(db, "MARKETING_BUFFER")
-    bad = httpx.Client(transport=httpx.MockTransport(
-        lambda r: httpx.Response(200, json={"data": {"createPost": {"message": "Invalid channel"}}})))
+    seen = []
+    bad = fake_buffer(seen, create=lambda r: httpx.Response(200, json={"data": {"createPost": {"message": "Invalid channel"}}}))
     late = datetime(2026, 12, 20, tzinfo=timezone.utc)
     states = [buffer.send_due(db, cfg, bad, late)[0]["state"] for _ in range(buffer.MAX_TRIES)]
     assert states[:-1] == ["retrying"] * (buffer.MAX_TRIES - 1) and states[-1] == "failed"
+    assert sum(r.url.host == "uploads.buffer.com" for r in seen) == 1                # uploaded once, id reused
     with db.connection() as c:
         assert "Invalid channel" in c.execute("SELECT last_error FROM mkt_queue").fetchone()["last_error"]
+
+
+@pytest.mark.parametrize("status,state,words", [
+    (403, "held", "assets:write"), (415, "held", "file type"), (413, "held", "too big"),
+    (429, "retrying", "busy"), (503, "retrying", "answered 503")])
+def test_upload_refusals_hold_or_retry_with_plain_words(db, week, monkeypatch, status, state, words):
+    connect(monkeypatch)
+    cfg = make_cfg(db.url)
+    with db.connection() as c:
+        approved_card(db, c)
+    turn_on(db, "MARKETING_BUFFER")
+    seen = []
+    client = fake_buffer(seen, create=lambda r: pytest.fail("no post without its file"),
+                         upload=lambda r: httpx.Response(status, headers={"Retry-After": "30"}))
+    out = buffer.send_due(db, cfg, client, datetime(2026, 12, 20, tzinfo=timezone.utc))
+    assert out[0]["state"] == state and words in out[0]["why"] and out[0]["why"].startswith("Upload:")
+    with db.connection() as c:
+        assert c.execute("SELECT count(*) AS n FROM buffer_assets").fetchone()["n"] == 0
+
+
+def test_big_video_goes_in_pieces_and_a_changed_file_is_never_sent(tmp_path, monkeypatch):
+    monkeypatch.setattr(buffer, "ONE_SHOT_MAX", 10)
+    monkeypatch.setattr(buffer, "PIECE", 8)
+    f = tmp_path / "clip.mp4"
+    f.write_bytes(b"0123456789abcdefghij")                                 # 20 bytes: 8 + 8 + 4
+    sha = hashlib.sha256(f.read_bytes()).hexdigest()
+    seen = []
+
+    def up(r):
+        if r.method == "POST":
+            assert r.content == b"" and r.headers["upload-length"] == "20"
+            return httpx.Response(201, headers={"Location": "/uploads/abc"})
+        assert r.url == httpx.URL("https://uploads.buffer.com/uploads/abc")
+        end = int(r.headers["upload-offset"]) + len(r.content)
+        return httpx.Response(204) if end < 20 else httpx.Response(200, json={"id": "vid-9", "status": "ready"})
+    client = fake_buffer(seen, upload=up)
+    assert buffer.upload(client, "buf-test", "org-1", str(f), "video", sha)["id"] == "vid-9"
+    assert [r.headers.get("upload-offset") for r in seen] == [None, "0", "8", "16"]
+    assert b"".join(r.content for r in seen[1:]) == f.read_bytes()
+    with pytest.raises(buffer.UploadProblem) as e:                          # changed since approval: never sent
+        buffer.upload(client, "buf-test", "org-1", str(f), "video", "0" * 64)
+    assert "fingerprint" in e.value.why and not e.value.retry and len(seen) == 4
+    with pytest.raises(buffer.UploadProblem):                               # not a type Buffer takes
+        buffer.upload(client, "buf-test", "org-1", str(f).replace(".mp4", ".gif"), "image", sha)
+
+
+def test_draft_test_makes_one_draft_with_switch_off_and_changes_nothing(db, week, monkeypatch):
+    connect(monkeypatch)
+    with db.connection() as c:
+        approved_card(db, c)
+        before = c.execute("SELECT state, tries FROM mkt_queue").fetchall()
+    seen = []
+    res = buffer.draft_test(db, fake_buffer(seen))                          # MARKETING_BUFFER is OFF
+    assert res["ok"] and res["draft_id"] == "bp1" and res["assets"] == ["image"]
+    inp = json.loads(seen[-1].content)["variables"]["input"]
+    assert inp["saveToDraft"] is True and inp["mode"] == "addToQueue"
+    with db.connection() as c:
+        assert c.execute("SELECT state, tries FROM mkt_queue").fetchall() == before
+        assert c.execute("SELECT count(*) AS n FROM activity_log WHERE kind = 'marketing.buffer_draft_test'"
+                         ).fetchone()["n"] == 1
+    ok, what = buffer.delete_post(fake_buffer(seen, create=lambda r: httpx.Response(
+        200, json={"data": {"deletePost": {"__typename": "DeletePostSuccess", "id": "bp1"}}})), "buf-test", "bp1")
+    assert ok and what == "bp1" and json.loads(seen[-1].content)["variables"]["input"] == {"id": "bp1"}
+    monkeypatch.delenv("BUFFER_ORGANIZATION_ID")
+    assert not buffer.draft_test(db, fake_buffer(seen))["ok"]

@@ -297,3 +297,16 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
   seconds) to the new files, add the new folder to the agent's `media_roots` if it is outside `C:\BREA_UNREAL\expr_test`,
   run the tests, deploy, and let the agent upload the new copies (fingerprint-checked). Until then, posts use the old-look files
   (their pins still match). Not started.
+
+## Buffer upload fix (Dee, Dec 17; OK given after the plan)
+- [x] **built** · Pictures and videos are uploaded to Buffer FIRST (Buffer's upload service, tus: one request up to
+  100 MB, 48 MB pieces above that; image 10 MB / video 1 GB limits), right after the bytes are checked against the
+  approved fingerprint; the post then attaches them by that upload's id (`{image|video: {id}}`), never a link.
+- [x] **built** · Each file is uploaded once (migration 0011 `buffer_assets`, by SHA-256); retries reuse the id.
+- [x] **built** · Plain reasons: no permission to upload (assets:write), wrong type, too big, can't read = held;
+  busy (429) or Buffer down = tried again later.
+- [x] **built** · `tools/buffer_connect.py` (runs on the online Factory; never prints the key): `ids` (step 6),
+  `draft-test` (step 8: one approved post as a DRAFT, MARKETING_BUFFER may stay OFF; a reel first), `delete`.
+- [x] **built** · New variable name `BUFFER_ORGANIZATION_ID`; CONNECT_BUFFER_CHECKLIST.html steps 6-8 updated.
+- [ ] specced · Proved by the draft test with Dee: key may upload, reel accepted, delete works.
+- Tests: switchboard 245 (stand-in Buffer only, no network), agent 72 (unchanged).
