@@ -15,7 +15,7 @@
 """
 
 BRANDS = [
-    {"key": "the_boss", "name": "The BOSS", "handle": "thebossapp", "active": True,
+    {"key": "the_boss", "name": "The BOSS", "handle": "theboss.app", "active": True,
      "voice": "Warm and confident, for owners of service businesses. Your whole business, beautifully run."},
     {"key": "brea_executive", "name": "Brea Executive", "handle": "askbrea", "active": False,
      "voice": "Your executive best friend. Playful but polished. Everything says Coming soon until it opens."},

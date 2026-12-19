@@ -60,9 +60,9 @@
 
   <section class="card" data-step>
     <span class="who">You · in the Instagram app</span>
-    <h2>2. Check @thebossapp is a professional account</h2>
+    <h2>2. Check @theboss.app is a professional account</h2>
     <ol>
-      <li>In Instagram, open <b>@thebossapp</b> → <b>☰ menu</b> → <b>Settings</b> → <b>Account type and tools</b>.</li>
+      <li>In Instagram, open <b>@theboss.app</b> → <b>☰ menu</b> → <b>Settings</b> → <b>Account type and tools</b>.</li>
       <li>It should say <b>Business</b> (or Creator). If it says Personal, switch it to <b>Business</b> there.</li>
     </ol>
     <div class="note"><b>Why:</b> Buffer's API docs say an Instagram <i>personal</i> profile is "notification only". Buffer
@@ -73,11 +73,11 @@
 
   <section class="card" data-step>
     <span class="who">You · in Buffer</span>
-    <h2>3. Connect @thebossapp in Buffer</h2>
+    <h2>3. Connect @theboss.app in Buffer</h2>
     <ol>
-      <li>In Buffer, choose to connect a new channel, pick <b>Instagram</b>, and sign in as <b>@thebossapp</b>.</li>
+      <li>In Buffer, choose to connect a new channel, pick <b>Instagram</b>, and sign in as <b>@theboss.app</b>.</li>
       <li>Allow what Buffer asks for (publishing to that account).</li>
-      <li>When it's done, @thebossapp shows in your Buffer channels list.</li>
+      <li>When it's done, @theboss.app shows in your Buffer channels list.</li>
     </ol>
     <div class="note"><span class="unc">Menu names not confirmed:</span> Buffer's API docs don't describe the app's
       menus, so the button may say "Connect channel", "+ New channel" or similar.</div>
@@ -111,11 +111,11 @@
 
   <section class="card" data-step>
     <span class="who">Claude Code · you watch</span>
-    <h2>6. Claude Code finds the @thebossapp channel</h2>
+    <h2>6. Claude Code finds the @theboss.app channel</h2>
     <ol>
       <li>Claude Code runs a short script on the online Factory (<code>tools/buffer_connect.py ids</code>) that uses the key
         from Railway without ever printing it. It asks Buffer for your organization and its channels, and picks the
-        Instagram channel named @thebossapp.</li>
+        Instagram channel named @theboss.app.</li>
       <li>Claude Code sets <code>BUFFER_ORGANIZATION_ID</code> (uploads need it) and <code>BUFFER_CHANNEL_ID</code> on
         Railway. They're IDs, not secrets. Railway restarts the Factory once more (about a minute).</li>
       <li>Brea's summary then stops saying "Buffer: not connected yet".</li>
@@ -140,7 +140,7 @@
     <h2>8. The one test post (a draft, never published)</h2>
     <ol>
       <li>With you watching, Claude Code runs <code>tools/buffer_connect.py draft-test</code> on the online Factory. It
-        uploads the files of ONE approved post (a reel first, if there is one) and sends it to @thebossapp <b>as a
+        uploads the files of ONE approved post (a reel first, if there is one) and sends it to @theboss.app <b>as a
         draft</b> (Buffer's <code>saveToDraft</code>). A draft is never published: it waits until someone schedules it.</li>
       <li>You open Buffer and check the draft: the picture, the caption, the right account.</li>
       <li>Claude Code deletes the draft (<code>tools/buffer_connect.py delete</code>), and you see it's gone. If Buffer

@@ -31,8 +31,8 @@ time to go live. Each line says what it's for and how to make it.
 | `FALLBACK_EMAIL_API_KEY` / `FALLBACK_EMAIL_FROM` | Emails: support codes and replies, and urgent alerts when Brea 3 is down (Resend) | Resend (Dee) |
 | `FALLBACK_SMS_API_KEY` / `FALLBACK_SMS_FROM` | Texts: support codes, and urgent alerts when Brea 3 is down (Twilio; the key is `<Account SID>:<Auth token>`) | Twilio (Dee) |
 | `DEE_ALERT_PHONE` / `DEE_ALERT_EMAIL` | Where fallback alerts go (switch FALLBACK_ALERTS) | Dee |
-| `BUFFER_ACCESS_TOKEN` | Posts approved posts to @thebossapp through Buffer (switch MARKETING_BUFFER) | Buffer settings → API key (Dee, when she connects Buffer) |
-| `BUFFER_CHANNEL_ID` | Which Buffer channel: the @thebossapp Instagram | Buffer (Dee; Claude Code can look it up once the key is in) |
+| `BUFFER_ACCESS_TOKEN` | Posts approved posts to @theboss.app through Buffer (switch MARKETING_BUFFER) | Buffer settings → API key (Dee, when she connects Buffer) |
+| `BUFFER_CHANNEL_ID` | Which Buffer channel: the @theboss.app Instagram | Buffer (Dee; Claude Code can look it up once the key is in) |
 | `BUFFER_ORGANIZATION_ID` | Which Buffer organization: every file upload names it (Dec 17 upload fix) | Claude Code looks it up once the key is in (`tools/buffer_connect.py ids`); an ID, not a secret |
 | `MEDIA_DIR` | Where whole pinned Brea videos uploaded by the Aurora agent are kept (Stage B, Dec 15). Not a secret. | `/data/media` on the Railway volume mounted at `/data` (Claude Code, Dec 15) |
 | `DOOR_ANSWER_URL_BREA3` / `_BOSS_REBUILD` / `_BREA_EXECUTIVE` | Where Dee's answers go back to each lane (signed, retried) | That lane's address, from its plug-in (not a secret; Claude Code sets it) |

@@ -1,4 +1,4 @@
-"""BUFFER SENDING for @thebossapp (Stage 3; upload fix Dec 17). Built, behind MARKETING_BUFFER (born OFF).
+"""BUFFER SENDING for @theboss.app (Stage 3; upload fix Dec 17). Built, behind MARKETING_BUFFER (born OFF).
 
 Only posts Dee approved on screen are ever in mkt_queue (the database refuses anything else). At each post's own time
 (7 PM Toronto), with MARKETING and MARKETING_BUFFER on, the post is checked again (the launch wording for TODAY, the live
@@ -17,7 +17,7 @@ HOW MEDIA REACHES BUFFER (Dee, Dec 17; developers.buffer.com "Hosting media", re
   assets: [{image: {id}} | {video: {id}}], metadata: {instagram: {type, shouldShareToFeed: true}}}).
 - NOT CONFIRMED until the draft test (tools/buffer_connect.py draft-test): Instagram type "reel"; deletePost's input
   shape ({id}); whether Dee's key includes assets:write.
-Variables (names only): BUFFER_ACCESS_TOKEN, BUFFER_ORGANIZATION_ID, BUFFER_CHANNEL_ID (the @thebossapp channel)."""
+Variables (names only): BUFFER_ACCESS_TOKEN, BUFFER_ORGANIZATION_ID, BUFFER_CHANNEL_ID (the @theboss.app channel)."""
 import base64
 import hashlib
 import hmac
@@ -285,7 +285,7 @@ def send_due(db, cfg, client: httpx.Client | None = None, now: datetime | None =
                                      " tries = tries + 1, last_error = NULL WHERE id = %s", (str(post["id"]), q["id"]))
                         activity.log(conn, "factory", "marketing.posted", f"post:{q['post_id']}")
                         alerts.emit(conn, f"mkt-posted-{q['post_id']}", "marketing.posted", "fyi",
-                                    f"Posted to @thebossapp: {v['caption'][:80]}", {"post_id": q["post_id"]})
+                                    f"Posted to @theboss.app: {v['caption'][:80]}", {"post_id": q["post_id"]})
                         out.append({"post_id": q["post_id"], "state": "posted"})
                     else:
                         out.append(_retry(conn, q, f"Buffer said: {err or 'no answer'}"))

@@ -275,7 +275,7 @@ Switch states BEFORE (agent's switches_seen.json, read right before the first de
 - EXPECTED_ARTIFACT: switchboard/CONNECT_BUFFER_CHECKLIST.html. VERIFIED: clicked through all 9 steps in a headless
   browser at phone size (390x844), no page errors; screenshot checked.
 - One step at a time (Next / Back, remembers where Dee is): Buffer account (free is enough: 1 API key, 600 requests/day)
-  → @thebossapp is a Business account → connect it in Buffer → API key at publish.buffer.com/settings/api → paste into
+  → @theboss.app is a Business account → connect it in Buffer → API key at publish.buffer.com/settings/api → paste into
   Railway as BUFFER_ACCESS_TOKEN (names only; never in chat) → Claude Code finds the channel (GetOrganizations,
   GetChannels; key never printed) and sets BUFFER_CHANNEL_ID → one fix (below) → ONE test post as a DRAFT
   (saveToDraft, never published), Dee checks it in Buffer, then deletePost. Real posts only after Dee turns

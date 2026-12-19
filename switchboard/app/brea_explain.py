@@ -21,12 +21,12 @@ SWITCHES = {
     "DESIGN_ROOM": ("The design room: specs and website designs, shown read-only.", [("sw:FILE_ROOM", "FILE_ROOM on")], ""),
     "FILE_ROOM": ("Lets the Factory open files in the lane folders on the Aurora, read-only, through the agent. Private "
                   "files (.env, keys) are never shown.", [], ""),
-    "MARKETING": ("Brea writes each week's posts for @thebossapp on Tuesdays and puts them in the Review room for you. "
+    "MARKETING": ("Brea writes each week's posts for @theboss.app on Tuesdays and puts them in the Review room for you. "
                   "Nothing is posted by this switch.", [("sw:ARCHITECT", "ARCHITECT on, for Brea to write")], ""),
     "MARKETING_BUFFER": ("Sends the posts you approved to Instagram through Buffer, at 7 PM Toronto. This one POSTS "
                          "for real.", [("env:BUFFER_ACCESS_TOKEN", "the Buffer key on Railway"),
                                        ("env:BUFFER_ORGANIZATION_ID", "the Buffer organization id"),
-                                       ("env:BUFFER_CHANNEL_ID", "the @thebossapp channel id"),
+                                       ("env:BUFFER_CHANNEL_ID", "the @theboss.app channel id"),
                                        ("sw:MARKETING", "MARKETING on")],
                          "Turn it on only after the Buffer draft test (CONNECT_BUFFER_CHECKLIST.html step 8) passed."),
     "ALERTS_TO_BREA": ("Sends the Factory's messages to your Brea 3: what needs you (a bubble), what finished, the "
@@ -64,7 +64,7 @@ ITEMS = {
                          "They become those lanes' checklists: each lane renames its draft and names it on its map line, "
                          "then the status board counts it.",
                          "They stay drafts and count for nothing; tell Claude what to change."),
-    "marketing_week": ("Next week's Instagram posts, written for @thebossapp.",
+    "marketing_week": ("Next week's Instagram posts, written for @theboss.app.",
                        "Nothing goes on Instagram without your yes.",
                        "Only says you've seen the week; each post still needs your tap in the preview.",
                        "The week is set aside; nothing posts."),

@@ -69,7 +69,7 @@ def wording_problems(caption: str, d: date, offer: bool = True) -> list[str]:
     return out
 
 
-SYSTEM = """YOUR TASK NOW: write next week's 7 Instagram posts for The BOSS (@thebossapp), one per day, Monday to
+SYSTEM = """YOUR TASK NOW: write next week's 7 Instagram posts for The BOSS (@theboss.app), one per day, Monday to
 Sunday, posted at 7 PM Toronto. Use ONLY the confirmed brand file below. Rules that are checked by code after you write:
 - Each caption MUST contain the exact launch line given for its day, word for word.
 - Never use a real person's or business's name; made-up demo names only. Never name a competitor.

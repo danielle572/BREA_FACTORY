@@ -44,7 +44,7 @@ Settled on Dec 13, and no longer open:
 
 ### Name, handle, website
 - Name: **The BOSS** (Business Operations & Service Suite). FOUND (live site header; Grid 1).
-- Instagram handle: **@thebossapp**, posted first. FOUND (`SOCIAL_LAUNCH\README.md`; `SOCIAL_ROOM_SPEC.md` Q1;
+- Instagram handle: **@theboss.app**, posted first. FOUND (`SOCIAL_LAUNCH\README.md`; `SOCIAL_ROOM_SPEC.md` Q1;
   `marketing_content.py`).
 - Website: **theboss-app.com** (`https://www.theboss-app.com`). FOUND (`boss_settings.py` SITE_URL; live site).
 - Other accounts (Facebook, TikTok and so on): CONFIRM.
@@ -208,7 +208,7 @@ Settled on Dec 13, and no longer open:
 - Limits: 2,200 characters and 30 hashtags. FOUND (spec §6).
 - Hashtags today: #TheBOSS #SalonOwner #LashBusiness #SpaOwner #SmallBusiness #BeautyBusiness. FOUND. Final set: CONFIRM.
 
-### Launch grid (Grid 1, @thebossapp): wording to change
+### Launch grid (Grid 1, @theboss.app): wording to change
 These say the BOSS is out now. Each changes to **"Launching January 18"**. The images are **not edited yet**.
 
 | Where | Says now | Changes to |
@@ -237,7 +237,7 @@ These say the BOSS is out now. Each changes to **"Launching January 18"**. The i
 - Instagram handle: **CONFIRM**.
   - `marketing_content.py` has "askbrea", but no other source confirms it.
   - `SOCIAL_LAUNCH` has no handle for Grid 2.
-- Posts after @thebossapp. FOUND (Dee's rule). The brand is set up but not active in the Factory. FOUND
+- Posts after @theboss.app. FOUND (Dee's rule). The brand is set up but not active in the Factory. FOUND
   (`marketing_content.py`).
 - Website: **askbrea.com**, public since Nov 27. FOUND.
 
@@ -319,7 +319,7 @@ These say the BOSS is out now. Each changes to **"Launching January 18"**. The i
 - Anything unconfirmed in this file.
 
 ### Posting
-- One a day at 7 PM Toronto, through Buffer, after @thebossapp. CONFIRM:
+- One a day at 7 PM Toronto, through Buffer, after @theboss.app. CONFIRM:
   - whether Brea Executive gets its own daily slot;
   - whether the rule covers both accounts.
 - No approval, no post, as for The BOSS.
@@ -340,3 +340,6 @@ These say the BOSS is out now. Each changes to **"Launching January 18"**. The i
   - `boss_settings.py` (`BILLING_CURRENCY`, customer lane `248a69f` and GitHub `36933fc`);
   - `SOCIAL_LAUNCH` (captions, README, REVIEW.html, `_build`).
 - Dee's answers: Dec 13 (`EMPIRE_COMMAND\decisions\DECISION_LOG.md`, "Cross-lane — 2026-12-13", item 11).
+
+**Handles confirmed by Dee (Dec 19):** The BOSS is **@theboss.app** (with a dot; "thebossapp" was wrong) and Brea
+Executive is **@askbrea**. Both are connected in Buffer.
