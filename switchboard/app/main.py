@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, brea_sight, buffer, denylist,
+from app import (activity, agent_link, alerts, approvals, architect, areas, auth, benches, board, brea, brea_sight, buffer, keys_room, denylist,
                  design_room, notify, support_chat, watchdog,
                  doors, ideas, inbox, intake, launchers, marketing, marketing_brea, signing, support, switches, vault, voice)
 from app.config import Config, from_env
@@ -53,6 +53,10 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
     app.state.voice_connector = voice.deepgram_connector          # tests swap in a fake Deepgram
 
     # ── errors: every refusal is a plain sentence ─────────────────────────────────────────────────────────────
+    @app.exception_handler(keys_room.KeysError)
+    async def _keys_refused(request, exc):
+        return JSONResponse({"ok": False, "message": exc.message}, status_code=exc.status)
+
     @app.exception_handler(switches.SwitchOff)
     async def _switch_off(request, exc):
         return JSONResponse({"ok": False, "switch": "off", "key": exc.key, "message": "Switch off"}, status_code=409)
@@ -803,6 +807,39 @@ def create_app(cfg: Config | None = None, db: Database | None = None) -> FastAPI
             return launchers.request_run(c, file, who)
 
     # ── VAULT (ciphertext only) ───────────────────────────────────────────────────────────────────────────────
+    # ── KEYS AND CONNECTIONS (KEYS_ROOM): paste once, sealed, then only "connected"; changes need Dee's PIN ──
+    @app.get("/api/keys")
+    def keys_list(who: str = Depends(owner)):
+        with conn() as c:
+            return keys_room.status(c)
+
+    @app.post("/api/keys/pin")
+    async def keys_pin(request: Request, who: str = Depends(owner)):
+        pin = str((await request.json()).get("pin") or "")
+        with conn() as c:
+            keys_room.set_pin(c, pin)
+        return {"ok": True}
+
+    async def _keys_change(request, fn):
+        b = await request.json()
+        try:
+            with conn() as c:
+                fn(c, b)
+        except keys_room.KeysError as e:
+            if e.wrong_pin:
+                with conn() as c:
+                    keys_room.note_wrong_pin(c)
+            raise
+        return {"ok": True}
+
+    @app.post("/api/keys/{name}")
+    async def keys_put(name: str, request: Request, who: str = Depends(owner)):
+        return await _keys_change(request, lambda c, b: keys_room.put(c, name, b.get("value"), str(b.get("pin") or ""), who))
+
+    @app.post("/api/keys/{name}/remove")
+    async def keys_remove(name: str, request: Request, who: str = Depends(owner)):
+        return await _keys_change(request, lambda c, b: keys_room.remove(c, name, str(b.get("pin") or "")))
+
     @app.get("/api/vault")
     def get_vault(who: str = Depends(owner)):
         with conn() as c:

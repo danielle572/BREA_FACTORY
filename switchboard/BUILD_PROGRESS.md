@@ -350,3 +350,22 @@ activity log line.
   tool `factory_item`; 13 Brea 3 tests pass. Merge = a Review room item for Dee's tap; then the Brea 3 lane merges and
   copies FACTORY_DECISION_SECRET Railway-to-Railway.
 - Tests: switchboard 266 (stand-ins only, Dee's 5 questions included), agent 72 (unchanged).
+
+## Keys and connections (Dee, Dec 19: outside keys go into the app, never Railway) · switch KEYS_ROOM (born OFF)
+- [x] **built** · `app/keys_room.py` + migration 0015: paste an outside key once; sealed straight away (AES-256-GCM,
+  the slot's name bound in; the lock key KEYS_MASTER_KEY is the Factory's own internal setting, set service to service);
+  afterwards only "Connected" and when. No route, log or Brea tool ever returns a value.
+- [x] **built** · A PIN set once (6 to 12 digits, scrypt fingerprint only) for every add, replace or remove; 5 wrong =
+  changes locked 15 minutes; every try logged by slot name only.
+- [x] **built** · Opens from the bottom of Switches. The Buffer sender and `tools/buffer_connect.py` read from it first
+  (the old Railway name still works meanwhile); `ids --save` stores the @theboss.app channel and organization ids.
+- [x] **built** · CONNECT_BUFFER_CHECKLIST.html steps 5-6 now use Keys and connections.
+- Tests: switchboard 272, agent 72.
+
+## Done notes (Dee, Dec 19) · NEXT, after Buffer is finished · plan first, then built with its switch off
+- [ ] specced · Every lane's terminal ends its work with a short note in EMPIRE_COMMAND\done: which lane, what finished,
+  whether it needs Dee, where the report is. The rule goes into EMPIRE_MAP so every lane follows it.
+- [ ] specced · The Factory picks up new notes (through the Aurora agent, read-only) and Brea 3 tells Dee in plain
+  words, e.g. "The avatar renders are done, and the report's ready for Master Chat."
+- [ ] specced · A "Waiting for Master Chat" list with one button that bundles the reports into one block to copy.
+- [ ] specced · The Factory watches for the avatar lane's new-look renders finishing.

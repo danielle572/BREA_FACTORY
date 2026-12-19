@@ -19,6 +19,7 @@ from app import switches
 PLAIN = {
     "ARCHITECT": "Brea's brain here (talking with you)",
     "BREA_SEES_ALL": "Brea reading the Review room, status board, calendar and switches",
+    "KEYS_ROOM": "Keys and connections (where outside keys are pasted once)",
     "BREA_VOICE": "talking to Brea by voice",
     "REVIEW": "the Review room (your one inbox)",
     "STATUS_BOARD": "the status board, Command room, calendar, nudges and idea pad",
@@ -68,6 +69,7 @@ ASKED = {
     "NIGHT_CLEANUP": r"clean ?up",
     "BREA_VOICE": r"\bvoice\b|\bmic\b",
     "BREA_SEES_ALL": r"(can|could) (brea|you) (see|read)|what (brea|you) (can )?(see|read)",
+    "KEYS_ROOM": r"keys? (and|&) connections|keys? page|where (do|does) (the|my) keys?",
 }
 SAYS_SO = re.compile(r"switched off|turned off|is off\b|are off\b|not connected|isn'?t connected|aren'?t connected", re.I)
 MAX_FIRST_LINES = 3

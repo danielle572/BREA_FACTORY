@@ -66,10 +66,11 @@ class UploadProblem(Exception):
         self.why, self.retry = why, retry
 
 
-def keys() -> dict:
-    return {"token": os.environ.get("BUFFER_ACCESS_TOKEN", "").strip(),
-            "org": os.environ.get("BUFFER_ORGANIZATION_ID", "").strip(),
-            "channel": os.environ.get("BUFFER_CHANNEL_ID", "").strip()}
+def keys(conn=None) -> dict:
+    """From Keys and connections first (Dee, Dec 19: outside keys go into the app), else the old Railway names."""
+    from app import keys_room
+    return {"token": keys_room.get(conn, "BUFFER_ACCESS_TOKEN"), "org": keys_room.get(conn, "BUFFER_ORGANIZATION_ID"),
+            "channel": keys_room.get(conn, "BUFFER_CHANNEL_ID")}
 
 
 def missing(k: dict) -> str | None:
@@ -256,7 +257,7 @@ def send_due(db, cfg, client: httpx.Client | None = None, now: datetime | None =
             now = now or datetime.now(timezone.utc)
             rows = conn.execute("SELECT * FROM mkt_queue WHERE state = 'in_factory' AND planned_at <= %s ORDER BY"
                                 " planned_at LIMIT 5", (now,)).fetchall()
-        k = keys()
+            k = keys(conn)
         own = client is None
         client = client or (httpx.Client(timeout=30) if rows else None)
         try:
@@ -311,7 +312,8 @@ def draft_test(db, client: httpx.Client, post_id: int | None = None) -> dict:
     """Step 8: ONE approved post (from the queue: only approved posts are ever in it) sent to Buffer as a DRAFT, never
     published; its files uploaded first. Works with MARKETING_BUFFER off: nothing is published and the queue is not
     changed. A reel is picked first when there is one, so the reel type and a video upload are both proved."""
-    k = keys()
+    with db.connection() as conn:
+        k = keys(conn)
     if missing(k):
         return {"ok": False, "why": missing(k)}
     with db.connection() as conn:

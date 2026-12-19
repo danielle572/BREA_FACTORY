@@ -392,10 +392,25 @@ var SW_NOTE={INTAKE:"Lead copies from BOSS HQ and askbrea HQ land on the Loading
  SUPPORT_CHAT:"Customers chat with support Brea (one business each; the support page and the app's Support button)",SUPPORT_EMAIL:"Support emails open or update a case and get a reply with the page link",
  WATCHDOG:"Apps report errors, failed requests and slow pages (no customer data); one problem = one case",FALLBACK_ALERTS:"When Brea 3 isn't answering, urgent alerts text and email you directly (once an hour per problem)",
  DESIGN_ROOM:"The design room: specs, website designs, checklists and your idea pad, shown read-only (FILE_ROOM too)",
- BREA_SEES_ALL:"Brea: can read the Review room, status board, calendar and switches (read-only; never approves or changes anything)"};
+ BREA_SEES_ALL:"Brea: can read the Review room, status board, calendar and switches (read-only; never approves or changes anything)",
+ KEYS_ROOM:"Keys and connections: paste an outside key once (like Buffer's); it's stored locked and only shows Connected. Changes need your PIN"};
 function showSwitches(){var sw=(S.state&&S.state.switches)||{};
  sheet('<div class="kicker">'+(MODE==="demo"?"DEMO · pretend switches":"LIVE · every switch starts OFF")+'</div><h2 id="shT">Switches</h2>'+Object.keys(SW_NOTE).map(function(k){var o=sw[k]&&sw[k].on;
-  return '<div class="row2"><div class="l"><b>'+k+'</b><span>'+esc(SW_NOTE[k])+'</span></div><button class="sw" role="switch" aria-checked="'+!!o+'" aria-label="'+k+'" data-act="toggle" data-arg="'+k+'"></button></div>'}).join(""))}
+  return '<div class="row2"><div class="l"><b>'+k+'</b><span>'+esc(SW_NOTE[k])+'</span></div><button class="sw" role="switch" aria-checked="'+!!o+'" aria-label="'+k+'" data-act="toggle" data-arg="'+k+'"></button></div>'}).join("")+
+  '<div class="btns"><button class="btn gold" data-act="keys">Keys and connections</button></div>')}
+/* ---------- Keys and connections (KEYS_ROOM): paste once, then only "Connected"; changes need the PIN ---------- */
+ACT.keys=function(){GET("/api/keys").then(function(k){
+ if(!k.on){sheet('<div class="kicker">Keys and connections</div><h2 id="shT">Switch off</h2><p>Turn <b>KEYS_ROOM</b> on in Switches to paste keys here.</p><div class="btns"><button class="btn line" data-act="switches">Switches</button></div>');return}
+ if(!k.ready){sheet('<div class="kicker">Keys and connections</div><h2 id="shT">Not ready yet</h2><p>The page\'s own lock key isn\'t set up yet. Ask Claude Code.</p>');return}
+ if(!k.pin_set){sheet('<div class="kicker">Keys and connections</div><h2 id="shT">Choose your PIN</h2><p>6 to 12 digits. You\'ll need it to add, change or remove a key.</p><label class="f" for="kPin1">PIN</label><input id="kPin1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"><label class="f" for="kPin2">Again</label><input id="kPin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"><div class="btns"><button class="btn gold" data-act="keysPin">Save my PIN</button></div>');return}
+ sheet('<div class="kicker">Keys and connections</div><h2 id="shT">Keys and connections</h2><p class="fine">Paste a key once. It\'s stored locked, and afterwards this page only shows Connected. Nobody, Brea included, can read it back.'+(k.locked?' <b>Changes are locked for 15 minutes after too many wrong PINs.</b>':'')+'</p>'+
+  k.slots.map(function(s){return '<div class="row2"><div class="l"><b>'+esc(s.service)+': '+esc(s.name)+'</b><span>'+esc(s.what)+'</span><span>'+(s.connected?'\u2713 Connected '+esc(when(s.set_at)):s.on_railway_for_now?'On Railway for now (move it here)':'Not connected')+'</span></div>'+
+   (s.secret?'<button class="btn line small" data-act="keyPaste" data-arg="'+esc(s.name)+'">'+(s.connected?'Replace':'Paste')+'</button>':'')+'</div>'}).join(""))}).catch(fail)};
+ACT.keysPin=function(){var a=$("#kPin1").value,b=$("#kPin2").value;if(a!==b){toast("The two PINs don't match.");return}
+ POST("/api/keys/pin",{pin:a}).then(function(){toast("PIN saved");ACT.keys()}).catch(fail)};
+ACT.keyPaste=function(n){sheet('<div class="kicker">Keys and connections</div><h2 id="shT">'+esc(n)+'</h2><p class="fine">Paste it here only. Never in a chat, a note or a message.</p><label class="f" for="kVal">Key</label><input id="kVal" type="password" autocomplete="off" spellcheck="false"><label class="f" for="kPin">Your PIN</label><input id="kPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><div class="btns"><button class="btn gold" data-act="keySave" data-arg="'+esc(n)+'">Save</button><button class="btn line" data-act="keys">Back</button></div>')};
+ACT.keySave=function(n){var v=$("#kVal").value,p=$("#kPin").value;
+ POST("/api/keys/"+encodeURIComponent(n),{value:v,pin:p}).then(function(){$("#kVal").value="";toast("Connected");ACT.keys()}).catch(fail)};
 function askToggle(k){var o=on(k);
  if(MODE==="live"&&!o){sheet('<div class="kicker">LIVE</div><h2 id="shT">Turn '+esc(k)+' on?</h2><p>'+esc(SW_NOTE[k]||"")+'.</p><p class="fine" id="swWhy"></p><div class="btns"><button class="btn gold" data-act="flip" data-arg="'+k+':1">Turn on</button><button class="btn line" data-act="switches">Not now</button></div>');
   if(on("BREA_SEES_ALL"))GET("/api/switches/"+k+"/explain").then(function(r){var p=$("#swWhy");if(p&&r.text)p.textContent=r.text}).catch(function(){});return}

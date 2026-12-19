@@ -15,7 +15,7 @@ var LANES=[
 LANES.forEach(function(l){l.kind="lane";l.state="open"});
 LANES.splice(1,0,{key:"P_HOLIDAY_CARDS",name:"Holiday cards",folder:"FACTORY_PROJECTS/holiday-cards",unlocked:true,kind:"project",state:"open",goal:"Sample project",progress_live:0,progress_built:20});
 LANES.push({key:"BOSS_CUSTOMER_LANE",name:"BOSS Customer Lane",folder:"BOSS_CUSTOMER_LANE",unlocked:false,kind:"lane",state:"open",goal:"",progress_live:0,progress_built:0});
-var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING","MARKETING_BUFFER","BREA_VOICE","STATUS_BOARD","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE","DESIGN_ROOM","SUPPORT_CHAT","SUPPORT_EMAIL","WATCHDOG","FALLBACK_ALERTS","BREA_SEES_ALL"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING","MARKETING_BUFFER","BREA_VOICE","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE"].indexOf(k)<0}});
+var SW={};["INTAKE","ALERTS_TO_BREA","NIGHT_BACKUP","NIGHT_CLEANUP","SUPPORT","BENCHES","ARCHITECT","FILE_ROOM","LAUNCHERS","VAULT","REVIEW","MARKETING","MARKETING_BUFFER","BREA_VOICE","STATUS_BOARD","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE","DESIGN_ROOM","SUPPORT_CHAT","SUPPORT_EMAIL","WATCHDOG","FALLBACK_ALERTS","BREA_SEES_ALL","KEYS_ROOM"].forEach(function(k){SW[k]={on:["ARCHITECT","MARKETING","MARKETING_BUFFER","BREA_VOICE","DOOR_BREA3","DOOR_BOSS_REBUILD","DOOR_BREA_EXECUTIVE"].indexOf(k)<0}});
 var D={
  switches:SW, lanes:LANES, agent_online:true, agent:{agent:"aurora",version:"1.0 (demo)"},
  aurora:{at:T(0),data:{ram:{total_gb:64,used_gb:41.2,used_pct:64},vram:[{name:"Sample GPU",used_mb:18400,total_mb:24576,util_pct:71}],
@@ -132,6 +132,7 @@ window.DEMO_API=function(method,path,body){
   if(p==="/api/brea/spend")return {brain_on:on("ARCHITECT"),voice_on:false,cap_usd:40,support_reserve_usd:10,talk_limit_usd:30,spent_usd:0,by_kind:{},everyday_model:"claude-sonnet-5-5",deep_model:"claude-opus-5-5"};
   if(p==="/api/brea/gaps")return {on:on("BREA_SEES_ALL"),gaps:[]};
   if(p==="/api/brea/knows")return {on:on("BREA_SEES_ALL"),knows:null};
+  if(p==="/api/keys")return {on:on("KEYS_ROOM"),ready:false,pin_set:false,slots:[],locked:false};
   if(p.indexOf("/api/switches/")===0&&p.slice(-8)==="/explain")return {on:on("BREA_SEES_ALL"),text:""};
   if(p==="/api/support/businesses"){need("SUPPORT");return D.businesses}
   if(p==="/api/support/cases"){need("SUPPORT");return D.cases[q.get("business")]||[]}

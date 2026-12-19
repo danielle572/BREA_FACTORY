@@ -93,31 +93,31 @@
       <li>Copy the key. Keep this tab open for the next step.</li>
     </ol>
     <div class="note"><b>Keep it private:</b> the key can post to every channel in your Buffer account. Paste it only
-      into Railway (next step). Never paste it into a chat, a note or a message, not even to me.</div>
+      into the Factory's Keys and connections (next step). Never paste it into a chat, a note or a message, not even to me.</div>
   </section>
 
   <section class="card" data-step>
-    <span class="who">You · in Railway</span>
-    <h2>5. Paste the key into Railway</h2>
+    <span class="who">You · in the Factory</span>
+    <h2>5. Paste the key into Keys and connections</h2>
     <ol>
-      <li>Open <a href="https://railway.com/dashboard" target="_blank" rel="noopener">railway.com</a> → project
-        <b>BREA FACTORY</b> → service <b>switchboard</b> → <b>Variables</b>.</li>
-      <li>Tap <b>New Variable</b>. Name: <code>BUFFER_ACCESS_TOKEN</code>. Value: paste the key.</li>
-      <li>Save. Railway restarts the Factory (about a minute). That's fine: the switches keep their state.</li>
+      <li>In the Factory, tap <b>Switches</b> and turn <b>KEYS_ROOM</b> on (first time only).</li>
+      <li>At the bottom of Switches, tap <b>Keys and connections</b>. The first time, choose a PIN (6 to 12 digits).</li>
+      <li>Next to <b>Buffer: BUFFER_ACCESS_TOKEN</b>, tap <b>Paste</b>, paste the key, enter your PIN, tap <b>Save</b>.
+        It now shows <b>Connected</b>; nobody, Brea included, can read it back.</li>
     </ol>
-    <div class="ok">Then tell Claude Code: <b>"the Buffer key is in"</b>. That's all I need. I only ever see the
-      variable's name, never its value.</div>
+    <div class="ok">Then tell Claude Code: <b>"the Buffer key is in"</b>. That's all I need. I never see the key
+      (Dee, Dec 19: outside keys go into the app, never Railway).</div>
   </section>
 
   <section class="card" data-step>
     <span class="who">Claude Code · you watch</span>
     <h2>6. Claude Code finds the @theboss.app channel</h2>
     <ol>
-      <li>Claude Code runs a short script on the online Factory (<code>tools/buffer_connect.py ids</code>) that uses the key
-        from Railway without ever printing it. It asks Buffer for your organization and its channels, and picks the
-        Instagram channel named @theboss.app.</li>
-      <li>Claude Code sets <code>BUFFER_ORGANIZATION_ID</code> (uploads need it) and <code>BUFFER_CHANNEL_ID</code> on
-        Railway. They're IDs, not secrets. Railway restarts the Factory once more (about a minute).</li>
+      <li>Claude Code runs a short script on the online Factory (<code>tools/buffer_connect.py ids --save</code>) that uses
+        the key from Keys and connections without ever printing it. It asks Buffer for your organization and its
+        channels, and picks the Instagram channel named @theboss.app (@askbrea is left for Brea Executive, later).</li>
+      <li>It saves the organization and channel IDs into Keys and connections too. They're IDs, not secrets. No
+        restart needed.</li>
       <li>Brea's summary then stops saying "Buffer: not connected yet".</li>
     </ol>
     <div class="ok">Buffer's docs show these two lookups exactly (<i>GetOrganizations</i>, then <i>GetChannels</i> for

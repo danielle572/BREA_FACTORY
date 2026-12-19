@@ -17,6 +17,9 @@ SWITCHES = {
                       "summary. She can never approve or change anything. Customers' support Brea never gets it.",
                       [("sw:ARCHITECT", "ARCHITECT on, to talk with her")], ""),
     "REVIEW": ("Opens the Review room: your one inbox for everything that needs your yes.", [], ""),
+    "KEYS_ROOM": ("Opens Keys and connections: you paste an outside key once (like Buffer's), it's stored locked, and "
+                  "afterwards it only shows Connected. Changes need your PIN.",
+                  [("env:KEYS_MASTER_KEY", "the page's own lock key (Claude Code sets it)")], ""),
     "STATUS_BOARD": ("The status board, Command room, calendar, nudges and idea pad. Free (no AI).", [], ""),
     "DESIGN_ROOM": ("The design room: specs and website designs, shown read-only.", [("sw:FILE_ROOM", "FILE_ROOM on")], ""),
     "FILE_ROOM": ("Lets the Factory open files in the lane folders on the Aurora, read-only, through the agent. Private "

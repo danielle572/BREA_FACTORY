@@ -12,7 +12,9 @@ ALL = ("INTAKE", "ALERTS_TO_BREA", "NIGHT_BACKUP", "NIGHT_CLEANUP", "SUPPORT", "
        # Stage 5: support from anywhere
        "SUPPORT_CHAT", "SUPPORT_EMAIL", "WATCHDOG", "FALLBACK_ALERTS",
        # Dec 17: Brea can read what Dee sees
-       "BREA_SEES_ALL")
+       "BREA_SEES_ALL",
+       # Dec 19: outside keys go into the app (Keys and connections)
+       "KEYS_ROOM")
 
 
 class SwitchOff(Exception):
